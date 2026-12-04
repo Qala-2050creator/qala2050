@@ -134,7 +134,7 @@
     const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
     const b = [[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]];
     const mob = G.innerWidth <= 760;
-    if (Q.map.kind === 'live') { Q.map.map.fitBounds(b, { padding: mob ? { top: 120, bottom: Math.round(G.innerHeight * 0.5), left: 30, right: 60 } : { top: 90, bottom: 110, left: 440, right: 340 }, pitch: 35, bearing: 0, duration: G.matchMedia && G.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1200, maxZoom: 15.5 }); return; }
+    if (Q.map.kind === 'live') { Q.map.map.fitBounds(b, { padding: mob ? { top: 120, bottom: Math.round(G.innerHeight * 0.5), left: 30, right: 60 } : { top: 80, bottom: 90, left: document.body.classList.contains('panel-min') ? 60 : 430, right: 80 }, pitch: 35, bearing: 0, duration: G.matchMedia && G.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1200, maxZoom: 15.5 }); return; }
     const a = E.toXY(b[0][0], b[0][1]), c = E.toXY(b[1][0], b[1][1]), span = Math.max(c[0] - a[0], c[1] - a[1], 500);
     const el = document.getElementById('map'), w = (el ? el.clientWidth : G.innerWidth) - (mob ? 40 : 460), h = (el ? el.clientHeight : G.innerHeight) * (mob ? 0.45 : 0.8);
     const v = Q.map.getView(), z = v.zoom + Math.log2(Q.map.mpp() * Math.min(w, h) / span), zz = Math.max(11, Math.min(16, z)), mid = [(b[0][0] + b[1][0]) / 2, (b[0][1] + b[1][1]) / 2];
