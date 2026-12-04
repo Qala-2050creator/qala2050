@@ -70,9 +70,16 @@
       }
     }
     // proposed links (bridges / roads from the construction tools)
-    const linkTo = (xy, ll) => {   // nearest existing node not created by another proposal
-      let best = -1, bd = Infinity; nodes.forEach((n, i) => { if (n.prop) return; const d = Math.hypot(n.xy[0] - xy[0], n.xy[1] - xy[1]); if (d < bd) { bd = d; best = i; } });
-      return bd <= 1500 ? { node: best, d: bd } : null;
+    // nearest existing nodes (not created by another proposal) whose connector does not cross the river: up to 3 within 600 m, else the nearest within 1.5 km
+    const rivers = D.riverXY || [];
+    const segX = (p1, p2, p3, p4) => { const d = (p2[0] - p1[0]) * (p4[1] - p3[1]) - (p2[1] - p1[1]) * (p4[0] - p3[0]); if (Math.abs(d) < 1e-9) return false; const ta = ((p3[0] - p1[0]) * (p4[1] - p3[1]) - (p3[1] - p1[1]) * (p4[0] - p3[0])) / d, tb = ((p3[0] - p1[0]) * (p2[1] - p1[1]) - (p3[1] - p1[1]) * (p2[0] - p1[0])) / d; return ta > 0 && ta < 1 && tb >= 0 && tb <= 1; };
+    const wet = (a, b) => rivers.some((l) => { for (let i = 1; i < l.length; i++) if (segX(a, b, l[i - 1], l[i])) return true; return false; });
+    const linkTo = (xy) => {
+      const c = []; nodes.forEach((n, i) => { if (n.prop || !n.out.length) return; const d = Math.hypot(n.xy[0] - xy[0], n.xy[1] - xy[1]); if (d <= 1500) c.push({ node: i, d }); });
+      c.sort((p, q) => p.d - q.d);
+      const dry = c.filter((x) => !wet(xy, nodes[x.node].xy));
+      const near = dry.filter((x) => x.d <= 600).slice(0, 3);
+      return near.length ? near : dry.length ? [dry[0]] : c.length ? [c[0]] : [];
     };
     for (const x of extras || []) {
       const ll = x.coords, xy = ll.map((c) => E.toXY(c[0], c[1])); if (ll.length < 2) continue;
@@ -85,11 +92,12 @@
         i = arcs.length; arcs.push(Object.assign({ from: ids[k], to: ids[k - 1] }, base)); nodes[ids[k]].out.push(i);
       }
       for (const end of [0, ids.length - 1]) {
-        const j = linkTo(xy[end], ll[end]); if (!j) continue;
-        const len = Math.max(1, j.d), base = { road: x.id + ':link', name: x.name || '', cls: 'tertiary', len, t0: len / (SPEED.tertiary / 3.6), proposed: true, connector: true };
-        let i = arcs.length; arcs.push(Object.assign({ from: ids[end], to: j.node }, base)); nodes[ids[end]].out.push(i);
-        i = arcs.length; arcs.push(Object.assign({ from: j.node, to: ids[end] }, base)); nodes[j.node].out.push(i);
-        x['end' + end] = j.node;
+        for (const j of linkTo(xy[end])) {
+          const len = Math.max(1, j.d), base = { road: x.id + ':link', name: x.name || '', cls: 'tertiary', len, t0: len / (SPEED.tertiary / 3.6), proposed: true, connector: true };
+          let i = arcs.length; arcs.push(Object.assign({ from: ids[end], to: j.node }, base)); nodes[ids[end]].out.push(i);
+          i = arcs.length; arcs.push(Object.assign({ from: j.node, to: ids[end] }, base)); nodes[j.node].out.push(i);
+          if (x['end' + end] === undefined) x['end' + end] = j.node;
+        }
       }
     }
     // weakly connected components; the largest (by street length) is the routable coverage

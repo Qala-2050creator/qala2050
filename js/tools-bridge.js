@@ -150,7 +150,8 @@
     const net = B.net(); const br = Q.D.roads.filter((r) => r.bridge).map((r) => E.toXY(r.mid[0], r.mid[1]));
     const halfW = (Q.D.riverWidth || 180) / 2 + 60;
     let best = null;
-    for (const l of rivers) for (let i = 1; i < l.length; i++) {
+    const lenXY = (l) => l.reduce((t, q, i) => (i ? t + Math.hypot(q[0] - l[i - 1][0], q[1] - l[i - 1][1]) : 0), 0), main = rivers.reduce((m, l) => (lenXY(l) > lenXY(m) ? l : m), rivers[0]);   // the Syr Darya: the longest waterway in the data
+    for (const l of [main]) for (let i = 1; i < l.length; i++) {
       const a = l[i - 1], b = l[i], sl = Math.hypot(b[0] - a[0], b[1] - a[1]); if (sl < 1) continue;
       const u = [(b[0] - a[0]) / sl, (b[1] - a[1]) / sl], n = [-u[1], u[0]];
       for (let f = 0.2; f < 1; f += 0.3) {
