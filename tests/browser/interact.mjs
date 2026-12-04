@@ -3,7 +3,7 @@ const out = '/tmp/rd2'; const fs = await import('fs'); fs.mkdirSync(out, { recur
 const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
 const page = await browser.newPage({ viewport: { width: 1600, height: 900 }, acceptDownloads: true });
 const errs = []; page.on('pageerror', e => errs.push('PAGEERROR ' + e.message + ' ' + (e.stack||'').split('\n')[1]));
-await page.goto('http://127.0.0.1:8765/index.html');
+await page.goto('http://127.0.0.1:8765/index.html?intro=0');
 await page.waitForFunction(() => window.Q && Q.M && document.getElementById('loading').hidden, null, { timeout: 40000 });
 await page.waitForTimeout(3000); await page.click('[data-o]').catch(()=>{});
 const log = async (label, fn) => { try { const r = await page.evaluate(fn); console.log(label, JSON.stringify(r)); } catch (e) { console.log(label, 'ERR', e.message); } };

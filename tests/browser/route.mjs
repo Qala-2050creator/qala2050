@@ -15,7 +15,7 @@ async function run(vp, mobile, tag) {
   page.on('pageerror', (e) => errs.push(e.message));
   page.on('request', (r) => { if (/eco-ai|ecoai/i.test(r.url())) errs.push('ECO ' + r.url()); });
   await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());        // offline: canvas map + demo data
-  await page.goto(base); await page.waitForFunction(() => window.Q && Q.M && document.getElementById('loading').hidden, null, { timeout: 60000 });
+  await page.goto(base + '?intro=0'); await page.waitForFunction(() => window.Q && Q.M && document.getElementById('loading').hidden, null, { timeout: 60000 });
   await page.click('[data-o]').catch(() => {}); await page.waitForTimeout(500);
   const brand = await page.evaluate(() => { const img = document.querySelector('#logo img'); const ic = document.querySelector('link[rel="icon"]'); return { title: document.title, bt: document.querySelector('.bt').textContent, img: img && img.complete && img.naturalWidth, ic: ic && ic.href }; });
   ok(tag + ': «Digi Qala» name and logo', brand.title.startsWith('Digi Qala') && brand.bt === 'Digi Qala' && brand.img >= 64 && /digi-qala-32\.png/.test(brand.ic), JSON.stringify(brand));

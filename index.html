@@ -5,12 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Digi Qala — Kyzylorda</title>
 <meta name="description" content="Digi Qala — AI Urban Digital Twin Platform for Kyzylorda, Kazakhstan. Қаланың болашағын салмай тұрып көр!">
+<!-- Digi Qala intro: plays on every page load, above everything, before the app is shown. Add ?intro=0 to skip (tests). -->
+<script>(function(h){h.classList.add(/[?&]intro=0(&|$)/.test(location.search)?'no-intro':'intro-on');})(document.documentElement);</script>
+<link rel="preload" as="image" href="assets/digi-qala-intro.jpg" fetchpriority="high">
+<style id="introCss">
+html.intro-on,html.intro-on body{background:#030b17;overflow:hidden}
+html.no-intro #intro{display:none}
+#intro{position:fixed;inset:0;z-index:2147483000;display:flex;justify-content:center;align-items:center;overflow:hidden;background:#030b17;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;animation:dqIntroOut .8s cubic-bezier(.4,0,.2,1) 5.2s forwards;-webkit-user-select:none;user-select:none}
+#intro *{margin:0;padding:0;box-sizing:border-box}
+#intro .intro-container{position:relative;width:100%;height:100%;display:flex;justify-content:center;align-items:center;background:radial-gradient(circle at center,#0a1f3d 0%,#030b17 75%)}
+#intro .avatar-circle{position:absolute;width:340px;height:340px;border-radius:50%;border:3px solid #00f0ff;box-shadow:0 0 40px rgba(0,240,255,.55),inset 0 0 30px rgba(0,240,255,.4);display:flex;justify-content:center;align-items:center;overflow:hidden;opacity:0;animation:dqCircle 5.5s cubic-bezier(.25,1,.5,1) forwards}
+#intro .avatar-img{width:112%;height:112%;max-width:none;object-fit:cover;border-radius:50%;filter:brightness(.95) contrast(1.1)}
+#intro .brand-title{position:relative;z-index:10;font-size:2.6rem;font-weight:800;line-height:1.2;letter-spacing:4px;color:#fff;white-space:nowrap;text-shadow:0 0 18px #00f0ff,0 0 35px #0088ff,0 2px 10px rgba(0,0,0,.9);opacity:0;animation:dqText 5.5s cubic-bezier(.25,1,.5,1) forwards}
+@keyframes dqCircle{0%{transform:scale(.3);opacity:0}25%{transform:scale(1);opacity:1}60%{transform:scale(1);opacity:1}100%{transform:scale(.6);opacity:0}}
+@keyframes dqText{0%,20%{transform:scale(.5);opacity:0}45%{transform:scale(1);opacity:1}65%{transform:scale(1.05);opacity:1}100%{transform:scale(1.85);opacity:1;letter-spacing:8px}}
+@keyframes dqIntroOut{0%{opacity:1;transform:scale(1);filter:blur(0)}100%{opacity:0;transform:scale(1.04);filter:blur(6px);visibility:hidden}}
+@media (max-width:600px){#intro .avatar-circle{width:min(300px,76vw);height:min(300px,76vw)}#intro .brand-title{font-size:clamp(1.35rem,6vw,2.6rem);letter-spacing:3px}}
+@media (max-height:460px){#intro .avatar-circle{width:min(340px,72vh);height:min(340px,72vh)}}
+</style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="css/app.css?v=20261204j">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800&display=swap"></noscript>
+<link rel="stylesheet" href="css/app.css?v=20261204k">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/digi-qala-32.png"><link rel="icon" type="image/png" sizes="16x16" href="assets/digi-qala-16.png"><link rel="apple-touch-icon" href="assets/digi-qala-192.png"><meta property="og:title" content="Digi Qala"><meta property="og:image" content="assets/digi-qala-512.jpg">
 </head>
 <body>
+<div id="intro" role="img" aria-label="Digi Qala">
+  <div class="intro-container">
+    <div class="avatar-circle"><img src="assets/digi-qala-intro.jpg" alt="" class="avatar-img" fetchpriority="high" decoding="async"></div>
+    <h1 class="brand-title">Digi Qala</h1>
+  </div>
+</div>
+<script>(function(){var el=document.getElementById('intro'),h=document.documentElement,done=false;if(!el)return;
+function end(){if(done)return;done=true;if(el.parentNode)el.parentNode.removeChild(el);h.classList.remove('intro-on');try{window.dispatchEvent(new Event('dqintroend'));}catch(e){}}
+if(h.classList.contains('no-intro'))return end();
+el.addEventListener('animationend',function(e){if(e.target===el)end();});setTimeout(end,6300);})();</script>
 <header id="top">
   <button id="burger" class="ib" data-i18n-title="menu" hidden>☰</button>
   <a class="brand" href="#" id="brand"><span id="logo"></span><span class="bt">Digi <b>Qala</b></span><span class="lab" data-i18n="labName"></span></a>
@@ -59,10 +87,10 @@
 <footer id="bottom"></footer>
 <div id="loading"><div class="spin"></div><p id="loadingMsg">Digi Qala</p></div>
 <div id="modal" hidden></div><div id="toasts" aria-live="polite"></div><div id="pitch" hidden></div>
-<script src="js/i18n.js?v=20261204j"></script><script src="js/icons.js?v=20261204j"></script><script src="js/engine.js?v=20261204j"></script><script src="js/data.js?v=20261204j"></script>
-<script src="js/map-lite.js?v=20261204j"></script><script src="js/map-live.js?v=20261204j"></script><script src="js/core.js?v=20261204j"></script><script src="js/views.js?v=20261204j"></script>
-<script src="js/config.js?v=20261204j"></script><script src="js/geo.js?v=20261204j"></script><script src="js/osm.js?v=20261204j"></script><script src="js/access.js?v=20261204j"></script><script src="js/plots.js?v=20261204j"></script>
-<script src="js/listings.js?v=20261204j"></script><script src="js/housing.js?v=20261204j"></script><script src="js/route.js?v=20261204j"></script><script src="js/route-ui.js?v=20261204j"></script>
-<script src="js/mayor.js?v=20261204j"></script><script src="js/reports.js?v=20261204j"></script><script src="js/pitch.js?v=20261204j"></script><script src="js/main.js?v=20261204j"></script>
+<script src="js/i18n.js?v=20261204k"></script><script src="js/icons.js?v=20261204k"></script><script src="js/engine.js?v=20261204k"></script><script src="js/data.js?v=20261204k"></script>
+<script src="js/map-lite.js?v=20261204k"></script><script src="js/map-live.js?v=20261204k"></script><script src="js/core.js?v=20261204k"></script><script src="js/views.js?v=20261204k"></script>
+<script src="js/config.js?v=20261204k"></script><script src="js/geo.js?v=20261204k"></script><script src="js/osm.js?v=20261204k"></script><script src="js/access.js?v=20261204k"></script><script src="js/plots.js?v=20261204k"></script>
+<script src="js/listings.js?v=20261204k"></script><script src="js/housing.js?v=20261204k"></script><script src="js/route.js?v=20261204k"></script><script src="js/route-ui.js?v=20261204k"></script>
+<script src="js/mayor.js?v=20261204k"></script><script src="js/reports.js?v=20261204k"></script><script src="js/pitch.js?v=20261204k"></script><script src="js/main.js?v=20261204k"></script>
 </body>
 </html>

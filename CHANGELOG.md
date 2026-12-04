@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-04 (late night) — intro animation
+
+- The supplied `digi-qala-intro.html` is built into `index.html`: the overlay markup is the first element of `<body>` and its styles are inline in `<head>`, so it is the first thing painted and the site never shows before it. Full screen, no interaction, same avatar (original JPEG bytes in `assets/digi-qala-intro.jpg`, preloaded) and the same 5.5 s circle and title keyframes. The title reads «Digi Qala» (the source's `text-transform: uppercase` was dropped so the name shows exactly as written).
+- The app loads and boots underneath while it plays. At 5.2 s a 0.8 s fade (opacity, slight zoom and blur) reveals the site; the overlay is removed at ≈6 s. It plays on every load or refresh; switching modules never replays it (the app has no page navigation).
+- Phones: the circle and title scale with the screen so the zoomed title stays inside it. The Golos Text web font no longer blocks the first paint (it loads during the intro).
+- `?intro=0` skips the intro (used by the automated tests). The single-file build inlines the avatar.
+
 ## 2026-12-04 (night) — Digi Qala and «Тиімді бағыт»
 
 - **Brand:** public name «Digi Qala» in the header, browser title, loading screen, onboarding, Pitch Mode, overview, reports, exports and all KK / RU / EN strings. Logo and favicon from the supplied glowing-city image (`assets/`, centre crop; 16/32/64/128/192/512 px). The single-file build inlines the small images. Storage keys (`qala.state.v1`, `qala.osm.v2`), the site URL and `dist/QALA2050.html` are unchanged, so saved scenarios keep working. On phones the name now stays visible and the scenario chip gives way.

@@ -16,7 +16,8 @@ import base64, mimetypes
 def datauri(m):
     f = root / m.group(1); mt = mimetypes.guess_type(str(f))[0]
     return 'data:' + mt + ';base64,' + base64.b64encode(f.read_bytes()).decode()
-html = re.sub(r'(assets/digi-qala-(?:16|32|128)\.(?:png|jpg))', datauri, html)
+html = re.sub(r'<link rel="preload" as="image" href="assets/digi-qala-intro\.jpg"[^>]*>', '', html)
+html = re.sub(r'(assets/digi-qala-(?:16|32|128|intro)\.(?:png|jpg))', datauri, html)
 html = re.sub(r'<link rel="apple-touch-icon"[^>]*>|<meta property="og:image"[^>]*>', '', html)
 out = root / 'dist'; out.mkdir(exist_ok=True)
 (out / 'QALA2050.html').write_text(html, encoding='utf-8')

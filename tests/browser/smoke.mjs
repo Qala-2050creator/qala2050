@@ -6,7 +6,7 @@ const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });
 const errs = [];
 page.on('pageerror', e => errs.push('PAGEERROR ' + e.message + '\n' + (e.stack||'').split('\n').slice(0,3).join('\n')));
 page.on('console', m => { if (m.type() === 'error') errs.push('CONSOLE ' + m.text()); });
-await page.goto(url);
+await page.goto(url + (url.includes('?') ? '&' : '?') + 'intro=0');
 await page.waitForFunction(() => window.Q && Q.M && document.getElementById('loading').hidden, null, { timeout: 40000 });
 await page.waitForTimeout(3200);
 const fs = await import('fs'); fs.mkdirSync(out, { recursive: true });

@@ -38,7 +38,7 @@ async function clickLL(page, ll) { const p = await page.evaluate((ll) => { const
 async function topDown(page, ll, z = 16.6) { await page.evaluate(([ll, z]) => Q.map.map.jumpTo({ center: ll, zoom: z, pitch: 0, bearing: 0 }), [ll, z]); await idle(page); }
 
 const { page, errs } = await newPage({ width: 1600, height: 900 });
-await page.goto(base); await ready(page);
+await page.goto(base + '?intro=0'); await ready(page);
 await page.click('[data-o]').catch(() => {}); await page.waitForTimeout(1500); await idle(page);
 ok('Live 3D map (MapLibre) boots with the original app', await page.evaluate(() => Q.mode === 'live' && !!Q.map.map.getLayer('q-3d')), await page.evaluate(() => Q.mode + ' / data ' + Q.D.mode));
 await page.screenshot({ path: out + '/01_open.png' });
@@ -193,7 +193,7 @@ ok('No page errors and no Eco AI requests (desktop)', errs.length === 0, errs.sl
 
 /* ---------- 6. mobile ---------- */
 const mob = await newPage({ width: 390, height: 844 }, true);
-await mob.page.goto(base); await ready(mob.page); await mob.page.click('[data-o]').catch(() => {}); await mob.page.waitForTimeout(800);
+await mob.page.goto(base + '?intro=0'); await ready(mob.page); await mob.page.click('[data-o]').catch(() => {}); await mob.page.waitForTimeout(800);
 await mob.page.click('#hBar [data-hm="build"]');
 await mob.page.waitForFunction(() => Q.H.status === 'ok', null, { timeout: 30000 }); await idle(mob.page);
 const mg = await mob.page.evaluate(() => Q.H.plots.find((x) => Q.H._t.available(x)).cll);

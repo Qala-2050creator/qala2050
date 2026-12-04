@@ -3,7 +3,7 @@ const O = '/tmp/qala-shots/', URL = 'http://127.0.0.1:8765/index.html';
 const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
 const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });
 const errs = []; page.on('pageerror', e => errs.push('PAGEERROR ' + e.message + ' ' + (e.stack || '').split('\n')[1]));
-await page.goto(URL);
+await page.goto(URL + '?intro=0');
 await page.waitForFunction(() => window.Q && Q.M && document.getElementById('loading').hidden, null, { timeout: 40000 });
 await page.waitForTimeout(3000); await page.click('[data-o]').catch(() => {});
 await page.addStyleTag({ content: '#toasts{display:none!important}' });

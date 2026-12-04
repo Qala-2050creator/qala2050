@@ -6,6 +6,10 @@
 
 A working web digital twin of **Kyzylorda, Kazakhstan** (public name **Digi Qala** since 4 Dec 2026; formerly QALA 2050 — the repository, site URL and saved data keep the old technical names): warm paper, graphite ink, cobalt and terracotta, Golos Text (Kazakh / Russian / English), light and dark themes. It lets you place hypothetical schools, housing, parks, roads, bridges and solar plants on the real city map. A transparent simulation engine then recalculates school load, accessibility, traffic, environment, budget, risk and a City Health Index.
 
+## Intro
+
+Every page load starts with the Digi Qala intro (≈6 s, full screen, no clicks) while the app loads underneath; it then fades into the site. Add `?intro=0` to the URL to skip it (used by the tests).
+
 ## Көлік AI — «Тиімді бағыт» (congestion-aware routing)
 
 Open «Көлік AI», pick a start (A) and destination (B) on the map and press «Тиімді бағытты табу», or press «Демо маршрут». No sign-in.
@@ -62,6 +66,7 @@ After deploying, open the URL. The live map should load and show the badge "OPEN
 ```bash
 node --test tests/engine.test.cjs tests/core.test.cjs tests/route.test.cjs   # 23 engine + 8 housing + 6 routing tests
 node tests/browser/route.mjs                         # routing on the offline network, desktop + mobile
+node tests/browser/intro.mjs                         # intro overlay: first paint, timing, background loading, replay rules
 node tests/browser/housing-live.mjs <url> <out> <maplibre.js>   # modules, removed-module routing, Transport AI, housing, save/load, Pitch Mode on the live map (34 checks); serve the repo first, e.g. python3 -m http.server 8765
 ```
 Browser smoke and interaction tests used during development are described in `docs/TEST_REPORT.md`.

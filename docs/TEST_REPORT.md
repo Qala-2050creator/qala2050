@@ -64,3 +64,8 @@ Still not tested here: live OpenFreeMap tiles (no internet in the build sandbox)
 - `tests/browser/housing-live.mjs` (live MapLibre, synthetic OSM fixture) → 36/36, including route drawing and condition switch on the live map.
 - Original `smoke.mjs`, `interact.mjs`, `pitch.mjs`, single-file build → no page errors.
 - Public site (built-in browser, real OSM data, 708 px wide = phone layout): routing network 3 185 nodes, 390 of 404 km connected (97 %), 150 one-way segments. «Демо маршрут» — morning peak: 17.9 min / 9.4 km via Бейбітшілік and Қожа Ахмет Яссауи, avoiding 3.8 km of congested road; shortest route 19.1 min / 8.9 km; off-peak: the shortest route is the fastest (15.0 min). Picking B with a real map click recalculated the route; a point 2.9 km outside the network gave the no-route message. No runtime errors.
+
+## Intro animation — 4 Dec 2026 (late night)
+- `tests/browser/intro.mjs` (desktop 1440×900, mobile 390×844) → 18/18: overlay is the first body element, full screen, fixed, top z-index, its CSS precedes app.css; original 1024 px avatar, 5.5 s keyframes, «Digi Qala» without uppercase; avatar and zoomed title stay inside a phone screen; the app has booted underneath at 4 s; fade-out and removal at ≈6.1 s from document start; module switches do not replay it; reload replays it; no page errors. The same test on `dist/QALA2050.html` passes everything except the app.css order check (CSS is inlined there).
+- All other suites rerun with `?intro=0`: housing-live 36/36, route 18/18, smoke, interact, pitch, single-file smoke — no page errors; node tests 37/37.
+

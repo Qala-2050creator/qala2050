@@ -1,7 +1,7 @@
 import { chromium } from 'playwright';
 const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
 const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });
-await page.goto('http://127.0.0.1:8765/index.html');
+await page.goto('http://127.0.0.1:8765/index.html?intro=0');
 await page.waitForFunction(() => window.Q && Q.M && document.getElementById('loading').hidden, null, { timeout: 40000 });
 await page.waitForTimeout(3000); await page.click('[data-o]').catch(()=>{});
 await page.evaluate(() => Q.open('traffic')); await page.click('#tClose');
