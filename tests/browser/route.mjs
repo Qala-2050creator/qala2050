@@ -26,7 +26,7 @@ async function run(vp, mobile, tag) {
   await page.click('#rtDemo'); await page.waitForTimeout(800);
   const r1 = await page.evaluate(() => { const r = Q.R.result(); return r && r.ok && { t: r.fast.time, len: r.fast.len, differs: r.differs, saved: r.saved, txt: document.getElementById('rtRes').innerText, mode: Q.S.trafficMode }; });
   ok(tag + ': «Демо маршрут» gives a route with time, distance and reason', r1 && r1.t > 0 && /мин/.test(r1.txt) && /км/.test(r1.txt) && r1.mode === 'morning', r1 && `${(r1.t / 60).toFixed(1)} min, ${(r1.len / 1000).toFixed(2)} km, differs ${r1.differs}`);
-  ok(tag + ': shortest route shown with minutes saved', r1 && r1.differs && r1.saved > 0 && /үнемдейді/.test(r1.txt));
+  ok(tag + ': shortest route shown with minutes saved', r1 && r1.differs && r1.saved >= 30 && /үнемдейді/.test(r1.txt));
   await page.screenshot({ path: out + '/' + tag + '_demo_peak.png' });
   await page.click('[data-rmode="offpeak"]'); await page.waitForTimeout(500);
   const r2 = await page.evaluate(() => { const r = Q.R.result(); return { t: r.fast.time, mode: Q.S.trafficMode, txt: document.getElementById('rtRes').innerText }; });

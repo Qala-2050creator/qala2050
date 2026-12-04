@@ -4536,6 +4536,8 @@ way["highway"](${N});out body geom qt;
       rAvoid: 'Ең қысқа жолдағы {c} кептелген учаскені (V/C ≥ 0,8) айналып өтеді, сондықтан {x} мин жылдам.',
       rLoad: 'Жүктемесі төмен көшелермен жүреді (орташа V/C {f}, ең қысқа жолда {s}), сондықтан {x} мин жылдам.',
       rFaster: '{d} ұзын, бірақ жылдамырақ көшелермен жүреді, сондықтан {x} мин жылдам.',
+      rTie: 'Ең қысқа жол мен ұсынылған бағыттың уақыты іс жүзінде бірдей (айырма {x} мин). Ұсынылған бағыт сәл жылдамырақ.',
+      tieT: 'Уақыт айырмасы жарты минуттан аз — екі жол да жарайды.',
       rEqual: 'Ұзындығы шамамен бірдей, бірақ орташа жылдамдығы жоғары көшелермен жүреді ({f} км/сағ, ең қысқа жолда {s} км/сағ), сондықтан {x} мин жылдам.',
       rSameCong: 'Ең қысқа жол — ең жылдам да: оның {c} бөлігі кептелген (V/C ≥ 0,8), бірақ айналма жол бұдан баяу.',
       rSameFree: 'Ең қысқа жол — ең жылдам да: жолда кептелген учаске жоқ (орташа V/C {v}).',
@@ -4558,6 +4560,8 @@ way["highway"](${N});out body geom qt;
       rAvoid: 'Объезжает {c} загруженных участков (V/C ≥ 0,8) кратчайшего пути, поэтому быстрее на {x} мин.',
       rLoad: 'Идёт по менее загруженным улицам (средний V/C {f} против {s}), поэтому быстрее на {x} мин.',
       rFaster: 'На {d} длиннее, но по более быстрым улицам, поэтому быстрее на {x} мин.',
+      rTie: 'Кратчайший и рекомендуемый маршруты почти равны по времени (разница {x} мин). Рекомендуемый чуть быстрее.',
+      tieT: 'Разница меньше полминуты — подходят оба пути.',
       rEqual: 'Длина почти та же, но по улицам с более высокой средней скоростью ({f} км/ч против {s} км/ч), поэтому быстрее на {x} мин.',
       rSameCong: 'Кратчайший путь — и самый быстрый: {c} на нём загружены (V/C ≥ 0,8), но объезд медленнее.',
       rSameFree: 'Кратчайший путь — и самый быстрый: загруженных участков нет (средний V/C {v}).',
@@ -4580,6 +4584,8 @@ way["highway"](${N});out body geom qt;
       rAvoid: 'It avoids {c} of congested road (V/C ≥ 0.8) on the shortest route, so it is {x} min faster.',
       rLoad: 'It uses less loaded streets (average V/C {f} vs {s}), so it is {x} min faster.',
       rFaster: 'It is {d} longer but uses faster streets, so it is {x} min faster.',
+      rTie: 'The shortest and the recommended routes take almost the same time ({x} min difference). The recommended one is slightly faster.',
+      tieT: 'Less than half a minute apart — either route works.',
       rEqual: 'About the same length, but on streets with a higher average speed ({f} km/h vs {s} km/h), so it is {x} min faster.',
       rSameCong: 'The shortest route is also the fastest: {c} of it is congested (V/C ≥ 0.8), but every detour is slower.',
       rSameFree: 'The shortest route is also the fastest: no congested segments (average V/C {v}).',
@@ -4598,8 +4604,8 @@ way["highway"](${N});out body geom qt;
   const RT = Q.R = { a: null, b: null, pick: null, on: false, net: null, netD: null, res: null, key: '', demo: false, msg: null };
 
   const dist = (m) => m >= 1000 ? Q.n(m / 1000, 1) + ' ' + tr('km') : Q.n(Math.round(m / 10) * 10) + ' ' + tr('m');
-  const mins = (s) => { const v = s / 60; return Q.n(v, v < 10 ? 1 : 0) + ' ' + tr('min'); };
-  const minsN = (s) => { const v = s / 60; return Q.n(v, v < 10 ? 1 : 0); };
+  const mins = (s) => { const v = s / 60; return Q.n(v, v < 60 ? 1 : 0) + ' ' + tr('min'); };
+  const minsN = (s) => { const v = s / 60; return Q.n(v, v < 60 ? 1 : 0); };
   const demoOnReal = () => Q.D && Q.D.mode === 'demo' && Q.mode === 'live';
 
   RT.network = () => {
@@ -4699,7 +4705,9 @@ way["highway"](${N});out body geom qt;
     }
     const f = res.fast, s = res.short, x = minsN(res.saved);
     let reason;
-    if (res.differs) {
+    const tie = res.differs && res.saved < 30;    // under half a minute: within the model's precision
+    if (tie) reason = tr('rTie', { x });
+    else if (res.differs) {
       if (s.congestedLen - f.congestedLen > 150) reason = tr('rAvoid', { c: dist(s.congestedLen - f.congestedLen), x });
       else if (s.vcAvg - f.vcAvg > 0.04) reason = tr('rLoad', { f: Q.n(f.vcAvg, 2), s: Q.n(s.vcAvg, 2), x });
       else if (f.len - s.len > 50) reason = tr('rFaster', { d: dist(f.len - s.len), x });
@@ -4711,7 +4719,7 @@ way["highway"](${N});out body geom qt;
         ${f.streets.length ? `<p class="sm"><span class="muted">${esc(tr('via'))}:</span> ${f.streets.map(esc).join(' → ')}</p>` : ''}
         <p class="rt-why">${esc(reason)}</p>
         <div class="rt-alt"><span class="rt-sw ${res.differs ? 'short' : 'same'}"></span><div><b>${esc(tr('shortT'))}</b>
-          ${res.differs ? `<span>${mins(s.time)} · ${dist(s.len)}</span><em class="rt-save">${esc(tr('saves', { x }))}</em>` : `<span>${esc(tr('sameT'))}</span>`}</div></div>
+          ${res.differs ? `<span>${mins(s.time)} · ${dist(s.len)}</span>${tie ? `<span class="muted">${esc(tr('tieT'))}</span>` : `<em class="rt-save">${esc(tr('saves', { x }))}</em>`}` : `<span>${esc(tr('sameT'))}</span>`}</div></div>
       </div>`;
   }
   RT.card = () => {
