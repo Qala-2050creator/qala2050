@@ -10,6 +10,12 @@ A working web digital twin of **Kyzylorda, Kazakhstan** (public name **Digi Qala
 
 Every page load starts with the Digi Qala intro (≈6 s, full screen, no clicks) while the app loads underneath; it then fades into the site. Add `?intro=0` to the URL to skip it (used by the tests).
 
+## Негізгі құралдар — bridge, park, accessible city (Dec 2026)
+
+- **Көпір салу:** pick two banks of the Syr Darya (or «Ұсынылған орын»), set length, width, lanes, capacity and structure type; see route time without / with the bridge, time saved, congestion change, cost and capacity, then build it — it appears in 3D with vehicles and joins the traffic model and Көлік AI routing.
+- **Саябақ жобалау:** design a 1–10 ha park with a live isometric preview; budget, maintenance, irrigation, green area, residents served and shade update as you drag; place it on the map (water / road / building check) and build it in 3D.
+- **Қолжетімді қала:** barrier-free walking routes for wheelchair, older person, stroller and pedestrian on the OSM walking network; select a barrier, simulate a ramp, lowered kerb, sidewalk or crossing and watch the route recalculate. «Демо сценарий» shows the home → hospital case. Stairs and crossings come from OSM; kerbs and sidewalk quality are modelled and labelled as such.
+
 ## Көлік AI — «Тиімді бағыт» (congestion-aware routing)
 
 Open «Көлік AI», pick a start (A) and destination (B) on the map and press «Тиімді бағытты табу», or press «Демо маршрут». No sign-in.
@@ -64,10 +70,11 @@ After deploying, open the URL. The live map should load and show the badge "OPEN
 ## Tests
 
 ```bash
-node --test tests/engine.test.cjs tests/core.test.cjs tests/route.test.cjs   # 23 engine + 8 housing + 6 routing tests
+node --test tests/engine.test.cjs tests/core.test.cjs tests/route.test.cjs   # 23 engine + 8 housing + 7 routing tests
 node tests/browser/route.mjs                         # routing on the offline network, desktop + mobile
 node tests/browser/intro.mjs                         # intro overlay: first paint, timing, background loading, replay rules
-node tests/browser/housing-live.mjs <url> <out> <maplibre.js>   # modules, removed-module routing, Transport AI, housing, save/load, Pitch Mode on the live map (34 checks); serve the repo first, e.g. python3 -m http.server 8765
+node tests/browser/housing-live.mjs <url> <out> <maplibre.js>   # modules, removed-module routing, Transport AI, housing, save/load, Pitch Mode on the live map (36 checks); serve the repo first, e.g. python3 -m http.server 8765
+node tests/browser/tools.mjs <url> <out> <maplibre.js>          # bridge, park and accessible-city tools: offline desktop + mobile and live map (45 checks)
 ```
 Browser smoke and interaction tests used during development are described in `docs/TEST_REPORT.md`.
 
@@ -97,6 +104,10 @@ js/reports.js       HTML / CSV / JSON / PNG exports and the «Экспорт» m
 js/housing.js       «Үй салу» / «Үйлерді қарау» map modes and info panel
 js/route.js         Көлік AI routing: street graph, BPR travel times, fastest vs shortest, demo trip
 js/route-ui.js      «Тиімді бағыт» card, map picking, route drawing
+js/tools-kit.js     shared map sets and controls for «Негізгі құралдар»
+js/tools-bridge.js  «Көпір салу» bridge simulator
+js/tools-park.js    «Саябақ жобалау» park designer
+js/tools-access.js  «Қолжетімді қала» barrier-free routing
 js/config.js        housing config: demo district, Overpass mirrors
 js/geo.js · osm.js · access.js · plots.js · listings.js   housing libraries (access.js: walking routes, benchmarks, score)
 js/pitch.js         Pitch Mode and business model page

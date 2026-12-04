@@ -85,9 +85,16 @@
   const minsN = (s) => { const v = s / 60; return Q.n(v, v < 60 ? 1 : 0); };
   const demoOnReal = () => Q.D && Q.D.mode === 'demo' && Q.mode === 'live';
 
+  // proposed bridges and roads of the current scenario join the street network (same ids as the traffic model)
+  Q.roadExtras = (proposals) => (proposals || Q.S.proposals || []).filter((p) => E.CATALOG[p.type] && E.CATALOG[p.type].road).map((p) => {
+    const d = E.derive(p, E.mergeA(Q.S.assumptions)), r = (p.rot || 0) * Math.PI / 180, L = d.l / 2;
+    return { id: 'new-' + p.id, name: p.name || Q.typeName(p.type), cls: 'primary', bridge: !!d.c.bridge, pid: p.id,
+      coords: [E.toLL(d.xy[0] - L * Math.sin(r), d.xy[1] - L * Math.cos(r)), E.toLL(d.xy[0] + L * Math.sin(r), d.xy[1] + L * Math.cos(r))] };
+  });
   RT.network = () => {
     if (!Q.D) return null;
-    if (RT.netD !== Q.D) { RT.net = R.build(Q.D); RT.netD = Q.D; RT.key = ''; }
+    const ex = Q.roadExtras(), k = JSON.stringify(ex.map((x) => [x.id, x.coords]));
+    if (RT.netD !== Q.D || RT.netK !== k) { RT.net = R.build(Q.D, ex); RT.netD = Q.D; RT.netK = k; RT.key = ''; RT.res = null; }
     return RT.net;
   };
   RT.result = () => {

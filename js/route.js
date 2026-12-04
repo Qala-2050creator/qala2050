@@ -25,7 +25,9 @@
     const t = ((q[0] - p[0]) * s[1] - (q[1] - p[1]) * s[0]) / d, u = ((q[0] - p[0]) * r[1] - (q[1] - p[1]) * r[0]) / d;
     return t > 1e-6 && t < 1 - 1e-6 && u >= -1e-6 && u <= 1 + 1e-6 ? t : null;
   }
-  function build(D) {
+  // extras: proposed roads / bridges [{ id, name, coords:[[lng,lat]…], cls }] — added as two-way links whose ends are
+  // joined to the nearest street junction within 1.5 km by short connector links (modelled approach roads).
+  function build(D, extras) {
     const demo = D.mode === 'demo';
     const key = demo ? (xy) => Math.round(xy[0] * 2) + ',' + Math.round(xy[1] * 2) : (xy, ll) => ll[0].toFixed(6) + ',' + ll[1].toFixed(6);
     const ids = new Map(), nodes = [], arcs = [];
@@ -65,6 +67,29 @@
         const base = { road: r.id, name: r.name || '', cls: r.cls, len, t0: len / (v / 3.6) };
         if (ow !== -1) { const i = arcs.length; arcs.push(Object.assign({ from: a, to: b }, base)); nodes[a].out.push(i); }
         if (ow !== 1) { const i = arcs.length; arcs.push(Object.assign({ from: b, to: a }, base)); nodes[b].out.push(i); }
+      }
+    }
+    // proposed links (bridges / roads from the construction tools)
+    const linkTo = (xy, ll) => {   // nearest existing node not created by another proposal
+      let best = -1, bd = Infinity; nodes.forEach((n, i) => { if (n.prop) return; const d = Math.hypot(n.xy[0] - xy[0], n.xy[1] - xy[1]); if (d < bd) { bd = d; best = i; } });
+      return bd <= 1500 ? { node: best, d: bd } : null;
+    };
+    for (const x of extras || []) {
+      const ll = x.coords, xy = ll.map((c) => E.toXY(c[0], c[1])); if (ll.length < 2) continue;
+      const ids = xy.map((q, k) => { const i = node(q, ll[k]); nodes[i].prop = true; return i; });
+      const v = SPEED[x.cls] || SPEED.primary;
+      for (let k = 1; k < ids.length; k++) {
+        const len = Math.hypot(xy[k][0] - xy[k - 1][0], xy[k][1] - xy[k - 1][1]); if (!(len > 0)) continue; total += len;
+        const base = { road: x.id, name: x.name || '', cls: x.cls || 'primary', len, t0: len / (v / 3.6), proposed: true };
+        let i = arcs.length; arcs.push(Object.assign({ from: ids[k - 1], to: ids[k] }, base)); nodes[ids[k - 1]].out.push(i);
+        i = arcs.length; arcs.push(Object.assign({ from: ids[k], to: ids[k - 1] }, base)); nodes[ids[k]].out.push(i);
+      }
+      for (const end of [0, ids.length - 1]) {
+        const j = linkTo(xy[end], ll[end]); if (!j) continue;
+        const len = Math.max(1, j.d), base = { road: x.id + ':link', name: x.name || '', cls: 'tertiary', len, t0: len / (SPEED.tertiary / 3.6), proposed: true, connector: true };
+        let i = arcs.length; arcs.push(Object.assign({ from: ids[end], to: j.node }, base)); nodes[ids[end]].out.push(i);
+        i = arcs.length; arcs.push(Object.assign({ from: j.node, to: ids[end] }, base)); nodes[j.node].out.push(i);
+        x['end' + end] = j.node;
       }
     }
     // weakly connected components; the largest (by street length) is the routable coverage
@@ -192,7 +217,7 @@
     return { a: net.nodes[best.src].xy, b: net.nodes[best.dst].xy, aLL: net.nodes[best.src].ll, bLL: net.nodes[best.dst].ll, savedPeak: best.saved, changesOffPeak: best.changed };
   }
 
-  const QRoute = { SPEED, BPR, SNAP_M, CONGESTED, build: (D) => finishCoverage(build(D)), snap, trip, demoTrip, conditions, costs, dijkstra };
+  const QRoute = { SPEED, BPR, SNAP_M, CONGESTED, build: (D, extras) => finishCoverage(build(D, extras)), pathArcs, summarise, snap, trip, demoTrip, conditions, costs, dijkstra };
   G.QRoute = QRoute;
   if (typeof module !== 'undefined' && module.exports) module.exports = QRoute;
 })(typeof window !== 'undefined' ? window : globalThis);

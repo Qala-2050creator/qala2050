@@ -3,6 +3,7 @@
  * Same adapter API as LiveMap so every module works in both modes. */
 (function (G) {
   'use strict';
+  const TOOLSETS = ['deco', 'tool', 'toolfx'], LIVE_ONLY = new Set(['vehicles', 'toolfx']);
   const E = G.QEngine, RAD = Math.PI / 180, MPP0 = 156543.03 * Math.cos(E.LAT0 * RAD);
   const THEMES = {
     night: { casing: '#1b2a44', bg: '#070f1d', grid: 'rgba(80,120,180,0.06)', water: '#0f3357', waterEdge: '#1d5a8c', park: '#0f3b2c', road: { trunk: '#3b5378', primary: '#33496b', secondary: '#2a3d5c', tertiary: '#233450' }, wallA: [36, 52, 80], roof: [92, 122, 170], text: '#c9d6ea', halo: '#070f1d' },
@@ -85,7 +86,7 @@
         if (g.type === 'Polygon') { const ring = g.coordinates[0].map(c => E.toXY(c[0], c[1])); let cx = 0, cy = 0; ring.forEach(q => { cx += q[0]; cy += q[1]; }); return { t: 'pg', ring, c: [cx / ring.length, cy / ring.length], P }; }
         return null;
       }).filter(Boolean);
-      if (id !== 'vehicles') this.ver++;
+      if (!LIVE_ONLY.has(id)) this.ver++;   // animated / overlay sets are drawn per frame, not into the static cache
       this.redraw();
     }
     setVisible(id, on) { this.vis[id] = on; this.ver++; this.redraw(); }
@@ -142,8 +143,10 @@
       const b = this.v.bearing * RAD, cb = Math.cos(b), sb = Math.sin(b);
       const depth = q => (q[0] - this.v.x) * sb + (q[1] - this.v.y) * cb;
       const onScreen = q => { const p = this.proj(q[0], q[1]); return p[0] > -200 && p[0] < this.W + 200 && p[1] > -400 && p[1] < this.H + 300; };
+      this._drawToolFills(c);
       if (this.visible('buildings') && this.bld) for (const o of this.bld) if (onScreen(o.c)) items.push({ ring: o.ring, c: o.c, h: o.h, base: 0, col: this._bcol(o), dpt: depth(o.c), o });
-      for (const id of ['future', 'proposals', 'sel']) if (this.visible(id)) for (const f of this.data[id] || []) if (f.t === 'pg') items.push({ ring: f.ring, c: f.c, h: f.P.height || 3, base: f.P.base || 0, col: f.P.color, alpha: f.P.opacity || (id === 'future' ? 0.72 : 0.96), glow: id !== 'future', outline: f.P.outline, dpt: depth(f.c) - (id === 'sel' ? 1 : 0), id });
+      for (const id of ['future', 'proposals', 'sel']) if (this.visible(id)) for (const f of this.data[id] || []) if (f.t === 'pg') items.push({ ring: f.ring, c: f.c, h: (f.P.height || 3) - (f.P.base || 0), base: f.P.base || 0, col: f.P.color, alpha: f.P.opacity || (id === 'future' ? 0.72 : 0.96), glow: id !== 'future', outline: f.P.outline, dpt: depth(f.c) - (id === 'sel' ? 1 : 0), id });
+      for (const id of TOOLSETS) if (this.visible(id)) for (const f of this.data[id] || []) if (f.t === 'pg' && f.P.kind === 'ext' && onScreen(f.c)) items.push({ ring: f.ring, c: f.c, h: (f.P.height || 3) - (f.P.base || 0), base: f.P.base || 0, col: f.P.color, alpha: 0.97, dpt: depth(f.c) - 0.5, id });
       items.sort((a, b2) => b2.dpt - a.dpt);
       const flat = this.v.pitch < 3 || s < 0.05;
       for (const it of items) this._extrude(c, it, flat);
@@ -171,7 +174,35 @@
       c.globalAlpha = 1;
     }
     _ccw(r) { if (r._ccw !== undefined) return r._ccw; let a = 0; for (let i = 0; i < r.length - 1; i++) a += (r[i + 1][0] - r[i][0]) * (r[i + 1][1] + r[i][1]); return (r._ccw = a < 0); }
+    _toolW(w) { return (w || 3) * Math.max(0.45, Math.min(2.2, Math.pow(2, this.v.zoom - 15))); }
+    _drawToolFills(c) {   // flat polygons of the construction tools, under 3D objects
+      for (const id of TOOLSETS) if (this.visible(id)) for (const f of this.data[id] || []) if (f.t === 'pg' && f.P.kind !== 'ext') {
+        c.globalAlpha = f.P.opacity !== undefined ? f.P.opacity : 0.6; c.fillStyle = f.P.color || '#22c55e'; c.beginPath(); this._poly(c, f.ring, 0); c.fill();
+        if (f.P.outline) { c.globalAlpha = 1; c.strokeStyle = f.P.outline; c.lineWidth = 1.5; c.stroke(); }
+      }
+      c.globalAlpha = 1;
+    }
+    _drawTools(c) {
+      const path = (f) => { c.beginPath(); f.xy.forEach((q, i) => { const p = this.proj(q[0], q[1], f.P.z || 0); i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]); }); };
+      for (const id of TOOLSETS) {
+        if (!this.visible(id)) continue; const L = this.data[id] || [];
+        c.lineCap = 'round'; c.lineJoin = 'round';
+        for (const f of L) if (f.t === 'ln') {
+          const w = this._toolW(f.P.w); c.globalAlpha = f.P.opacity !== undefined ? f.P.opacity : 1;
+          if (f.P.casing) { c.strokeStyle = f.P.casing; c.lineWidth = w * 1.9; path(f); c.stroke(); }
+          c.strokeStyle = f.P.color || '#22d3ee'; c.lineWidth = w; c.setLineDash(f.P.dash ? [w * 1.4, w * 1.6] : []); path(f); c.stroke(); c.setLineDash([]);
+        }
+        for (const f of L) if (f.t === 'pt') {
+          const p = this.proj(f.xy[0], f.xy[1], f.P.z || 0); if (p[0] < -30 || p[0] > this.W + 30 || p[1] < -30 || p[1] > this.H + 30) continue;
+          c.globalAlpha = f.P.opacity !== undefined ? f.P.opacity : 1;
+          if (f.P.r) { c.fillStyle = f.P.color || '#22d3ee'; c.beginPath(); c.arc(p[0], p[1], f.P.r, 0, 7); c.fill(); if (f.P.sw !== 0) { c.strokeStyle = f.P.stroke || '#fff'; c.lineWidth = f.P.sw || 1.5; c.stroke(); } }
+          if (f.P.label) { c.globalAlpha = 1; c.font = '700 ' + (f.P.ts || 12) + 'px "Golos Text", Inter, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; const y = p[1] + (f.P.dy ? -(f.P.ts || 12) * 1.6 : 0.5); c.strokeStyle = f.P.halo || 'rgba(8,19,34,0.85)'; c.lineWidth = 3; c.strokeText(f.P.label, p[0], y); c.fillStyle = f.P.lc || '#fff'; c.fillText(f.P.label, p[0], y); c.textBaseline = 'alphabetic'; }
+        }
+        c.globalAlpha = 1;
+      }
+    }
     _drawDynamic(c) {
+      this._drawTools(c);
       const T = this.th, s = this.s();
       const pts = (id, def) => { if (!this.visible(id)) return; for (const f of this.data[id] || []) if (f.t === 'pt') { const p = this.proj(f.xy[0], f.xy[1], f.P.z || 0); if (p[0] < -20 || p[0] > this.W + 20 || p[1] < -20 || p[1] > this.H + 20) continue; const r = f.P.r || def; c.fillStyle = f.P.color || '#2244a8'; c.strokeStyle = f.P.stroke || T.halo; c.lineWidth = 1.5; c.beginPath(); c.arc(p[0], p[1], r, 0, 7); c.fill(); if (r > 2.5) c.stroke(); if (f.P.ring) { c.strokeStyle = f.P.ring; c.lineWidth = 2; c.beginPath(); c.arc(p[0], p[1], r + 4, 0, 7); c.stroke(); } } };
       pts('trees', 2.2); pts('fac', 4.5); pts('citizen', 6); pts('vehicles', 2.4);

@@ -42,6 +42,28 @@ Local tangent plane around the reference point 44.85278 N, 65.50917 E: x = Δlng
 - Demo trip: among junction pairs 2–7 km apart (sampled origins), the one with the largest peak-hour saving over the shortest route, preferring trips whose route differs between peak and off-peak.
 - Limits: no turn penalties or signal timing, no residential streets, no live traffic; times are model estimates.
 
+## Көпір салу (`js/tools-bridge.js`)
+- Geometry: ends A and B in local metres; the line must intersect a river polyline of the dataset and both ends must be ≥ 0.35 × river width from its centreline. Length can be changed around the midpoint. Width defaults to lanes × 3.5 m + two 2.25 m sidewalks + 1 m median.
+- Capacity = lanes × capacity per lane (600–1 200 veh/h, default 900). Cost = width × length × unit cost (900 000 ₸/m², editable in Бюджет AI unit costs) × structure factor: beam 1.0, arch 1.25, cable-stayed 1.45, suspension 1.7 (relative, not a quote).
+- Traffic model: the bridge becomes a link that takes up to 35 % of the load of existing bridges within 4 km in proportion to capacity (existing engine rule). Street graph: the bridge is a two-way primary link; each end joins the nearest existing node within 1.5 km with a connector.
+- Route time before / after: fastest path (Dijkstra, BPR times from the traffic model of the current condition) from 250 m beyond end A to 250 m beyond end B, on the graph without and with the bridge. Congestion reduction = change of load-weighted V/C on existing bridges within 4 km. Daily flow and the hourly chart = peak-hour load ÷ 8 % × a typical urban hourly profile (estimate). «Ұсынылған орын»: river points ≥ 1.2 km from existing bridges with streets within 450 m on both banks, preferring central points.
+- Limits: no river hydraulics, navigation clearance, foundations or approach geometry; vehicles on the map are animated from the model's V/C, not counts.
+
+## Саябақ жобалау (`js/tools-park.js`)
+- Layout (deterministic, local metres): rectangle with aspect 1.4; perimeter promenade, inner paths in fixed order, central plaza with fountain, playgrounds and courts in quadrants, flower beds, bike loop; benches and lights evenly along the paths; trees from a jittered 5.5 m grid with clearances, in a fixed random order so more trees keep the existing ones. The same layout feeds the preview, the map and every number.
+- Unit prices (estimate, 2026, ₸): landscaping 4 500/m², paths 18 000/m², bike path 22 000/m², tree 85 000, bench 180 000, light 650 000, fountain 45 M, playground 35 M, basketball 18 M, football pitch 60 M, workout 12 M, flower beds 12 000/m², design and contingency 12 %.
+- Maintenance / year: 3.5 % of capex + 250 ₸/m² of green + 12 000 ₸ per tree + lights (100 W, 11 h, 32 ₸/kWh) + irrigation water (150 days × 180 ₸/m³). Water (summer day): lawn 4 L/m², tree 40 L, beds 6 L/m², fountain 2 m³ evaporation. Shade = 1 − e^(−trees × 38.5 m² / area) (mature crowns, random overlap).
+- Residents served: homes whose straight-line distance to the park edge × detour factor ≤ the park radius of the city model (500 m, ×1.3); «had no park before» = no existing park or other green proposal within the same reach.
+- Site check: water (river centreline within half its width, or crossing the park), roads crossing or inside the park (trunk / primary / secondary block, others warn), buildings (live map: rendered OSM buildings at zoom ≥ 14; offline: demo buildings).
+
+## Қолжетімді қала (`js/tools-access.js`)
+- Graph: OSM ways with walking access in the demo district network area (same Overpass extract as the housing tools); offline, the demo street network.
+- Barriers on edges: stairs = OSM `highway=steps` (verified); crossings = OSM `footway=crossing`, accessibility modelled (50 %); missing sidewalk = OSM `sidewalk=no` (verified); high kerb / missing ramp and poor sidewalk = modelled with a fixed hash of the OSM node pair (car roads: kerb 16 % of links > 30 m, 6 % for links > 300 m; local streets: poor sidewalk 22 %, kerb 7 %; footways: 8 %). The demo staircase is labelled «Демо кедергі».
+- Costs per edge for each mode (speed wheelchair 0.9, older person 0.95, stroller 1.1, pedestrian 1.3 m/s): stairs impassable / +45 s / impassable / +8 s; kerb impassable when ramps are required (else +120 s) / +20 s / +40 s / 0; poor sidewalk time ×2.5 / ×1.5 / ×1.8 / ×1.1; inaccessible crossing +90 / +75 / +60 / +30 s. Fixed barriers cost nothing extra.
+- Routing: Dijkstra on these costs; the shortest path by length is shown for comparison with the barriers that block it. Fix costs (estimate): ramp 6 M ₸, lowered kerb 0.4 M ₸, sidewalk 25 000 ₸/m, accessible crossing 8 M ₸.
+- Demo: clinics nearest the network centre; homes 450–1 300 m away (demo network: up to 2.4 km) whose wheelchair route is within 10 % of the shortest path; a mid-route link whose blocking forces a +12…140 % detour gets the demo staircase (demo network: up to +250 %).
+- Limits: no slope data, kerb heights or surface quality from surveys; treat modelled barriers as placeholders for a field audit.
+
 ## Environment (ESTIMATED proxies)
 - Green area = mapped parks + proposed parks/playgrounds + trees × 30 m² canopy. Benchmark 9 m²/person, a commonly cited planning reference.
 - Heat proxy per 600 m cell = clamp(0.30 + 0.75 × density − 1.6 × green share, 0, 1). The city value is population-weighted.

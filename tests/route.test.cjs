@@ -46,3 +46,13 @@ test('one-way streets are respected', () => {
   assert.ok(ab.ok && Math.round(ab.fast.len) === 2200, String(ab.fast && ab.fast.len));
   assert.ok(ba.ok && Math.round(ba.fast.len) === 1000);
 });
+test('a proposed bridge joins the network and can shorten a cross-river trip', () => {
+  const a = [2600, -3600], b = [2450, -900], ll = (q) => E.toLL(q[0], q[1]);
+  const base = R.trip(R.build(D), a, b, segs('offpeak'));
+  const ex = [{ id: 'new-t1', name: 'Test bridge', cls: 'primary', coords: [ll([2600, -3100]), ll([2600, -600])] }];
+  const net = R.build(D, ex), r = R.trip(net, a, b, segs('offpeak'));
+  assert.ok(base.ok && r.ok);
+  assert.ok(net.nodes.some((n) => n.prop), 'bridge nodes added');
+  assert.ok(r.fast.time < base.fast.time, `with bridge ${r.fast.time} vs ${base.fast.time}`);
+  assert.ok(r.fast.arcs.some((i) => net.arcs[i].road === 'new-t1'), 'route uses the bridge');
+});
