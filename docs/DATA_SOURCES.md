@@ -1,26 +1,28 @@
-# Деректер көздері және мәртебесі
+# Data sources and status labels
 
-| Дерек | Көзі | Күні | Лицензия | Қолданбадағы белгісі |
-|---|---|---|---|---|
-| Базалық карта: су (Сырдария), көшелер, көпірлер, саябақтар, жер пайдалану, аудан атаулары, үй нөмірлері, 3D ғимараттар (`render_height`) | OpenFreeMap векторлық тайлдары, OpenMapTiles схемасы 3.16.0, OpenStreetMap негізінде | Тексерілген нұсқа `20261122_124456` = **2026-11-22** (TileJSON, 2026-12-04). Қолданба күнді әр ашылғанда оқиды. | ODbL (OSM), © OpenMapTiles, OpenFreeMap | Карта атрибуциясы, «Деректер» терезесі |
-| Демо аудандағы ғимараттар (түрі, қабаты, биіктігі, мекенжайы), жол және жаяу жолдар желісі, су, жасыл аймақтар, аялдамалар, мектептер, медициналық нысандар, балабақшалар, дәріханалар, азық-түлік дүкендері | OpenStreetMap, Overpass API (`overpass-api.de`, қосалқы айналар) | OSM дерекқорының күйі `timestamp_osm_base` — сұраныс сәтінде, қолданбада көрсетіледі | ODbL | «OSM · күні» чипі |
-| Ғимарат биіктігі | OSM `height` тегі → OSM мәні; `building:levels` × 3,66 м → бағалау; тег жоқ болса 5 м → болжам (OpenMapTiles әдісі) | OSM-мен бірге | ODbL | Ғимарат панелінде дереккөзімен |
-| Демо аудан орталығы (Сол жағалау, 44,8249° N, 65,4803° E) | geodzen.com, «мкр. Левый берег» | 2024 | — | `js/config.js` |
+| Data | Source | Status in app | Licence / note |
+|---|---|---|---|
+| Base map, building footprints, heights (`render_height`) | OpenStreetMap via OpenFreeMap vector tiles (OpenMapTiles schema), style `https://tiles.openfreemap.org/styles/bright` | OPEN MAP DATA; a height of exactly 5 m (default) is marked ESTIMATED | © OpenStreetMap contributors, ODbL; OpenFreeMap is free with attribution |
+| Schools, kindergartens, hospitals, clinics, universities, fire stations, parks, shops, bus stops, residential land use, main roads, Syr Darya | OpenStreetMap via Overpass API (`overpass-api.de`, fallback `overpass.kumi.systems`); one query, cached 7 days in the browser | OPEN MAP DATA | ODbL. Completeness varies: unmapped does not mean absent |
+| Place search | OSM Nominatim, on explicit user action only, at most 1 request per second | OPEN MAP DATA | Nominatim usage policy |
+| Population baseline 316,800 | Akimat of Kyzylorda, gov.kz ("The city has a population of 316.8 thousand people") | VERIFIED | 2020 census: 242,462 in the city proper (Wikipedia, citing the census) |
+| Reference point 44.85278 N, 65.50917 E | Task brief / geodatos.net | VERIFIED | Wikipedia lists 44.85 N 65.5167 E |
+| Kyzylorda Airport 44.70694 N, 65.59250 E | Wikipedia (KZO/UAOO) | VERIFIED | — |
+| University, railway station, akimat, stadium, mosques | OSM features (names and coordinates) loaded live | OPEN MAP DATA | Not shown offline. Korkyt Ata University address "Aiteke bi 29A" per korkyt.edu.kz |
+| All capacities, costs, rates, growth | QALA assumptions (`DEFAULTS` in `js/engine.js`) | ESTIMATED | Editable; not official statistics or procurement prices |
+| Traffic loads, vehicles | QALA deterministic model | SIMULATED | Not real-time traffic |
+| Offline geometry (buildings, roads, river, facilities named "Demo …") | Generated deterministically in `js/data.js` | DEMONSTRATION | **Schematic, not a survey of Kyzylorda** |
+| Competitor facts | esri.com (ArcGIS Urban product pages); hel.fi (Helsinki 3D) | cited on the Business Model page | — |
 
-## Модельдік деректер (QALA 2050, нақты дерек ретінде көрсетілмейді)
+Satellite imagery is **not** bundled. Users can add a licensed XYZ tile URL in Settings.
 
-| Дерек | Әдісі | Белгісі |
-|---|---|---|
-| Телімдер және олардың мәртебесі | Демо аудан 60×44 м торға бөлінеді. Әр ұяшық OSM бойынша тексеріледі: ғимарат болса — «бос емес»; су, жол болса — телім емес; жасыл, әлеуметтік, құрылыс аумағы болса немесе өзен арнасынан 250 м-ден жақын болса — «қолжетімсіз». Қалған ұяшықтарға генератор **айқын түрде** «бос» мәртебесін береді. Бос кеңістіктің өзі телімді бос деп танымайды. Нақты мәртебе үшін мемлекеттік жер кадастры қажет. | «Модельдік телім» |
-| Сату / жалға беру хабарландырулары | Тұрғын үйлердің 9% / 7%-ына OSM идентификаторы бойынша детерминистік үлгі беріледі. Нақты хабарландыру емес. | «Модельдік дерек» |
-| Жаяу уақыт | 4,8 км/сағ (80 м/мин), OSM желісі бойынша. Тротуардың бар-жоғы тексерілмейді. | «желі бойынша» |
-| Түзу сызық қашықтығы | Желі қолжетімсіз болғанда қолданылады. Нақты маршрут ретінде көрсетілмейді. | «Түзу сызық бойынша» |
-| Қолжетімділік ұпайы, 15 минуттық аймақ | Жаяу уақыт QALA бағдарларымен салыстырылады: аялдама 5 мин, саябақ 10, дүкен 10, мектеп 15, емхана 20. | «модель есебі» |
-| Жобаланған үй: пәтер саны | Жалпы ауданның 72%-ы тұрғын, 1 пәтер ≈ 62 м² | «модель бағасы» |
-| Жасыл аймақ үлесі (500 м) | OSM жасыл полигондары, 20 м торлы санау | «OSM полигондары бойынша» |
+## Housing tools («Үй салу», «Үйлерді қарау», Eco AI) — Dec 2026
 
-## Қосылмағандар
-
-- **Нақты уақыттағы немесе жоғары ажыратымдылықты спутник:** қосылмаған. Қосымша қабат ретінде тек EOX Sentinel-2 cloudless бар (2025, болмаса 2024 жыл; 10 м/пиксель; CC BY-NC-SA 4.0, коммерциялық емес пайдалану; атрибуция: «Sentinel-2 cloudless – https://s2maps.eu by EOX IT Services GmbH (Contains modified Copernicus Sentinel data ЖЫЛ)»). Бұл деңгейде қаланың жеке ғимараттары көрінбейді.
-- **Шығарынды, ауа сапасы, шу, су басу тәуекелі:** ашық дерек көзі қосылмаған, сондықтан Eco AI олар туралы жазбайды.
-- **Нақты хабарландыру API-і, жер кадастры:** InnoFest-тен кейінгі қадамдар.
+| Data | Source | Date | Status label in the app |
+|---|---|---|---|
+| 3D base map, building heights `render_height` | OpenFreeMap planet tiles, OpenMapTiles 3.16.0 | build `20261122_124456` = 2026-11-22 (checked 2026-12-04; the app reads it at runtime) | OPEN MAP DATA; 5 m default = ESTIMATED |
+| Demo-district buildings (type, levels, height, address), walking network, water, green areas, bus stops, schools, clinics, shops, kindergartens, pharmacies | OpenStreetMap via Overpass API, cached 7 days in IndexedDB | `timestamp_osm_base` shown in the panel | OSM value / estimated from levels × 3.66 m / 5 m default |
+| Plots and their status | Generated by QALA rules from OSM context (`js/plots.js`) | — | «Модельдік телім» (not a cadastre) |
+| Sale / rent listings | Deterministic samples per OSM id (`js/listings.js`) | — | «Модельдік дерек» |
+| Walking time, 15-minute zone, accessibility score | 4.8 km/h on the OSM network; straight line when no route («Түзу сызық бойынша») | — | Model estimate |
+| Demo district centre 44.8249 N, 65.4803 E (Сол жағалау) | geodzen.com | — | — |

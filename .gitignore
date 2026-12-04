@@ -1,4 +1,3 @@
-node_modules/
 .DS_Store
-.env
-.wrangler/
+node_modules/
+vendor/maplibre-gl.*
