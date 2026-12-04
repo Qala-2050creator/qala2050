@@ -178,10 +178,10 @@
     out.push(K.ln([at(0, 0), at(1, 0)], { color: '#facc15', w: 1, opacity: 0.85 }));
     out.push(K.ln([at(0, half), at(1, half)], { color: '#22d3ee', w: 1.4, opacity: 0.9, blur: 0.6 }), K.ln([at(0, -half), at(1, -half)], { color: '#22d3ee', w: 1.4, opacity: 0.9, blur: 0.6 }));
     const pylon = (f, H, col) => { for (const s of [1, -1]) out.push(K.ext(K.sq(at(f, s * (half + 1.6)), 1.8), col, H)); out.push(K.ext(K.box(at(f, 0), n, half + 2.6, 1.2), col, H, H - 2.2)); };
-    const cable = (p1, h1, p2, h2, col, k) => { const N = k || 12; for (let i = 0; i < N; i++) { const t0 = i / N, t1 = (i + 1) / N, m = [p1[0] + (p2[0] - p1[0]) * (t0 + t1) / 2, p1[1] + (p2[1] - p1[1]) * (t0 + t1) / 2], h = h1 + (h2 - h1) * (t0 + t1) / 2; out.push(K.ext(K.sq(m, 0.45), col, h + 0.5, h - 0.5)); } };
+    const cable = (p1, h1, p2, h2, col, k) => { const N = k || 12, dx = p2[0] - p1[0], dy = p2[1] - p1[1], L = Math.hypot(dx, dy) || 1, uh = [dx / L, dy / L], dz = Math.abs(h2 - h1) / N; for (let i = 0; i < N; i++) { const f = (i + 0.5) / N, m = [p1[0] + dx * f, p1[1] + dy * f], h = h1 + (h2 - h1) * f; out.push(K.ext(K.box(m, uh, L / N / 2 + 0.2, 0.22), col, h + dz / 2 + 0.25, h - dz / 2 - 0.25)); } };   // stepped segments read as a continuous stay
     if (bt === 'cable') {
       const fs = L > 500 ? [0.33, 0.67] : [0.5], H = Math.min(95, 38 + L * 0.06);
-      for (const f of fs) { pylon(f, H, '#e11d48'); for (const s of [1, -1]) for (let k = 1; k <= 5; k++) for (const dir of [1, -1]) { const g = f + dir * k * (fs.length > 1 ? 0.055 : 0.085); if (g <= 0.01 || g >= 0.99) continue; cable(at(f, s * (half + 1.6)), H - 3 - k * 2.5, at(g, s * half), 9.4, '#fda4af', 10); } }
+      for (const f of fs) { pylon(f, H, '#e11d48'); for (const s of [1, -1]) for (let k = 1; k <= 5; k++) for (const dir of [1, -1]) { const g = f + dir * k * (fs.length > 1 ? 0.055 : 0.085); if (g <= 0.01 || g >= 0.99) continue; cable(at(f, s * (half + 1.6)), H - 3 - k * 2.5, at(g, s * half), 9.4, '#fda4af', 16); } }
     } else if (bt === 'susp') {
       const H = Math.min(120, 45 + L * 0.07), f1 = 0.18, f2 = 0.82; pylon(f1, H, '#ef4444'); pylon(f2, H, '#ef4444');
       for (const s of [1, -1]) {
@@ -406,6 +406,7 @@
       Q.notify(tr('nSaved'), 'ok');
     } else {
       const name = (Q.S.lang === 'en' ? 'Bridge ' : Q.S.lang === 'ru' ? 'Мост ' : 'Көпір ') + n;
+      K.showBuilt();
       const p = Q.addProposal('bridge', [base.lng, base.lat], Object.assign({}, base, { name })); s.edit = null;
       Q.notify(tr('nBuilt', { n: name }), 'ok'); s.lastId = p.id; setTimeout(() => B.fit(p), 50);
     }

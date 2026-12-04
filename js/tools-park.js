@@ -421,6 +421,7 @@
     const c = st(); if (!c.at) { P.picking = true; Q.notify(tr('nPick'), 'info'); Q.refreshView(true); return; }
     const chk = P.check(c, c.at); if (chk && chk.block) { Q.notify(tr('blocked') + ': ' + [chk.water ? tr('cWater') : '', chk.main ? tr('cRoad', { n: chk.main }) : '', chk.bld ? tr('cBld', { n: chk.bld }) : ''].filter(Boolean).join('; '), 'warn'); return; }
     const name = tr('name') + ' ' + (built().length + 1);
+    K.showBuilt();
     const p = Q.addProposal('park', c.at, Object.assign({ name }, fields(c)));
     Q.notify(tr('nBuilt', { n: name }), 'ok'); c.at = null; c.edit = null; Q.save(); Q.refreshView(true); P.draw();
     return p;

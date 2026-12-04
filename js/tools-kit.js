@@ -37,11 +37,13 @@
   K.set = (id, feats) => { if (Q.map) Q.map.setData(id, FC(feats)); };
   K.decoFns = [];
   K.deco = (fn) => K.decoFns.push(fn);
+  K.showBuilt = () => { if (Q.S.layers && !Q.S.layers.proposals) { Q.S.layers.proposals = true; if (Q.renderBottom) Q.renderBottom(); } };   // building something switches «Ұсынылған» back on, as the housing tools do
   const sync0 = Q.syncMap;
   Q.syncMap = function (mapRef, M, S0) {
     sync0.apply(this, arguments);
     const map = mapRef || Q.map; if (!map || !(M || Q.M)) return;
-    const feats = []; for (const fn of K.decoFns) { try { feats.push(...(fn(S0 || Q.S, map) || [])); } catch (e) { console.warn('deco', e); } }
+    const feats = []; if (Q.layerOn && !Q.layerOn('proposals')) { map.setData('deco', FC([])); return; }   // built objects follow the «Ұсынылған» layer
+    for (const fn of K.decoFns) { try { feats.push(...(fn(S0 || Q.S, map) || [])); } catch (e) { console.warn('deco', e); } }
     map.setData('deco', FC(feats));
   };
 
