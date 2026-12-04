@@ -171,6 +171,10 @@
   }
 
   /* accessibility score 0–100 from walking minutes vs planning benchmarks (model) */
+  const CORE = ['bus', 'park', 'school', 'clinic', 'grocery'];   // services scored for a plot or proposed home
+  const BENCH = { bus: 5, park: 10, grocery: 10, school: 15, clinic: 20, kindergarten: 10, pharmacy: 10 };   // walking minutes, QALA 2050 planning benchmarks
+  const fmtDist = (m) => m >= 1000 ? (Math.round(m / 100) / 10).toFixed(1).replace('.', ',') + ' км' : Math.round(m) + ' м';
+  const fmtMin = (n) => n + ' мин';
   const SCORE_W = { bus: 0.25, park: 0.2, school: 0.2, clinic: 0.15, grocery: 0.2 };
   function score(items, bench) {
     let s = 0, w = 0;
@@ -212,7 +216,7 @@
     return { footKm: Math.round(foot / 100) / 10, sidewalkKm: Math.round(sidewalkTagged / 100) / 10, radius };
   }
 
-  const QAccess = { buildGraph, snap, nearestAll, walkshed, score, SCORE_W, greenShare, footpaths, roundDist, Heap };
+  const QAccess = { buildGraph, snap, nearestAll, walkshed, score, SCORE_W, CORE, BENCH, fmtDist, fmtMin, greenShare, footpaths, roundDist, Heap };
   G.QAccess = QAccess;
   if (typeof module !== 'undefined' && module.exports) module.exports = QAccess;
 })(typeof window !== 'undefined' ? window : globalThis);

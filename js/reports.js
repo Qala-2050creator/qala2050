@@ -28,12 +28,6 @@
       rows.push([], ['budget_KZT', Math.round(M.budget)], ['capex_with_contingency_KZT', Math.round(M.capexC)], ['remaining_KZT', Math.round(M.remaining)], ['note', t('budNote')]);
       Q.download('QALA2050_budget_' + stamp() + '.csv', csv(rows), 'text/csv');
     },
-    compareReport() {
-      const a = Q.S.compare.a, b = Q.S.compare.b, A = Q.metricsFor(a), B = Q.metricsFor(b), ra = metricRows(A), rb = metricRows(B);
-      const body = `<h1>QALA 2050 — ${esc(t('repCompare'))}</h1><p>A: ${esc(a)} · B: ${esc(b)}</p><p class="note">${esc(t('repDisclaimer'))}</p><table><thead><tr><th></th><th>A</th><th>B</th><th></th></tr></thead><tbody>${ra.map((r, i) => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(rb[i][1])}</td><td>${tag(r[2])}</td></tr>`).join('')}</tbody></table>
-        <h2>${esc(t('chi'))}</h2><table><tbody>${Object.keys(E.WEIGHTS).map(k => `<tr><td>${esc(t('sc_' + k))}</td><td>${Q.n(A.scores[k], 1)}</td><td>${Q.n(B.scores[k], 1)}</td><td>${Q.n(B.scores[k] - A.scores[k], 1)}</td></tr>`).join('')}</tbody></table>`;
-      Q.download('QALA2050_compare_' + stamp() + '.html', doc('QALA 2050 — ' + t('repCompare'), body), 'text/html');
-    },
     citizenCsv() {
       const rows = [['id', 'category', 'status', 'votes', 'date', 'lat_approx', 'lng_approx', 'text']];
       for (const c of Q.S.citizen || []) rows.push([c.id, c.cat, c.status, c.votes || 0, new Date(c.t).toISOString().slice(0, 10), c.lat.toFixed(3), c.lng.toFixed(3), c.text]);
@@ -56,6 +50,22 @@
         im.onload = () => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.drawImage(im, 0, 0); const s = Math.max(1, im.width / 1400); x.font = `600 ${Math.round(14 * s)}px Inter, sans-serif`; const label = 'QALA 2050 · Kyzylorda · ' + (Q.mode === 'live' ? '© OpenStreetMap contributors, OpenFreeMap' : t('st_DEMO') + ' — ' + t('srcDemo')); const w = x.measureText(label).width; x.fillStyle = 'rgba(7,15,29,.75)'; x.fillRect(10 * s, im.height - 34 * s, w + 20 * s, 26 * s); x.fillStyle = '#e2e8f0'; x.fillText(label, 20 * s, im.height - 16 * s); c.toBlob(b => Q.download('QALA2050_map_' + stamp() + '.png', b, 'image/png'), 'image/png'); };
         im.src = src;
       } catch (e) { Q.notify(t('nShotFail'), 'warn'); }
+    },
+    // export menu on the bottom-bar «Экспорт» button (the standalone archive page was removed)
+    menu() {
+      const item = (f, k, tag) => `<div class="arc"><span class="ftag">${tag}</span><div><b>${esc(t(k))}</b><span>${esc(t(k + 'D'))}</span></div><button class="btn sm" data-rep="${f}">⇩ ${esc(t('fileDl'))}</button></div>`;
+      Q.modal(`<div class="row sb"><h3>${esc(t('export'))}</h3><button class="x" data-c aria-label="${esc(t('close'))}">×</button></div><div class="archive">
+        <h4>${esc(t('arch_rep'))}</h4>${item('scenarioReport', 'repScenario', 'HTML')}
+        <h4>${esc(t('arch_data'))}</h4>${item('budgetCsv', 'repBudget', 'CSV')}${item('citizenCsv', 'repCitizen', 'CSV')}${item('exportJson', 'repJson', 'JSON')}
+        <div class="arc"><span class="ftag">JSON</span><div><b>${esc(t('repImport'))}</b><span>${esc(t('repImportD'))}</span></div><label class="btn sm">⇧ ${esc(t('load'))}<input type="file" id="impJson" accept="application/json,.json" hidden></label></div>
+        <h4>${esc(t('arch_map'))}</h4>${item('screenshot', 'repShot', 'PNG')}
+        <h4>${esc(t('arch_method'))}</h4><div class="arc"><span class="ftag">§</span><div><b>${esc(t('repMethod'))}</b><span>${esc(t('repMethodD'))}</span></div><button class="btn sm" data-rep="methodology">→</button></div>
+        </div><p class="muted sm">${esc(t('repNote'))}</p>`, b => {
+        b.classList.add('exp');
+        b.querySelector('[data-c]').onclick = Q.closeModal;
+        b.querySelectorAll('[data-rep]').forEach(x => x.onclick = () => { Q.closeModal(); R[x.dataset.rep](); });
+        b.querySelector('#impJson').onchange = e => { const f = e.target.files[0]; Q.closeModal(); if (f) R.importJson(f); };
+      });
     },
     methodology() { Q.open('settings'); setTimeout(() => { const m = document.getElementById('method'); if (m) { m.open = true; m.scrollIntoView({ behavior: 'smooth' }); } }, 80); }
   };

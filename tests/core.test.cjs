@@ -7,8 +7,6 @@ const OSM = require('../js/osm.js');
 const A = require('../js/access.js');
 const P = require('../js/plots.js');
 const L = require('../js/listings.js');
-const EP = require('../js/ecoai-prompt.js');
-const E = require('../js/ecoai.js');
 const fixture = require('./fixtures/overpass-district.json');
 
 function dataset() { const D = OSM.emptyDataset(); OSM.ingest(D, fixture, C.district.bbox); D.version = 1; return D; }
@@ -78,9 +76,9 @@ test('walk network: multi-target Dijkstra reaches all categories, network ≥ st
   const D = dataset(); const gr = A.buildGraph(D.roads.values());
   assert.ok(gr.nodes > 100 && gr.edges > 100);
   const plot = P.generate(D).plots.find((p) => p.status === 'vacant');
-  const r = A.nearestAll(D, gr, plot.c, E.CORE);
+  const r = A.nearestAll(D, gr, plot.c, A.CORE);
   assert.ok(r.network);
-  for (const c of E.CORE) {
+  for (const c of A.CORE) {
     const it = r.items[c]; assert.ok(it && !it.missing, c);
     assert.equal(it.method, 'network', c);
     assert.ok(it.net + 1e-6 >= it.straight - 1, c + ' net ' + it.net + ' < straight ' + it.straight);
@@ -89,7 +87,7 @@ test('walk network: multi-target Dijkstra reaches all categories, network ≥ st
   // clinic is across the river: route must use the bridge
   assert.ok(r.items.clinic.net > 1500);
   // without a network everything is labelled straight-line
-  const r2 = A.nearestAll(D, null, plot.c, E.CORE); assert.ok(!r2.network); assert.ok(Object.values(r2.items).every((x) => x.method === 'straight'));
+  const r2 = A.nearestAll(D, null, plot.c, A.CORE); assert.ok(!r2.network); assert.ok(Object.values(r2.items).every((x) => x.method === 'straight'));
   const gs = A.greenShare(D, plot.c, 500); assert.ok(gs.share !== null && gs.share >= 0 && gs.share <= 1);
 });
 
@@ -99,37 +97,12 @@ test('sample listings are deterministic and only on residential buildings', () =
   assert.ok(sale > 0 && rent > 0, sale + '/' + rent);
 });
 
-test('Eco AI facts, computed fallback and number check', () => {
-  const D = dataset(); const gr = A.buildGraph(D.roads.values()); const plot = P.generate(D).plots.find((p) => p.status === 'vacant');
-  const acc = A.nearestAll(D, gr, plot.c, E.CORE); acc.green = A.greenShare(D, plot.c); acc.foot = A.footpaths(D, plot.c);
-  const f = E.buildFacts({ kind: 'plot', title: 'Телім ' + plot.id, area: plot.area, cats: E.CORE, dataStatus: 'Модельдік телім', osmBase: D.meta.osmBase }, acc);
-  assert.equal(f.amenities.length, 5);
-  const bus = f.amenities.find((a) => a.category === 'bus');
-  assert.equal(bus.distance_text, E.fmtDist(acc.items.bus.metres));
-  const cs = E.computedSummary(f);
-  assert.ok(cs.conclusion.includes(bus.distance_text));
-  assert.ok(EP.checkNumbers(cs, f).ok, 'computed summary uses only fact numbers: ' + EP.checkNumbers(cs, f).bad);
-  const good = { conclusion: 'Аялдамаға ' + bus.distance_text + ', ' + bus.walk_time_text + '.', improvement: 'Сквер қосу.', data_note: 'OSM.' };
-  assert.ok(EP.checkNumbers(good, f).ok);
-  const bad = { conclusion: 'Аялдамаға 999 м, 2 мин.', improvement: '', data_note: '' };
-  assert.deepStrictEqual(EP.checkNumbers(bad, f).bad, ['999 м', '2 мин'].filter((x) => !EP.numbersIn(JSON.stringify(f)).includes(x)));
-  assert.equal(EP.parseAnswer('blah {"conclusion":"A","improvement":"B","data_note":"C"} tail').improvement, 'B');
-  assert.equal(EP.validateFacts({}), 'location missing');
-  assert.equal(E.fmtDist(1234), '1,2 км'); assert.equal(E.fmtDist(420), '420 м');
-});
-
-test('server core: key stays server-side, prompt fixed, upstream errors mapped', async () => {
-  const { ecoAnswer } = await import('../server/eco-ai-core.mjs');
-  const facts = { location: { type: 'vacant_plot', title: 'Т-01' }, amenities: [{ category: 'bus', distance_text: '420 м', walk_time_text: '6 мин', method: 'network' }] };
-  assert.equal((await ecoAnswer(EP, facts, {})).status, 503);
-  assert.equal((await ecoAnswer(EP, { amenities: [] }, { ANTHROPIC_API_KEY: 'k' })).status, 400);
-  let seen;
-  const fake = async (url, opt) => { seen = { url, opt: JSON.parse(opt.body), headers: opt.headers }; return { ok: true, status: 200, json: async () => ({ model: 'test-model', content: [{ type: 'text', text: '{"conclusion":"Аялдамаға 420 м (6 мин).","improvement":"Сквер.","data_note":"OSM."}' }] }) }; };
-  const out = await ecoAnswer(EP, facts, { ANTHROPIC_API_KEY: 'secret', ECO_AI_BASE_URL: 'https://example.test' }, fake);
-  assert.equal(out.status, 200); assert.ok(out.body.ok && out.body.numbers_ok);
-  assert.equal(seen.url, 'https://example.test/v1/messages'); assert.equal(seen.headers['x-api-key'], 'secret');
-  assert.equal(seen.opt.system, EP.SYSTEM); assert.ok(seen.opt.messages[0].content.includes('420 м'));
-  assert.ok(!JSON.stringify(out.body).includes('secret'));
-  const err = await ecoAnswer(EP, facts, { ANTHROPIC_API_KEY: 'k' }, async () => ({ ok: false, status: 401, json: async () => ({ error: { type: 'authentication_error' } }) }));
-  assert.equal(err.status, 502); assert.ok(err.body.error.includes('authentication_error'));
+test('plot access score uses QAccess constants (no Eco AI module)', () => {
+  const D = dataset(); const gr = A.buildGraph(D.roads.values());
+  assert.deepStrictEqual(A.CORE, ['bus', 'park', 'school', 'clinic', 'grocery']);
+  assert.ok(A.CORE.every((c) => A.BENCH[c] > 0 && A.SCORE_W[c] > 0));
+  const plot = P.generate(D).plots.find((p) => p.status === 'vacant');
+  const sc = A.score(A.nearestAll(D, gr, plot.c, A.CORE).items, A.BENCH);
+  assert.ok(Number.isInteger(sc) && sc >= 0 && sc <= 100, String(sc));
+  assert.equal(A.fmtDist(530), '530 м'); assert.equal(A.fmtDist(1940), '1,9 км'); assert.equal(A.fmtMin(7), '7 мин');
 });

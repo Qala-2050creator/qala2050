@@ -1,4 +1,4 @@
-/* QALA 2050 — Investor Pitch Mode (drives the real app), web presentation deck, business-model page. */
+/* QALA 2050 — Investor Pitch Mode (drives the real app) and business-model page. */
 (function (G) {
   'use strict';
   const Q = G.Q, E = G.QEngine, t = (...a) => Q.t(...a), esc = Q.esc, $ = Q.$;
@@ -105,33 +105,5 @@
         <p class="muted sm">${esc(t('compSrc'))}: <a href="https://www.esri.com/en-us/arcgis/products/arcgis-urban/overview" target="_blank" rel="noopener">esri.com</a> · <a href="https://www.hel.fi/en/decision-making/information-on-helsinki/maps-and-geospatial-data/helsinki-3d" target="_blank" rel="noopener">hel.fi</a></p><p class="sm">${esc(t('positioning'))}</p></section>`; }
   };
 
-  /* ---------------- interactive 10-slide web presentation ---------------- */
-  function openDeck() {
-    const sc = E.pitchScenario(Q.D, Q.S.assumptions, [0, 0]), x = E.toXY(...E.toLL(E.PITCH.res[0], E.PITCH.res[1])), L = [sc.M0, sc.M1, sc.M2].map(M => E.local(M, Q.D, x, 800));
-    let shot = ''; try { shot = Q.map.screenshot(); } catch (e) { }
-    const rev = Q.revenue();
-    const S = [
-      `<div class="sl-title"><div class="logo-xl">${G.QIcons.logo}<span>QALA<b>2050</b></span></div><h1>${esc(t('d1t'))}</h1><p class="slogan">«${esc(t('slogan'))}»</p><p>${esc(t('d1b'))}</p><p class="muted">${esc(Q.S.presenter)}</p></div>`,
-      `<h2>${esc(t('d2t'))}</h2><div class="g5">${[1, 2, 3, 4, 5].map(i => `<div class="dk"><b>${esc(t('d2p' + i))}</b><span>${esc(t('d2d' + i))}</span></div>`).join('')}</div><p class="muted">${esc(t('d2note'))}</p>`,
-      `<h2>${esc(t('d3t'))}</h2><p class="lead">${esc(t('d3b'))}</p><div class="flow">${['d5a', 'd5b', 'd5c', 'd5d', 'd5e'].map(k => `<span>${esc(t(k))}</span>`).join('<i>→</i>')}</div>`,
-      `<h2>${esc(t('d4t'))}</h2>${shot ? `<img class="shot" src="${shot}" alt="${esc(t('d4alt'))}">` : ''}<p class="muted">${esc(t('d4b', { m: Q.mode === 'live' ? t('dsLive') : t('dsOffline') }))}</p>`,
-      `<h2>${esc(t('d5t'))}</h2><div class="flow big">${['d5a', 'd5b', 'd5c', 'd5d', 'd5e'].map(k => `<span>${esc(t(k))}</span>`).join('<i>→</i>')}</div><p>${esc(t('d5b2'))}</p>`,
-      `<h2>${esc(t('d6t'))}</h2><table class="tbl big"><thead><tr><th></th><th>${esc(t('pcBase'))}</th><th>${esc(t('pcRes'))}</th><th>${esc(t('pcImp'))}</th></tr></thead><tbody><tr><td>${esc(t('iSchoolPress'))}</td>${L.map(l => `<td>${Q.pct(l.schoolPressure)}</td>`).join('')}</tr><tr><td>${esc(t('covPark'))}</td>${L.map(l => `<td>${Q.pct(l.park)}</td>`).join('')}</tr><tr><td>${esc(t('covTransit'))}</td>${L.map(l => `<td>${Q.pct(l.transit)}</td>`).join('')}</tr><tr><td>${esc(t('capex'))}</td>${[sc.M0, sc.M1, sc.M2].map(M => `<td>${Q.kzt(M.capexC)}</td>`).join('')}</tr></tbody></table><p class="muted">${Q.badge('DEMO')} ${esc(t('d6note', { d: Q.D.mode === 'osm' ? 'OpenStreetMap' : t('srcDemo') }))}</p>`,
-      `<h2>${esc(t('d7t'))}</h2><div class="g5">${['mun', 'con', 'inv', 'uni', 'ent'].map(k => `<div class="dk"><b>${esc(t('seg_' + k))}</b></div>`).join('')}</div><p>${esc(t('d7b'))}</p>`,
-      `<h2>${esc(t('d8t'))}</h2><div class="g3">${[['tierFree', 0], ['tierEnt', Q.pricing().ent], ['tierCon', Q.pricing().con], ['tierMun', Q.pricing().mun]].map(([k, v]) => `<div class="tier"><b>${esc(t(k))}</b><span>${v ? Q.kzt(v) : esc(t('free'))}</span></div>`).join('')}</div>${Q.hb(rev.map((v, i) => ({ l: t('yrN', { n: i + 1 }), v, txt: Q.kzt(v) })), Math.max(...rev))}<p class="muted">${esc(t('revNote'))}</p>`,
-      `<h2>${esc(t('d9t'))}</h2><div class="g2d"><ul>${[1, 2, 3, 4, 5].map(i => `<li>${esc(t('d9a' + i))}</li>`).join('')}</ul><ol class="road">${[1, 2, 3, 4, 5, 6].map(i => `<li>${esc(t('ph' + i))}</li>`).join('')}</ol></div>`,
-      `<div class="sl-title"><h2>${esc(t('d10t'))}</h2><p class="lead">${esc(t('d10b'))}</p><p class="final">«${esc(t('finalStatement'))}»</p><div class="logo-xl sm">${G.QIcons.logo}<span>QALA<b>2050</b></span></div><p class="muted">${esc(Q.S.presenter)}</p></div>`
-    ];
-    const el = $('#deck'); el.hidden = false;
-    el.innerHTML = `<div class="deck-sc" id="deckSc">${S.map((h, i) => `<section class="slide" id="sl${i + 1}"><div class="sl-in">${h}</div><span class="sl-n">${i + 1} / 10</span></section>`).join('')}</div><div class="deck-ctl"><button class="btn" id="dPrev">◀</button><span id="dNum">1 / 10</span><button class="btn" id="dNext">▶</button><button class="btn" id="dFs">⛶</button><button class="btn" id="dClose">✕ ${esc(t('exit'))}</button></div>`;
-    const sc2 = $('#deckSc'); let i = 0;
-    const to = n => { i = Math.max(0, Math.min(9, n)); sc2.children[i].scrollIntoView({ behavior: 'smooth', inline: 'start', block: 'nearest' }); $('#dNum').textContent = (i + 1) + ' / 10'; };
-    sc2.addEventListener('scroll', () => { const n = Math.round(sc2.scrollLeft / sc2.clientWidth); if (n !== i) { i = n; $('#dNum').textContent = (i + 1) + ' / 10'; } });
-    $('#dPrev').onclick = () => to(i - 1); $('#dNext').onclick = () => to(i + 1); $('#dClose').onclick = closeDeck;
-    $('#dFs').onclick = () => { try { document.fullscreenElement ? document.exitFullscreen() : el.requestFullscreen(); } catch (e) { } };
-    Q._deckKey = e => { if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); to(i + 1); } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); to(i - 1); } else if (e.key === 'Escape') closeDeck(); };
-    document.addEventListener('keydown', Q._deckKey);
-  }
-  function closeDeck() { $('#deck').hidden = true; $('#deck').innerHTML = ''; document.removeEventListener('keydown', Q._deckKey); }
-  G.QPitch = { start, stop, openDeck, closeDeck, isOn: () => !!P };
+  G.QPitch = { start, stop, isOn: () => !!P };
 })(window);

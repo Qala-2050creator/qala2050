@@ -1,6 +1,6 @@
 // Full original app + housing tools on the live (MapLibre) map, offline:
 // MapLibre from a local copy, OpenFreeMap style/tiles/fonts stubbed (empty tiles), Overpass answered by the
-// synthetic fixture (TEST ONLY), Eco AI via server/server.mjs + mock upstream.
+// synthetic fixture (TEST ONLY). Serve the repo statically, e.g. python3 -m http.server 8765.
 // Usage: node tests/browser/housing-live.mjs <baseUrl> <outDir> <maplibre.js>
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
@@ -25,6 +25,7 @@ async function newPage(vp, mobile) {
   page.on('pageerror', (e) => errs.push('PAGEERROR ' + e.message));
   page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource|ERR_|fonts\.g|AJAXError/i.test(m.text())) errs.push('CONSOLE ' + m.text()); });
   page.on('dialog', (d) => { errs.push('DIALOG ' + d.message()); d.dismiss(); });
+  page.on('request', (r) => { if (/eco-ai|ecoai|\/api\/health/i.test(r.url())) errs.push('ECO-AI REQUEST ' + r.url()); });
   await page.route(/cdnjs\.cloudflare\.com|unpkg\.com|cdn\.jsdelivr\.net/, (r) => r.request().url().endsWith('.css') ? r.fulfill({ body: ML_CSS, contentType: 'text/css' }) : r.fulfill({ body: ML, contentType: 'text/javascript' }));
   await page.route(/tiles\.openfreemap\.org/, (r) => { const u = r.request().url(); if (/\/styles\//.test(u)) return r.fulfill({ body: STYLE, contentType: 'application/json' }); if (/\/planet$/.test(u)) return r.fulfill({ body: TILEJSON, contentType: 'application/json' }); return r.fulfill({ status: 200, body: Buffer.alloc(0), contentType: 'application/x-protobuf' }); });
   await page.route(/overpass|maps\.mail\.ru/, (r) => r.fulfill({ body: fixture, contentType: 'application/json' }));
@@ -46,12 +47,31 @@ await page.screenshot({ path: out + '/01_open.png' });
 const navs = await page.evaluate(() => Q.NAVG.flatMap(([, ks]) => ks));
 const opened = [];
 for (const k of navs) {
-  if (k === 'present') { await page.evaluate(() => Q.open('present')); await page.waitForTimeout(500); const dk = await page.evaluate(() => !!document.querySelector('#deck:not([hidden]), .deck, #pitch:not([hidden])')); await page.keyboard.press('Escape'); await page.waitForTimeout(300); opened.push(k + (dk ? '' : '?')); continue; }
   await page.click(`#nav [data-v="${k}"]`); await page.waitForTimeout(350);
   const hd = await page.evaluate((k) => document.querySelector('#panel h2') && document.querySelector('#panel h2').textContent === Q.t('nav_' + k), k);
   if (hd) opened.push(k);
 }
-ok('All original modules open from the main navigation (' + navs.length + ')', opened.length === navs.length && !opened.some((x) => x.endsWith('?')), opened.join(', '));
+ok('All remaining modules open from the main navigation (' + navs.length + ')', opened.length === navs.length && !opened.some((x) => x.endsWith('?')), opened.join(', '));
+
+/* ---------- 1b. removed modules: Мұрағат, Презентация, ЭКО AI, Салыстыру ---------- */
+const REMOVED = ['reports', 'present', 'eco', 'compare'];
+const rm = await page.evaluate((R) => {
+  const res = { inNav: R.filter((k) => Q.NAV.includes(k) || document.querySelector(`#nav [data-v="${k}"]`)), views: R.filter((k) => Q.views[k]), opens: [] };
+  for (const k of R) { Q.open(k); res.opens.push(Q.S.view); }
+  res.groups = [...document.querySelectorAll('#nav .nav-g')].map((g) => g.querySelectorAll('.nav-i').length);
+  res.dom = ['#map2', '#deck', '#lblA', '#lblB', '#hEcoCard'].filter((q) => document.querySelector(q));
+  res.globals = ['QEcoAI', 'QEcoPrompt'].filter((g) => window[g]).concat(['openDeck', 'closeDeck'].filter((f) => window.QPitch && QPitch[f])).concat(['openCompare', 'closeCompare'].filter((f) => Q[f]));
+  return res;
+}, REMOVED);
+ok('Removed modules are gone from navigation, registry and routing (open → Шолу)', !rm.inNav.length && !rm.views.length && rm.opens.every((v) => v === 'overview'), JSON.stringify(rm.opens));
+ok('No empty navigation groups; no leftover split-map, deck or Eco AI elements', rm.groups.every((n) => n > 0) && !rm.dom.length && !rm.globals.length, 'groups ' + rm.groups.join('/') + (rm.dom.length || rm.globals.length ? ' leftovers ' + rm.dom.concat(rm.globals).join(',') : ''));
+await page.evaluate(() => { localStorage.setItem('qala.state.v1', JSON.stringify(Object.assign(JSON.parse(localStorage.getItem('qala.state.v1') || '{}'), { view: 'compare', compare: { a: 'baseline', b: 'current' }, saved: { 'Ескі сценарий': { v: 1, proposals: [], trees: [], closures: [], t: 1, chi: 60 } } }))); });
+await page.reload(); await ready(page); await page.waitForTimeout(800); await idle(page);
+const st = await page.evaluate(() => ({ view: Q.S.view, saved: Object.keys(Q.S.saved), h2: document.querySelector('#panel h2').textContent, compare: 'compare' in Q.S }));
+ok('Old saved state pointing to a removed module opens «Шолу» and keeps saved scenarios', st.view === 'overview' && st.h2 === 'Шолу' && st.saved.includes('Ескі сценарий') && !st.compare, JSON.stringify(st));
+const ex = await page.evaluate(() => { document.getElementById('bExport').click(); const m = document.getElementById('modal'); return { open: !m.hidden, items: [...m.querySelectorAll('[data-rep]')].map((b) => b.dataset.rep) }; });
+const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 10000 }).catch(() => null), page.click('#modal [data-rep="exportJson"]')]);
+ok('«Экспорт» opens an export menu (reports, CSV, JSON, PNG, import) and downloads', ex.open && ['scenarioReport', 'budgetCsv', 'citizenCsv', 'exportJson', 'screenshot', 'methodology'].every((k) => ex.items.includes(k)) && !ex.items.includes('compareReport') && dl && /\.json$/.test(dl.suggestedFilename()), ex.items.join(',') + ' · ' + (dl && dl.suggestedFilename()));
 
 /* ---------- 2. Transport AI («Көлік AI») normal workflow ---------- */
 await page.click('#nav [data-v="traffic"]'); await page.waitForTimeout(300);
@@ -72,8 +92,8 @@ await page.evaluate(() => Q.commit((S) => { S.closures = []; })); await page.sel
 const traffic0 = await page.evaluate(() => Q.M.traffic.index), pop0 = await page.evaluate(() => Q.M.pop);
 await page.click('#hBar [data-hm="build"]');
 await page.waitForFunction(() => Q.H.status === 'ok' && Q.H.plots.length > 0, null, { timeout: 30000 }); await page.waitForTimeout(600); await idle(page);
-const b0 = await page.evaluate(() => ({ view: Q.S.view, eco: !!document.getElementById('hEcoCard'), info: !document.getElementById('info').hidden, h3: document.querySelector('#info h3').textContent, nav: document.querySelectorAll('#nav .nav-i').length }));
-ok('«Үй салу» opens inside the map; ЭКО AI panel beside it; main navigation unchanged', b0.view === 'eco' && b0.eco && b0.info && b0.h3 === 'Үй салу' && b0.nav === navs.length, JSON.stringify(b0));
+const b0 = await page.evaluate(() => ({ view: Q.S.view, info: !document.getElementById('info').hidden, h3: document.querySelector('#info h3').textContent, nav: document.querySelectorAll('#nav .nav-i').length }));
+ok('«Үй салу» opens inside the map; current module and navigation unchanged', b0.view === 'traffic' && b0.info && b0.h3 === 'Үй салу' && b0.nav === navs.length, JSON.stringify(b0));
 await page.screenshot({ path: out + '/03_build_mode.png' });
 const red = await page.evaluate(() => { const p = Q.H.plots.find((x) => x.status === 'unavailable') || Q.H.plots.find((x) => x.status !== 'vacant'); return { id: p.id, c: p.cll }; });
 const notes0 = await page.evaluate(() => (Q.notes || []).length);
@@ -94,9 +114,8 @@ ok('Green plot opens its details in the info panel', s1 && s1.kind === 'plot' &&
 ok('Nearby bus stop, park, school, clinic, shop with distance and walking time', s1 && s1.rows === 5 && /мин жаяу/.test(s1.txt) && /(\d+ м|км)/.test(s1.txt));
 ok('Walking route and 15-minute walk zone drawn', await page.evaluate(() => Q.map.map.getSource('qh-route')._data.features.length === 1 && Q.map.map.getSource('qh-shed')._data.features.length >= 1));
 ok('Plot labelled «Модельдік телім»', /Модельдік телім/.test(s1.txt));
-await page.waitForFunction(() => Q.H.eco && Q.H.eco.status !== 'loading', null, { timeout: 20000 });
-const e1 = await page.evaluate(() => ({ st: Q.H.eco.status, txt: document.getElementById('hEcoCard').innerText, bus: QEcoAI.fmtDist(Q.H.acc.items.bus.metres) }));
-ok('Eco AI (in the ЭКО AI panel) answers for the selected plot with the same distance', e1.st === 'ok' && e1.txt.includes(e1.bus) && e1.txt.includes('Телім ' + g.id), e1.bus);
+const sc = await page.evaluate(() => ({ score: Q.H._t.plotById(Q.H.sel.id).score, bus: QAccess.fmtDist(Q.H.acc.items.bus.metres), txt: document.getElementById('info').innerText }));
+ok('Plot score and distances computed without Eco AI (QAccess)', Number.isFinite(sc.score) && sc.txt.includes(sc.score + '/100') && sc.txt.includes(sc.bus), sc.score + '/100, bus ' + sc.bus);
 await page.screenshot({ path: out + '/04_plot_selected.png' });
 await page.evaluate(() => { const r = document.getElementById('hFlRange'); r.value = 9; r.dispatchEvent(new Event('input')); });
 await page.click('#hPlace'); await page.waitForTimeout(1500); await idle(page);
@@ -111,8 +130,12 @@ await page.evaluate((id) => Q.H._t.selectPlot(Q.H._t.plotById(id)), g.id);
 ok('Occupied plot cannot be selected for another build', await page.evaluate(() => Q.H.sel && Q.H.sel.kind === 'proposal'));
 ok('New home reaches the original modules (population, Көлік AI index)', pl && pl.pop > pop0 && pl.traffic > traffic0, `pop ${Math.round(pop0)} → ${Math.round(pl.pop)}, traffic ${traffic0.toFixed(4)} → ${pl.traffic.toFixed(4)}`);
 await page.screenshot({ path: out + '/05_home_placed.png' });
-await page.waitForFunction(() => Q.H.eco && Q.H.eco.status !== 'loading', null, { timeout: 20000 });
-ok('Eco AI updates for the proposed home', await page.evaluate(() => /Тұрғын үй · /.test(document.getElementById('hEcoCard').innerText)));
+await page.keyboard.press('Control+z'); await page.waitForTimeout(500);
+const und = await page.evaluate((id) => !Q.S.proposals.some((p) => p.hPlot === id), g.id);
+await page.keyboard.press('Control+y'); await page.waitForTimeout(500);
+const red2 = await page.evaluate((id) => Q.S.proposals.some((p) => p.hPlot === id), g.id);
+ok('Undo / redo work for the placed home', und && red2);
+await page.evaluate((id) => Q.H._t.selectProposal(Q.S.proposals.find((p) => p.hPlot === id)), g.id);
 const pid = await page.evaluate(() => Q.H.sel.id);
 await page.click(`#info [data-hremove="${pid}"]`); await page.waitForTimeout(600);
 ok('«Жобаланған үйді алып тастау» restores the plot', await page.evaluate((id) => !Q.S.proposals.some((p) => p.hPlot === id) && Q.H._t.available(Q.H._t.plotById(id)) && Q.H.sel && Q.H.sel.kind === 'plot', g.id));
@@ -127,9 +150,8 @@ ok('«Сатылымда» home opens in the info panel with listing «Моде�
 ok('Route / distance to nearest bus stop shown', v1 && v1.route === 1 && /автобус аялдамасы/.test(v1.txt));
 await page.waitForTimeout(1200); await page.screenshot({ path: out + '/06_view_home.png' });
 await topDown(page, homes[1].c, 17); await clickLL(page, homes[1].c);
-await page.waitForFunction(() => Q.H.eco && Q.H.eco.status !== 'loading', null, { timeout: 20000 });
-const v2 = await page.evaluate(() => ({ id: Q.H.sel.id, bus: Q.H.acc.items.bus.metres, eco: document.getElementById('hEcoCard').innerText, title: Q.H.sel.title, busTxt: QEcoAI.fmtDist(Q.H.acc.items.bus.metres) }));
-ok('Another home updates distances and Eco AI together', v2.id === homes[1].id && v2.eco.includes(v2.title) && v2.eco.includes(v2.busTxt), `bus ${v1 && v1.bus} → ${v2.bus}`);
+const v2 = await page.evaluate(() => ({ id: Q.H.sel.id, bus: Q.H.acc.items.bus.metres, txt: document.getElementById('info').innerText, busTxt: QAccess.fmtDist(Q.H.acc.items.bus.metres) }));
+ok('Another home updates the details and distances', v2.id === homes[1].id && v2.txt.includes(v2.busTxt), `bus ${v1 && v1.bus} → ${v2.bus}`);
 
 /* ---------- 5. mode closed: original map interactions ---------- */
 await page.click('#hBar [data-hm="off"]'); await page.waitForTimeout(300);
@@ -137,7 +159,25 @@ const fac = await page.evaluate(() => { const f = Q.D.fac.find((x) => Q.facVisib
 let orig = null;
 if (fac) { await topDown(page, fac, 16.5); await clickLL(page, fac); orig = await page.evaluate(() => ({ info: !document.getElementById('info').hidden, h3: (document.querySelector('#info h3') || {}).textContent, housing: Q.H.mode })); }
 ok('With the mode closed, map clicks go to the original info panel', orig && orig.info && orig.housing === null && orig.h3 !== 'Үй салу', JSON.stringify(orig));
-ok('No page errors (desktop)', errs.length === 0, errs.slice(0, 3).join(' | '));
+
+/* ---------- 5b. scenario save / load, Pitch Mode ---------- */
+await page.evaluate(() => Q.addProposal('park', Q.map.getView().center)); await page.waitForTimeout(300);
+await page.click('#bSave'); await page.fill('#pIn', 'Тест сценарий'); await page.click('#modal [data-o]'); await page.waitForTimeout(400);
+const n0 = await page.evaluate(() => Q.S.proposals.length);
+await page.evaluate(() => Q.commit((S) => { S.proposals = []; })); await page.waitForTimeout(300);
+await page.selectOption('#bLoad', 'Тест сценарий'); await page.waitForTimeout(500);
+const ld = await page.evaluate(() => ({ n: Q.S.proposals.length, name: Q.S.scName, saved: Object.keys(Q.S.saved) }));
+ok('Scenario save and load', n0 > 0 && ld.n === n0 && ld.name === 'Тест сценарий' && ld.saved.includes('Ескі сценарий'), `${n0} objects · ${ld.saved.join(', ')}`);
+await page.click('#pitchBtn'); await page.waitForTimeout(300);
+const pm = await page.evaluate(() => [...document.querySelectorAll('#modal [data-m]')].map((b) => b.dataset.m));
+await page.click('#modal [data-m="2"]'); await page.waitForTimeout(1500);
+const p1 = await page.evaluate(() => QPitch.isOn() && !document.getElementById('pitch').hidden);
+await page.click('#pitch [data-p="next"]'); await page.waitForTimeout(800); await page.click('#pitch [data-p="next"]'); await page.waitForTimeout(800);
+const step = await page.evaluate(() => (document.querySelector('#pitch .pstep') || {}).textContent);
+await page.click('#pitch [data-p="exit"]'); await page.waitForTimeout(800);
+const p2 = await page.evaluate(() => !QPitch.isOn() && Q.S.proposals.length);
+ok('«Питч режимі» starts, steps and exits (no Presentation button)', p1 && !pm.includes('deck') && /^3 \//.test(step) && p2 === n0, `modes ${pm.join(',')} · step ${step}`);
+ok('No page errors and no Eco AI requests (desktop)', errs.length === 0, errs.slice(0, 3).join(' | '));
 
 /* ---------- 6. mobile ---------- */
 const mob = await newPage({ width: 390, height: 844 }, true);
@@ -154,8 +194,12 @@ const mp = await mob.page.evaluate((ll) => { const pt = Q.map.map.project(ll); c
 await mob.page.touchscreen.tap(mp[0], mp[1]); await mob.page.waitForTimeout(800);
 ok('Mobile: tap selects a green plot', await mob.page.evaluate(() => Q.H.sel && Q.H.sel.kind === 'plot'));
 await mob.page.screenshot({ path: out + '/07_mobile_plot.png' });
-ok('Mobile: Eco AI in the collapsible ЭКО AI panel', await mob.page.evaluate(() => Q.S.view === 'eco' && !!document.getElementById('hEcoCard')));
-ok('No page errors (mobile)', mob.errs.length === 0, mob.errs.slice(0, 3).join(' | '));
+await mob.page.click('#hPlace'); await mob.page.waitForTimeout(1200);
+ok('Mobile: house placed on the map', await mob.page.evaluate(() => { const p = Q.S.proposals.find((x) => x.hPlot); return !!p && Q.map.map.getSource('proposals')._data.features.some((f) => f.properties.id === p.id); }));
+const mn = await mob.page.evaluate(() => { document.body.classList.add('nav-open'); const g = [...document.querySelectorAll('#nav .nav-g')].map((x) => x.querySelectorAll('.nav-i').length); const ids = [...document.querySelectorAll('#nav .nav-i')].map((b) => b.dataset.v); return { g, ids }; });
+ok('Mobile: menu has no removed modules or empty groups', mn.g.every((n) => n > 0) && !mn.ids.some((k) => ['reports', 'present', 'eco', 'compare'].includes(k)), mn.ids.join(','));
+await mob.page.screenshot({ path: out + '/08_mobile_nav.png' });
+ok('No page errors and no Eco AI requests (mobile)', mob.errs.length === 0, mob.errs.slice(0, 3).join(' | '));
 
 fs.writeFileSync(out + '/report.json', JSON.stringify(results, null, 2));
 console.log(`\n${results.filter((r) => r.pass).length}/${results.length} passed`);

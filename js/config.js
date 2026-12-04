@@ -15,9 +15,6 @@
     overpass: ['https://overpass-api.de/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter', 'https://overpass.private.coffee/api/interpreter'],
     tiles: { tilejson: 'https://tiles.openfreemap.org/planet' },   // read once for the tile build date
     snapshotUrl: null,         // optional bundled Overpass JSON, used only when Overpass does not answer
-    // Eco AI server endpoint. '' = same origin '/api/eco-ai' (node server/server.mjs).
-    // For GitHub Pages set your deployed worker URL, e.g. 'https://qala-eco-ai.<you>.workers.dev/api/eco-ai'.
-    aiEndpoint: '',
     walkSpeed: 80,             // metres per minute (4.8 km/h)
     walkLimit: 4000,           // metres searched along the network
     cacheDays: 7

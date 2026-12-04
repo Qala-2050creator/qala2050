@@ -2,10 +2,10 @@
  * Local map modes on top of the original app. While a mode is active only its own targets respond to
  * clicks; when the mode is closed the original map interactions run unchanged.
  * Placed homes become ordinary «apartment» proposals of the construction simulator, so Transport AI,
- * the budget, AI Әкім and reports all see them. Eco AI analysis is shown in the original ЭКО AI panel. */
+ * the budget, AI Әкім and reports all see them. */
 (function (G) {
   'use strict';
-  const Q = G.Q, C = G.QConfig, Geo = G.QGeo, OSM = G.QOSM, A = G.QAccess, P = G.QPlots, L = G.QListings, EA = G.QEcoAI, E = G.QEngine;
+  const Q = G.Q, C = G.QConfig, Geo = G.QGeo, OSM = G.QOSM, A = G.QAccess, P = G.QPlots, L = G.QListings, E = G.QEngine;
   if (!Q || !C || !Geo) return;
   const esc = Q.esc;
 
@@ -16,7 +16,7 @@
     lgSale: 'Сатылымда (модельдік дерек)', lgRent: 'Жалға беріледі (модельдік дерек)', lgRes: 'Тұрғын үй (OSM)', lgOth: 'Басқа ғимарат (OSM)', lgRoute: 'Жаяу маршрут (OSM желісі)', lgShed: 'Жаяу 5 · 10 · 15 мин аймағы',
     loading: 'OSM деректері жүктелуде…', loadErr: 'OSM деректері жүктелмеді', retry: 'Қайталау', district: 'Демо ауданы',
     needLive: '«Үй салу» мен «Үйлерді қарау» 3D картаны (WebGL) және OSM деректерін қажет етеді. Қазір офлайн карта ашық.',
-    place: 'Үйді орналастыру', remove: 'Жобаланған үйді алып тастау', floors: 'Қабат саны', openSim: 'Құрылыс симуляторында ашу', ecoBtn: 'Eco AI талдауы'
+    place: 'Үйді орналастыру', remove: 'Жобаланған үйді алып тастау', floors: 'Қабат саны', openSim: 'Құрылыс симуляторында ашу'
   };
   const DICT = {
     kk: D_KK,
@@ -30,7 +30,7 @@
   const tag = (cls, txt) => `<span class="htag ${cls}"><i></i>${esc(txt)}</span>`;
   const row = (k, v, st, note) => `<div class="kv"><span>${esc(k)}${note ? `<em class="hnote">${esc(note)}</em>` : ''}</span><b>${v === null || v === undefined || v === '' ? '<i class="na">Дерек жоқ</i>' : v}</b>${st ? Q.badge(st) : ''}</div>`;
 
-  const H = Q.H = { mode: null, filter: 'all', D: null, graph: null, plots: [], stats: null, best: null, status: 'idle', sel: null, acc: null, routeCat: 'bus', eco: null, floors: 9, tileDate: null, layers: false };
+  const H = Q.H = { mode: null, filter: 'all', D: null, graph: null, plots: [], stats: null, best: null, status: 'idle', sel: null, acc: null, routeCat: 'bus', floors: 9, tileDate: null, layers: false };
 
   /* ---------- map layers (added to the live MapLibre map of the original LiveMap) ---------- */
   const mm = () => (Q.map && Q.map.kind === 'live' ? Q.map.map : null);
@@ -156,7 +156,7 @@
         const D = OSM.emptyDataset(); OSM.ingest(D, r.json, C.district.bbox); D.version = 1; D.meta.from = r.from; D.meta.cachedAt = r.cachedAt;
         H.D = D; H.graph = A.buildGraph(D.roads.values());
         const g = P.generate(D); H.plots = g.plots; H.stats = g; H.center = g.center || C.district.focus;
-        for (const p of H.plots) if (p.status === 'vacant') p.score = A.score(A.nearestAll(D, H.graph, p.c, EA.CORE).items, EA.BENCH);
+        for (const p of H.plots) if (p.status === 'vacant') p.score = A.score(A.nearestAll(D, H.graph, p.c, A.CORE).items, A.BENCH);
         const best = H.plots.filter((p) => p.status === 'vacant').sort((a, b) => b.score - a.score)[0]; H.best = best ? best.id : null;
         H.status = 'ok'; pushPlots(); pushBuildings(); readTileDate().then(() => renderInfo());
         return true;
@@ -189,19 +189,19 @@
   /* ---------- selection ---------- */
   function clearSel(silent) {
     H.sel = null; H.acc = null; fs('qh-plots', 'sel', null); fs('qh-bld', 'sel', null);
-    if (H.layers) showSelOnMap(); EA.cancel(); H.eco = null;
-    if (!silent) { renderInfo(); refreshEco(); }
+    if (H.layers) showSelOnMap();
+    if (!silent) renderInfo();
   }
   function select(sel, xy, opts) {
     H.sel = sel; H.routeCat = 'bus';
     fs('qh-plots', 'sel', sel.kind === 'plot' ? sel.id : null); fs('qh-bld', 'sel', sel.kind === 'home' ? sel.id : null);
     H.acc = computeAccess(xy, sel.cats);
-    showSelOnMap(); renderInfo(); runEco();
+    showSelOnMap(); renderInfo();
     if (opts && opts.fly) Q.map.flyTo({ center: Geo.toLL(xy), zoom: Math.max(Q.map.getView().zoom, 16.2), pitch: Math.max(Q.map.getView().pitch, 50), duration: 900 });
   }
   function selectPlot(p, opts) {
     if (!available(p)) return;
-    select({ kind: 'plot', id: p.id, plot: p, cats: EA.CORE, title: 'Телім ' + p.id, area: p.area, score: p.score, dataStatus: 'Модельдік телім (мәртебесі модельдік, жер кадастры емес)' }, p.c, opts);
+    select({ kind: 'plot', id: p.id, plot: p, cats: A.CORE, title: 'Телім ' + p.id, area: p.area, score: p.score, dataStatus: 'Модельдік телім (мәртебесі модельдік, жер кадастры емес)' }, p.c, opts);
   }
   function selectHome(b, opts) {
     if (!b || !b.res) return;
@@ -211,7 +211,7 @@
   function selectProposal(p, opts) {
     const plot = plotById(p.hPlot); if (!plot) return;
     const d = E.derive(p, E.mergeA(Q.S.assumptions));
-    select({ kind: 'proposal', id: p.id, prop: p, plot, d, cats: EA.CORE, title: (p.name || 'Жобаланған үй') , area: plot.area, floors: d.floors, units: Math.round(d.units), score: plot.score, dataStatus: 'Жобаланған үй — модель (QALA 2050 құрылыс симуляторы), телім мәртебесі модельдік' }, plot.c, opts);
+    select({ kind: 'proposal', id: p.id, prop: p, plot, d, cats: A.CORE, title: (p.name || 'Жобаланған үй') , area: plot.area, floors: d.floors, units: Math.round(d.units), score: plot.score, dataStatus: 'Жобаланған үй — модель (QALA 2050 құрылыс симуляторы), телім мәртебесі модельдік' }, plot.c, opts);
   }
 
   /* ---------- placement (validated, becomes an «apartment» proposal of the simulator) ---------- */
@@ -242,7 +242,7 @@
     Q.commit((S) => { S.proposals = S.proposals.filter((x) => x.id !== id); if (S.selId === id) S.selId = null; });
     Q.notify('Жобаланған үй алынды — ' + (plot ? plot.id + ' телімі қайта бос' : 'телім босатылды'), 'ok');
     clearSel(true); pushPlots();
-    if (H.mode === 'build' && plot && available(plot)) selectPlot(plot); else { renderInfo(); refreshEco(); }
+    if (H.mode === 'build' && plot && available(plot)) selectPlot(plot); else renderInfo();
   }
 
   /* ---------- clicks & hover (only while a mode is active) ---------- */
@@ -312,11 +312,11 @@
     const prev = H.mode; H.mode = m;
     document.body.classList.toggle('h-on', !!m);
     Q.tool = null; Q.placeType = null; if (Q.renderMeasure) Q.renderMeasure(); if (Q.map) Q.map.cursor('');
-    if (!m) { clearSel(true); applyVisibility(); renderBar(); Q.hideInfo(); placeInfo(); refreshEco(); return; }
+    if (!m) { clearSel(true); applyVisibility(); renderBar(); Q.hideInfo(); placeInfo(); return; }
     ensureLayers();
     if (prev !== m) clearSel(true);
     applyVisibility(); renderBar();
-    if (Q.S.view !== 'eco') { Q.open('eco'); if (G.innerWidth < 900) document.body.classList.remove('panel-open'); } else refreshEco();
+    if (G.innerWidth < 900) document.body.classList.remove('panel-open');   // keep the map visible on phones
     renderInfo();
     if (!prev) { const cam = C.district.camera; Q.map.flyTo(Object.assign({}, cam, { center: Q.pad(cam.center, cam.zoom), duration: 2200 })); }
     const ok = await ensureData();
@@ -326,7 +326,7 @@
   function setFilter(f) {
     H.filter = f; applyVisibility();
     if (H.sel && H.sel.kind === 'home' && f !== 'all' && (!H.sel.lst || H.sel.lst.type !== f)) clearSel(true);
-    renderBar(); renderInfo(); refreshEco();
+    renderBar(); renderInfo();
   }
 
   /* ---------- the bar inside the map ---------- */
@@ -359,9 +359,9 @@
     return cats.map((c, i) => {
       const r = acc.items[c], cat = OSM.CAT[c];
       if (!r || r.missing) return `<div class="ham miss"><span class="ham-n" style="background:var(--line2)">${i + 1}</span><span class="ham-l">${esc(cat.long)}</span><span class="ham-v"><i class="na">Дерек жоқ</i></span></div>`;
-      const time = r.inside ? 'саябақ ішінде' : EA.fmtMin(r.minutes) + ' жаяу';
+      const time = r.inside ? 'саябақ ішінде' : A.fmtMin(r.minutes) + ' жаяу';
       const meth = r.method === 'network' ? '<em class="m-net" title="OSM жол және жаяу жүргінші желісі бойынша маршрут">желі бойынша</em>' : '<em class="m-str" title="Желі бойынша маршрут табылмады">Түзу сызық бойынша</em>';
-      return `<button class="ham${H.routeCat === c ? ' on' : ''}" data-route="${c}" aria-pressed="${H.routeCat === c}" title="Картада маршрутты көрсету"><span class="ham-n" style="background:${cat.color}">${i + 1}</span><span class="ham-l">${esc(cat.long)}<b>${esc(r.name || cat.unnamed)}</b></span><span class="ham-v"><b>${esc(EA.fmtDist(r.metres))}</b><span>${esc(time)}</span>${meth}</span></button>`;
+      return `<button class="ham${H.routeCat === c ? ' on' : ''}" data-route="${c}" aria-pressed="${H.routeCat === c}" title="Картада маршрутты көрсету"><span class="ham-n" style="background:${cat.color}">${i + 1}</span><span class="ham-l">${esc(cat.long)}<b>${esc(r.name || cat.unnamed)}</b></span><span class="ham-v"><b>${esc(A.fmtDist(r.metres))}</b><span>${esc(time)}</span>${meth}</span></button>`;
     }).join('');
   }
   function accessBlock(acc, cats) {
@@ -487,39 +487,6 @@
     }
   }
 
-  /* ---------- Eco AI inside the original ЭКО AI panel ---------- */
-  function runEco() {
-    if (!H.sel || !H.acc) return;
-    const facts = EA.buildFacts(Object.assign({ osmBase: H.D.meta.osmBase }, H.sel), H.acc);
-    const title = H.sel.title;
-    EA.analyse(facts, (state) => { H.eco = Object.assign({ title }, state); refreshEco(); });
-  }
-  function ecoInner() {
-    const e = H.eco;
-    const pill = !H.sel || !e ? '<span class="hpill">Күтуде</span>' : e.status === 'loading' ? '<span class="hpill busy">Талдап жатыр…</span>' : e.status === 'ok' ? '<span class="hpill ai">AI жауабы</span>' : `<span class="hpill off">${e.status === 'unavailable' ? 'AI қосылмаған' : e.status === 'rejected' ? 'AI жауабы қабылданбады' : 'AI қатесі'}</span>`;
-    const top = `<div class="row sb"><h4>Eco AI · таңдалған орын</h4>${pill}</div>`;
-    if (!H.sel || !e) {
-      return top + `<p class="sm">Картадағы «Үй салу» немесе «Үйлерді қарау» режимінде телімді не үйді таңдаңыз. Eco AI сол орыннан қоғамдық көлікке, жасыл аймаққа және күнделікті қызметтерге жету қаншалықты оңай екенін қолданба есептеген қашықтықтар негізінде түсіндіреді.</p>
-        <div class="row wrap"><button class="btn sm" data-hm="build">${esc(h('build'))}</button><button class="btn sm" data-hm="view">${esc(h('view'))}</button></div>`;
-    }
-    const where = `<p class="hwhere">Талданған орын: <b>${esc(e.title)}</b></p>`;
-    const txt = (c) => `<div class="heco-t"><p>${esc(c.conclusion)}</p><p class="imp"><b>Ұсыныс:</b> ${esc(c.improvement)}</p></div><p class="hn">${esc(c.data_note)}</p>`;
-    if (e.status === 'loading') return top + where + `<div class="hst"><i class="spin"></i>Eco AI таңдалған орынды талдап жатыр…</div>`;
-    if (e.status === 'ok') return top + where + txt(e.answer) + `<p class="hn">AI: ${esc(e.source)}. Мәтіндегі әр қашықтық пен уақыт картада есептелген мәндермен автоматты түрде тексерілді.</p>`;
-    return top + where + `<p class="warn w-warn">${esc(e.message)}</p><p class="hlbl">Есептелген қорытынды ${Q.badge('RULE')}</p>` + txt(e.computed);
-  }
-  function refreshEco() {
-    const el = document.getElementById('hEcoCard'); if (!el) return;
-    el.innerHTML = ecoInner();
-    el.querySelectorAll('[data-hm]').forEach((b) => { b.onclick = () => setMode(b.dataset.hm); });
-  }
-  const V = Q.views;
-  if (V && V.eco) {
-    const f0 = V.eco.form, b0 = V.eco.bind;
-    V.eco.form = () => `<section class="card heco" id="hEcoCard"></section>` + (f0 ? f0() : '');
-    V.eco.bind = (el) => { if (b0) b0(el); refreshEco(); };
-  }
-
   /* ---------- hooks into the original app ---------- */
   H.heightAt = (ll) => {      // OSM height source for a clicked building, when that area is loaded
     if (!H.D) return null; const p = Geo.toXY(ll);
@@ -531,13 +498,13 @@
     const r = changed0.apply(this, arguments);
     if (H.layers && H.D) {
       pushPlots();
-      if (H.sel && H.sel.kind === 'proposal' && !(Q.S.proposals || []).some((p) => p.id === H.sel.id)) { clearSel(true); renderInfo(); refreshEco(); }
-      else if (H.sel && H.sel.kind === 'plot' && !available(H.sel.plot)) { clearSel(true); renderInfo(); refreshEco(); }
+      if (H.sel && H.sel.kind === 'proposal' && !(Q.S.proposals || []).some((p) => p.id === H.sel.id)) { clearSel(true); renderInfo(); }
+      else if (H.sel && H.sel.kind === 'plot' && !available(H.sel.plot)) { clearSel(true); renderInfo(); }
     }
     return r;
   };
   const open0 = Q.open;
-  Q.open = function (k) { const r = open0.apply(this, arguments); if (H.mode && k !== 'present') { renderInfo(); renderBar(); } return r; };
+  Q.open = function (k) { const r = open0.apply(this, arguments); if (H.mode) { renderInfo(); renderBar(); } return r; };
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && H.mode) setTimeout(() => { if (H.sel) clearSel(); else renderInfo(); }, 0); });
   document.addEventListener('DOMContentLoaded', () => {
     const st0 = Q.setTheme; if (st0) Q.setTheme = function () { const r = st0.apply(this, arguments); applyVisibility(); return r; };

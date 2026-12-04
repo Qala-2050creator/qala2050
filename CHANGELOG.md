@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-04 (evening) — four modules removed
+
+Removed «Мұрағат» (Archive), «Презентация» (Presentation), «ЭКО AI» (Eco AI) and «Салыстыру» (Compare). The app now has 13 modules in four groups; the last group is renamed «Жоба» / «Проект» / «Project» (Бизнес-модель, Баптаулар).
+
+- **Navigation and routing:** removed from the sidebar, mobile menu, `Q.NAV` / `Q.NAVG`, the view registry and their icons. `Q.open()` sends any removed or unknown module to «Шолу». Saved state whose last module was one of the four opens «Шолу»; saved scenarios are kept.
+- **Compare:** side-by-side map (`#map2`, A/B labels, camera sync), compare report, `metricsFor` / `stateFor` and the «Салыстыру» achievement removed. KPI changes against the baseline in the right panel are unchanged.
+- **Presentation:** the 10-slide web deck and its button in the «Питч режимі» dialog removed. «Питч режимі» itself is unchanged (11 steps; none referred to a removed module).
+- **Archive:** the page is removed. The bottom-bar «Экспорт» button now opens an export menu with the same exports: scenario report (HTML), budget and citizen CSV, scenario JSON export and import, map PNG, methodology link. Downloads of the app / deck files from the archive page were dropped (the live site and GitHub ZIP remain). Scenario save / load and undo / redo are unchanged.
+- **Eco AI:** the ЭКО AI panel (tree planting, park / solar shortcuts, heat toggle, eco indicator chains), the housing Eco AI card, `js/ecoai.js`, `js/ecoai-prompt.js`, `server/` and `worker/` removed. The heat layer stays in the bottom-bar layer chips. Existing trees in saved scenarios still render; the tree-planting tool and the «Ағаш отырғызушы» achievement went with the module. Housing now takes its service list, walking benchmarks and number formatting from `js/access.js` (`CORE`, `BENCH`, `fmtDist`, `fmtMin`); plot scores are unchanged.
+- **Text:** 82 strings per language that only served the removed modules deleted from KK / RU / EN.
+
 ## 2026-12-04 — InnoFest Qyzylorda: housing tools in the original app
 
 Baseline: the full original QALA 2050 Urban Lab (commit `81e4aae`). An intermediate map-only draft (commits `fe34a62`–`52e74f3`) was replaced; its housing libraries were kept and integrated. The draft did not add «Бүгін / 2050» or two-plot comparison controls, and the new housing tools contain neither. The original «Салыстыру» and «Болашақ режимі» modules are unchanged.

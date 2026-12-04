@@ -37,9 +37,6 @@ await page.evaluate(() => Q.open('traffic')); await page.click('#tClose');
 const rd = await page.evaluate(() => { const r = Q.D.roads.find(r => r.cls === 'primary'); const xy = QEngine.toXY(r.mid[0], r.mid[1]); return Q.map.proj(xy[0], xy[1], 0); });
 await page.mouse.click(box.x + rd[0], box.y + rd[1]); await log('closures', () => [Q.S.closures.length, Q.M.traffic.index.toFixed(3)]);
 await page.click('#tPlay'); await page.waitForTimeout(900); await page.screenshot({ path: out + '/traffic_play.png' }); await page.evaluate(() => Q.togglePlay(false));
-// eco trees
-await page.evaluate(() => Q.open('eco')); await page.click('#ecoTree'); await page.mouse.click(box.x + box.width*0.5, box.y + box.height*0.5); await log('trees', () => [Q.S.trees.length, Q.M.treeCount, Q.M.greenPerCap.toFixed(2)]);
-await page.screenshot({ path: out + '/eco.png' });
 // disaster flood
 await page.evaluate(() => Q.open('disaster')); await page.evaluate(() => { const r = document.getElementById('dLvl'); r.value = 4; r.dispatchEvent(new Event('input')); }); await page.waitForTimeout(300);
 await page.screenshot({ path: out + '/flood.png' });
@@ -66,11 +63,8 @@ await page.evaluate(() => Q.open('biz')); await page.mouse.click(box.x + box.wid
 await page.evaluate(() => Q.open('mayor')); for (const i of [1,2,3,4,5,6]) { await page.click(`[data-q="${i}"]`); await page.waitForTimeout(250); }
 await page.fill('#mIn', 'What should we do?'); await page.click('#mForm button'); await page.waitForTimeout(300);
 await log('chat', () => document.querySelectorAll('#chat .brief').length); await page.screenshot({ path: out + '/mayor.png' });
-// compare
-await page.evaluate(() => Q.open('compare')); await page.click('#cmpSplit'); await page.waitForTimeout(900); await page.screenshot({ path: out + '/compare.png' }); await page.click('#cmpSplit');
-// reports downloads
-await page.evaluate(() => Q.open('reports'));
-for (const r of ['scenarioReport','budgetCsv','compareReport','citizenCsv','exportJson','screenshot']) { const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 5000 }).catch(()=>null), page.click(`[data-rep="${r}"]`)]); console.log('download', r, dl ? dl.suggestedFilename() : 'NONE'); if (dl) await dl.saveAs(out + '/' + dl.suggestedFilename()); }
+// exports via the bottom-bar «Экспорт» menu (archive page removed)
+for (const r of ['scenarioReport','budgetCsv','citizenCsv','exportJson','screenshot']) { await page.click('#bExport'); const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 5000 }).catch(()=>null), page.click(`#modal [data-rep="${r}"]`)]); console.log('download', r, dl ? dl.suggestedFilename() : 'NONE'); if (dl) await dl.saveAs(out + '/' + dl.suggestedFilename()); }
 // language
 for (const l of ['ru','en','kk']) { await page.click(`#langSw [data-l="${l}"]`); await page.waitForTimeout(250); await page.evaluate(() => Q.open('overview')); await page.screenshot({ path: out + '/lang_' + l + '.png' }); }
 // settings, theme
@@ -89,10 +83,6 @@ await page.evaluate(() => QPitch.start(2)); await page.waitForTimeout(1500); awa
 for (let k=1;k<=10;k++){ await page.evaluate(() => document.querySelector('[data-p="next"]').click()); await page.waitForTimeout(k===4||k===6?2600:1800); await page.screenshot({ path: out + '/pitch' + k + '.png' }); }
 await page.evaluate(() => document.querySelector('[data-p="prev"]').click()); await page.waitForTimeout(1500);
 await page.keyboard.press('Escape'); await log('after pitch restore', () => [Q.S.proposals.length, QPitch.isOn()]);
-// deck
-await page.evaluate(() => QPitch.openDeck()); await page.waitForTimeout(500);
-for (let i=0;i<10;i++){ await page.screenshot({ path: out + '/deck' + (i+1) + '.png' }); await page.keyboard.press('ArrowRight'); await page.waitForTimeout(700); }
-await page.keyboard.press('Escape');
 // mobile
 await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(600); await page.evaluate(() => Q.open('build')); await page.waitForTimeout(400); await page.screenshot({ path: out + '/mobile.png' });
 await page.setViewportSize({ width: 1024, height: 768 }); await page.waitForTimeout(400); await page.screenshot({ path: out + '/tablet.png' });

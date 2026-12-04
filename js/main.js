@@ -3,7 +3,7 @@
   'use strict';
   const Q = G.Q, t = (...a) => Q.t(...a), $ = Q.$, $$ = Q.$$, esc = Q.esc;
   Q.setLang = l => { Q.S.lang = l; Q.save(); Q.renderShell(); Q.refreshView(true); Q.changed(true); Q.award('lang'); };
-  Q.setTheme = th => { Q.S.theme = th; Q.save(); Q.map && Q.map.setTheme(th); Q.map2 && Q.map2.setTheme(th); $('#tTheme').textContent = th === 'night' ? '☾' : '☀'; };
+  Q.setTheme = th => { Q.S.theme = th; Q.save(); Q.map && Q.map.setTheme(th); $('#tTheme').textContent = th === 'night' ? '☾' : '☀'; };
   Q.setUiTheme = u => { Q.S.uiTheme = u; document.documentElement.dataset.ui = u; Q.setTheme(u === 'dark' ? 'night' : 'day'); const b = $('#uiThemeBtn'); if (b) b.textContent = u === 'dark' ? '☀' : '☾'; };
   function topbar() {
     $('#logo').innerHTML = G.QIcons.logo;
@@ -14,7 +14,7 @@
     $('#gear').onclick = () => Q.open('settings');
     $('#uiThemeBtn').onclick = () => Q.setUiTheme(Q.S.uiTheme === 'dark' ? 'light' : 'dark');
     $('#profileBtn').onclick = () => Q.open('overview');
-    $('#pitchBtn').onclick = () => Q.modal(`<h3>${esc(t('pitchMode'))}</h3><p>${esc(t('pitchIntro'))}</p><div class="row end wrap"><button class="btn" data-m="deck">${esc(t('nav_present'))}</button><button class="btn" data-m="3">▶ 3 ${esc(t('min'))}</button><button class="btn pri" data-m="2">▶ 2 ${esc(t('min'))}</button></div>`, b => b.querySelectorAll('[data-m]').forEach(x => x.onclick = () => { Q.closeModal(); if (x.dataset.m === 'deck') G.QPitch.openDeck(); else G.QPitch.start(+x.dataset.m); }));
+    $('#pitchBtn').onclick = () => Q.modal(`<h3>${esc(t('pitchMode'))}</h3><p>${esc(t('pitchIntro'))}</p><div class="row end wrap"><button class="btn" data-m="3">▶ 3 ${esc(t('min'))}</button><button class="btn pri" data-m="2">▶ 2 ${esc(t('min'))}</button></div>`, b => b.querySelectorAll('[data-m]').forEach(x => x.onclick = () => { Q.closeModal(); G.QPitch.start(+x.dataset.m); }));
     $('#brand').onclick = e => { e.preventDefault(); Q.open('overview'); };
     $('#burger').onclick = () => document.body.classList.toggle('nav-open');
     $('#kpiBtn').onclick = () => { if (G.innerWidth > 1180) document.body.classList.toggle('right-off'); else document.body.classList.toggle('right-open'); setTimeout(() => { if (Q.map && Q.map.map) Q.map.map.resize(); }, 260); };
@@ -41,7 +41,7 @@
     $('#tTheme').onclick = () => Q.setTheme(Q.S.theme === 'night' ? 'day' : 'night');
     $('#tShot').onclick = () => G.QReports.screenshot();
     document.addEventListener('keydown', e => {
-      if (G.QPitch.isOn() || !$('#deck').hidden || e.target.matches('input,textarea,select')) return;
+      if (G.QPitch.isOn() || e.target.matches('input,textarea,select')) return;
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? Q.doRedo() : Q.doUndo(); }
       else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); Q.doRedo(); }
       else if (e.key === 'Escape') { Q.placeType = null; Q.tool = null; Q.map && Q.map.cursor(''); Q.closeModal(); Q.hideInfo(); Q.refreshView(true); }

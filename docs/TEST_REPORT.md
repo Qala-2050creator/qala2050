@@ -50,3 +50,9 @@ Still not tested here: live OpenFreeMap tiles (no internet in the build sandbox)
 - Public site (commit `a215b75`, built-in browser): live tiles and Overpass data; 17 modules open with no page errors; Көлік AI controls; red plot ignored, green plot Т-38 details (80/100), 3D home placed and removed; «Үйлерді қарау» filters (85 / 9 / 4); Eco AI fallback status.
 - Overpass was sometimes busy (502 / 504) on 4 Dec; the app then uses demo analysis data and offers «Қайталау». A successful load is cached for 7 days.
 - Not tested: real Claude answers (no API key), Safari / iOS.
+
+## Four modules removed — 4 Dec 2026 (evening)
+- `node --test tests/engine.test.cjs tests/core.test.cjs` → 31/31 (Eco AI tests replaced by a test of the access constants).
+- `tests/browser/housing-live.mjs` (live MapLibre map, synthetic OSM fixture) → 34/34: 13 modules open; the four removed modules are absent from navigation and the registry and `Q.open()` of each lands on «Шолу»; no empty nav groups; no `#map2`, `#deck`, Eco AI globals; stored state `view: 'compare'` reloads to «Шолу» with saved scenarios kept; «Экспорт» menu downloads JSON; Көлік AI time-of-day, bottleneck table, road closure; red plot / building / road ignored; green plot details, score and distances; 3D home inside the plot; undo / redo; removal; «Үйлерді қарау»; scenario save / load; «Питч режимі» start, steps, exit; mobile tap, placement and menu; no page errors and no requests to an Eco AI endpoint.
+- Original `smoke.mjs`, `interact.mjs` (5 exports via the menu), `design-review.mjs`, `pitch.mjs` → no page errors.
+

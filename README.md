@@ -8,12 +8,11 @@ A working web digital twin of **Kyzylorda, Kazakhstan**, designed as the **QALA 
 
 ## InnoFest Qyzylorda — housing tools (Dec 2026)
 
-Two local modes inside the existing map, next to the original modules (the main navigation is unchanged):
+Two local modes inside the existing map, next to the other modules. Since 4 Dec 2026 the app has 13 modules: «Мұрағат», «Презентация», «ЭКО AI» and «Салыстыру» were removed (exports stay on the bottom-bar «Экспорт» button; «Питч режимі» stays):
 
 - **«Үй салу».** Explicitly vacant **modelled plots** (green) and occupied or unavailable plots (red) in the demo district Сол жағалау. Only green plots respond to click, tap or keyboard. Red plots, buildings, roads and empty map ignore selection. A selected plot shows its area, an accessibility score and the nearest bus stop, park, school, clinic and shop with walking route, distance and time. Choose the floor count and press «Үйді орналастыру». The home is validated, fitted inside the plot (5 m setback) and added as an «apartment» proposal of the construction simulator. Transport AI, the budget, AI Әкім, the KPIs and reports all include it. The plot becomes occupied. «Жобаланған үйді алып тастау» restores it.
 - **«Үйлерді қарау».** Click a mapped residential building (OSM). Filters «Барлығы», «Сатылымда», «Жалға беріледі». The panel shows address, height (with its source), sample listing («Модельдік дерек») or «Хабарландыру жоқ», and the nearest amenities with routes. Homes outside the demo district load their neighbourhood from OSM on click.
 - **15-minute walk zone** and **plot accessibility score** (0–100) for every selection.
-- **Eco AI** in the original ЭКО AI panel: a short Kazakh explanation grounded in the computed distances, via a server-side endpoint (see *AI and API keys*). It shows calculated results with a status message when the endpoint is unavailable.
 - **3D map:** stronger building shading and height colours, light source, OpenMapTiles attribution. OSM height sources are shown per building (OSM value / estimated from levels / 5 m default).
 
 Details: [CHANGELOG.md](CHANGELOG.md), data: [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md).
@@ -52,8 +51,8 @@ After deploying, open the URL. The live map should load and show the badge "OPEN
 ## Tests
 
 ```bash
-node --test tests/engine.test.cjs tests/core.test.cjs     # 23 engine + 9 housing logic tests
-node tests/browser/housing-live.mjs <url> <out> <maplibre.js>   # original modules + Transport AI + housing on the live map (27 checks)
+node --test tests/engine.test.cjs tests/core.test.cjs     # 23 engine + 8 housing logic tests
+node tests/browser/housing-live.mjs <url> <out> <maplibre.js>   # modules, removed-module routing, Transport AI, housing, save/load, Pitch Mode on the live map (34 checks); serve the repo first, e.g. python3 -m http.server 8765
 ```
 Browser smoke and interaction tests used during development are described in `docs/TEST_REPORT.md`.
 
@@ -77,28 +76,19 @@ js/data.js          Overpass loader + offline demo dataset + verified landmarks
 js/map-live.js      MapLibre/OpenFreeMap adapter (3D buildings, screening, picking)
 js/map-lite.js      offline canvas 2.5D adapter (same API)
 js/core.js          shared scenario state, undo/redo, persistence, map sync, shell
-js/views.js         16 module panels
+js/views.js         module panels
 js/mayor.js         AI Mayor (rule-based; optional Claude when hosted as a claude.ai artifact)
-js/reports.js       HTML / CSV / JSON / PNG exports
-js/housing.js       «Үй салу» / «Үйлерді қарау» map modes, info panel, Eco AI card
-js/config.js        housing config: demo district, Overpass mirrors, aiEndpoint
-js/geo.js · osm.js · access.js · plots.js · listings.js · ecoai-prompt.js · ecoai.js   housing libraries
-server/             zero-dependency Node server + Eco AI endpoint (key stays on the server)
-worker/             the same Eco AI endpoint as a Cloudflare Worker (for GitHub Pages)
-js/pitch.js         Pitch Mode, 10-slide web presentation, business model page
+js/reports.js       HTML / CSV / JSON / PNG exports and the «Экспорт» menu
+js/housing.js       «Үй салу» / «Үйлерді қарау» map modes and info panel
+js/config.js        housing config: demo district, Overpass mirrors
+js/geo.js · osm.js · access.js · plots.js · listings.js   housing libraries (access.js: walking routes, benchmarks, score)
+js/pitch.js         Pitch Mode and business model page
 tests/              Node tests
 pitch/              deck generator, deck, PDF, scripts, Q&A, screenshots
 docs/               methodology, data sources, test report, roadmap
 ```
 
 ## AI and API keys
-**Eco AI (housing tools)** calls a server-side endpoint. The browser sends only the computed facts; the prompt is fixed on the server; every distance or time in the answer is checked against the facts, otherwise the answer is not shown.
-```bash
-ANTHROPIC_API_KEY=sk-ant-... node server/server.mjs      # app + /api/eco-ai on http://localhost:8080
-cd worker && npx wrangler deploy && npx wrangler secret put ANTHROPIC_API_KEY   # for GitHub Pages
-```
-For GitHub Pages set `aiEndpoint` in `js/config.js` to the worker URL. Without an endpoint, Eco AI shows the calculated summary and says that AI is not connected.
-
 No key is ever put in the frontend. AI Mayor uses a transparent rule engine by default. When the page runs as a claude.ai artifact with the `sample` capability, the user can switch AI Mayor to Claude. The rule engine's numbers are still passed in as context. To add another LLM, put it behind your own backend and see `.env.example`.
 
 ## Honesty rules built into the product

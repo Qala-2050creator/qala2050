@@ -16,7 +16,7 @@
 
 Satellite imagery is **not** bundled. Users can add a licensed XYZ tile URL in Settings.
 
-## Housing tools («Үй салу», «Үйлерді қарау», Eco AI) — Dec 2026
+## Housing tools («Үй салу», «Үйлерді қарау») — Dec 2026
 
 | Data | Source | Date | Status label in the app |
 |---|---|---|---|

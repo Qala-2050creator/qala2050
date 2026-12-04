@@ -27,12 +27,15 @@
     citizen: [], profile: { name: '', ach: {}, xp: 0 }, history: [], saved: {}, presenter: 'Ернұр Батырхан Төлеухан',
     layers: { buildings: true, proposals: true, fac: true, traffic: false, heat: false, flood: false, citizen: true, future: true, gaps: false, trees: true, landmarks: true },
     facFilter: { education: true, healthcare: true, residential: true, business: false, transportation: false, recreation: true, government: true, industrial: true, green: true },
-    sector: 'all', forceOffline: false, satUrl: '', moderator: false, onboarded: false, aiMode: 'rules', seq: 1, selId: null, compare: { a: 'baseline', b: 'current' }
+    sector: 'all', forceOffline: false, satUrl: '', moderator: false, onboarded: false, aiMode: 'rules', seq: 1, selId: null
   };
   function load() { try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) { const m = Object.assign(JSON.parse(JSON.stringify(DEF)), s); m.layers = Object.assign({}, DEF.layers, s.layers); m.facFilter = Object.assign({}, DEF.facFilter, s.facFilter); return m; } } catch (e) { } return JSON.parse(JSON.stringify(DEF)); }
   Q.S = load();
   if (!Q.S.uiTheme) { Q.S.uiTheme = 'light'; Q.S.theme = 'day'; }
-  if (Q.S.view === 'present') Q.S.view = 'overview';
+  // Archive, Presentation, ЭКО AI and Compare were removed: old saved state or links to them open the overview.
+  Q.REMOVED = ['reports', 'present', 'eco', 'compare'];
+  if (Q.REMOVED.includes(Q.S.view)) Q.S.view = 'overview';
+  delete Q.S.compare;
   let saveT = 0;
   Q.save = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { const c = Object.assign({}, Q.S); localStorage.setItem(KEY, JSON.stringify(c)); } catch (e) { Q.notify(t('nStorage'), 'warn'); } }, 250); };
   Q.resetAll = () => { try { localStorage.removeItem(KEY); } catch (e) { } Q.S = JSON.parse(JSON.stringify(DEF)); Q.undo = []; Q.redo = []; Q.changed(true); Q.renderShell(); Q.open('overview'); };
@@ -51,7 +54,7 @@
     const toast = document.createElement('div'); toast.className = 'toast t-' + (lvl || 'info'); toast.textContent = msg; $('#toasts').appendChild(toast);
     setTimeout(() => toast.classList.add('out'), 3200); setTimeout(() => toast.remove(), 3800);
   };
-  Q.ACH = ['first', 'five', 'save', 'report', 'vote', 'compare', 'mayor', 'flood', 'pitch', 'lang', 'budget', 'future', 'tree', 'mission'];
+  Q.ACH = ['first', 'five', 'save', 'report', 'vote', 'mayor', 'flood', 'pitch', 'lang', 'budget', 'future', 'mission'];
   Q.award = k => { const a = Q.S.profile.ach; if (a[k]) return; a[k] = Date.now(); Q.S.profile.xp = (Q.S.profile.xp || 0) + 50; Q.save(); Q.notify('🏅 ' + t('achUnlocked') + ': ' + t('ach_' + k), 'ok'); };
 
   /* ---------------- metrics ---------------- */
@@ -103,7 +106,7 @@
   Q.layerOn = id => {
     const v = Q.S.view, L = Q.S.layers;
     if (id === 'traffic') return L.traffic || v === 'traffic';
-    if (id === 'heat') return L.heat || (v === 'eco' && Q.ecoHeat !== false);
+    if (id === 'heat') return L.heat;
     if (id === 'flood') return L.flood || (v === 'disaster' && Q.S.disaster === 'flood');
     if (id === 'gaps') return L.gaps || v === 'infra';
     if (id === 'future') return L.future && Q.S.futureYear > 2025 && !Q.before;
@@ -237,7 +240,7 @@
     bindMap(Q.map);
     Q.recompute(); Q.syncMap(); Q.renderRight(); Q.renderBottom(); Q.renderStatus(); Q.refreshView(true);
     Q.setLoading(null);
-    Q.map.on('move', () => { Q.renderScale(); Q.renderCompass(); if (Q.map2 && Q.syncing !== 2) { Q.syncing = 1; Q.map2.setView(Q.map.getView()); Q.syncing = 0; } });
+    Q.map.on('move', () => { Q.renderScale(); Q.renderCompass(); });
     await Q.opening();
   };
   Q.pad = (ll, zoom) => {   // keep the subject visible beside the module sheet on wide screens
@@ -315,8 +318,8 @@
   Q.hideInfo = () => { const el = $('#info'); if (el) el.hidden = true; if (Q.map) Q.map.setData('sel', FC([])); };
 
   /* ---------------- shell rendering ---------------- */
-  Q.NAV = ['overview', 'city', 'build', 'traffic', 'eco', 'disaster', 'budget', 'citizen', 'future', 'infra', 'biz', 'mayor', 'compare', 'reports', 'model', 'present', 'settings'];
-  Q.NAVG = [['ng_city', ['overview', 'city', 'infra', 'traffic', 'eco', 'disaster']], ['ng_plan', ['build', 'budget', 'future', 'compare', 'biz']], ['ng_comm', ['citizen', 'mayor']], ['ng_pres', ['present', 'model', 'reports', 'settings']]];
+  Q.NAV = ['overview', 'city', 'build', 'traffic', 'disaster', 'budget', 'citizen', 'future', 'infra', 'biz', 'mayor', 'model', 'settings'];
+  Q.NAVG = [['ng_city', ['overview', 'city', 'infra', 'traffic', 'disaster']], ['ng_plan', ['build', 'budget', 'future', 'biz']], ['ng_comm', ['citizen', 'mayor']], ['ng_pres', ['model', 'settings']]];
   Q.renderShell = () => {
     document.documentElement.lang = Q.S.lang;
     $$('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
@@ -414,31 +417,19 @@
     $('#bStrat').onchange = e => { S.strategy = e.target.value; Q.changed(); };
     $('#bPlay').onclick = () => Q.togglePlay();
     $('#bMode').onchange = e => { S.trafficMode = e.target.value; Q._m0k = null; Q.changed(); };
-    $$('[data-layer]', el).forEach(b => b.onclick = () => { const k = b.dataset.layer; S.layers[k] = !Q.layerOn(k); if (k === 'heat') Q.ecoHeat = S.layers[k]; Q.changed(); });
+    $$('[data-layer]', el).forEach(b => b.onclick = () => { const k = b.dataset.layer; S.layers[k] = !Q.layerOn(k); Q.changed(); });
     $$('[data-ba]', el).forEach(b => b.onclick = () => { Q.before = b.dataset.ba === 'before'; Q.syncMap(); Q.renderRight(); Q.renderBottom(); });
     $('#bSave').onclick = () => Q.saveScenarioDialog();
     $('#bLoad').onchange = e => { if (e.target.value) Q.loadScenario(e.target.value); };
     $('#bUndo').onclick = Q.doUndo; $('#bRedo').onclick = Q.doRedo;
     $('#bReset').onclick = () => Q.confirm(t('confirmReset'), () => Q.commit(S2 => { S2.proposals = []; S2.trees = []; S2.closures = []; S2.selId = null; }));
-    $('#bExport').onclick = () => Q.open('reports');
+    $('#bExport').onclick = () => G.QReports.menu();
   };
 
   /* ---------------- scenarios ---------------- */
   Q.scenarioData = () => ({ v: 1, proposals: Q.S.proposals, trees: Q.S.trees, closures: Q.S.closures, budget: Q.S.budget, unitCosts: Q.S.unitCosts, assumptions: Q.S.assumptions, futureYear: Q.S.futureYear, strategy: Q.S.strategy, trafficMode: Q.S.trafficMode, transitBoost: Q.S.transitBoost });
   Q.saveScenarioDialog = () => Q.prompt(t('scName'), t('scDefault') + ' ' + (Object.keys(Q.S.saved).length + 1), name => { if (!name) return; Q.S.saved[name] = Object.assign(Q.scenarioData(), { t: Date.now(), chi: Q.M.chi }); Q.S.scName = name; Q.renderShell(); Q.S.history.unshift({ name, t: Date.now(), chi: Q.M.chi, n: Q.S.proposals.length }); Q.S.history = Q.S.history.slice(0, 30); Q.save(); Q.award('save'); Q.notify(t('nScSaved') + ': ' + name, 'ok'); Q.renderBottom(); Q.refreshView(); });
   Q.loadScenario = name => { const s = Q.S.saved[name]; if (!s) return; Q.commit(S => { S.proposals = JSON.parse(JSON.stringify(s.proposals || [])); S.trees = JSON.parse(JSON.stringify(s.trees || [])); S.closures = (s.closures || []).slice(); S.budget = s.budget || S.budget; S.unitCosts = Object.assign({}, s.unitCosts); S.assumptions = Object.assign({}, s.assumptions); S.futureYear = s.futureYear || 2025; S.strategy = s.strategy || 'balanced'; S.trafficMode = s.trafficMode || 'morning'; S.transitBoost = !!s.transitBoost; }); Q._m0k = null; Q.S.scName = name; Q.renderShell(); Q.notify(t('nScLoaded') + ': ' + name, 'ok'); };
-  Q.metricsFor = key => {
-    if (key === 'baseline') return Q.M0; if (key === 'current') return Q.M;
-    if (key && key.startsWith('y:')) return E.compute(Q.scenarioState({ futureYear: +key.slice(2) }), Q.D);
-    const s = Q.S.saved[key]; if (!s) return Q.M;
-    return E.compute(Object.assign({}, Q.scenarioState(), s, { futureProposals: E.futureProposals(s.strategy || 'balanced', s.futureYear || 2025) }), Q.D);
-  };
-  Q.stateFor = key => {
-    if (key === 'baseline') return Object.assign(Q.scenarioState(), { proposals: [], trees: [], closures: [], futureYear: 2025, futureProposals: [] });
-    if (key === 'current') return Q.scenarioState();
-    if (key && key.startsWith('y:')) return Q.scenarioState({ futureYear: +key.slice(2) });
-    const s = Q.S.saved[key]; return s ? Object.assign({}, Q.scenarioState(), s, { futureProposals: E.futureProposals(s.strategy || 'balanced', s.futureYear || 2025) }) : Q.scenarioState();
-  };
 
   /* ---------------- dialogs (no native alert/confirm/prompt in sandboxed frames) ---------------- */
   Q.modal = (html, onMount) => { const m = $('#modal'); m.innerHTML = `<div class="mbox" role="dialog" aria-modal="true">${html}</div>`; m.hidden = false; const box = m.firstChild; if (onMount) onMount(box); const f = box.querySelector('input,button'); if (f) f.focus(); m.onclick = e => { if (e.target === m) Q.closeModal(); }; return box; };
@@ -448,8 +439,7 @@
 
   /* ---------------- view router ---------------- */
   Q.open = (k) => {
-    if (k === 'present') { G.QPitch && G.QPitch.openDeck(); return; }
-    if (Q.S.view === 'compare' && k !== 'compare' && Q.closeCompare) Q.closeCompare();
+    if (!Q.views[k]) k = 'overview';   // removed or unknown module
     Q.S.view = k; Q.tool = null; Q.renderMeasure(); Q.save(); Q.hideInfo();
     $$('#nav .nav-i').forEach(b => b.classList.toggle('on', b.dataset.v === k));
     document.body.classList.remove('nav-open');

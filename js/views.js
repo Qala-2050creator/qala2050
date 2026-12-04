@@ -172,31 +172,6 @@
     bindResults: r => { $$('tr[data-ll]', r).forEach(tr => tr.onclick = () => Q.map.flyTo({ center: tr.dataset.ll.split(',').map(Number), zoom: 15.6, pitch: 50, duration: 1200 })); const b = $('#tOpenAll', r); if (b) b.onclick = () => Q.commit(S => { S.closures = []; }); }
   };
 
-  /* ============ ECO AI ============ */
-  V.eco = {
-    sub: 'ecoSub',
-    form: () => `<div class="row wrap"><button class="btn ${Q.tool === 'tree' ? 'on' : ''}" id="ecoTree">🌳 ${esc(t('ecoTree'))}</button><button class="btn" id="ecoPark">+ ${esc(Q.typeName('park'))}</button><button class="btn" id="ecoSolar">+ ${esc(Q.typeName('solar'))}</button><button class="btn" id="ecoHeat">${esc(t('ly_heat'))}</button></div><p class="hint">${esc(t('ecoHint'))}</p>`,
-    bind: el => {
-      $('#ecoTree', el).onclick = e => { Q.tool = Q.tool === 'tree' ? null : 'tree'; e.target.classList.toggle('on', Q.tool === 'tree'); Q.map.cursor(Q.tool ? 'copy' : ''); };
-      $('#ecoPark', el).onclick = () => { Q.placeType = 'park'; Q.open('build'); };
-      $('#ecoSolar', el).onclick = () => { Q.placeType = 'solar'; Q.open('build'); };
-      $('#ecoHeat', el).onclick = () => { Q.ecoHeat = Q.ecoHeat === false; Q.S.layers.heat = Q.ecoHeat; Q.changed(); };
-    },
-    onMapClick: e => { if (Q.tool !== 'tree') return false; Q.commit(S => { S.trees.push({ lng: +e.lngLat[0].toFixed(6), lat: +e.lngLat[1].toFixed(6), n: 50 }); }); Q.award('tree'); return true; },
-    results: () => {
-      const M = Q.M, M0 = Q.M0;
-      const arrow = (a0, a1, d, inv, u) => `<span class="chv"><em>${Q.n(a0, d)}</em> → <b>${Q.n(a1, d)}${u || ''}</b> ${Q.delta(a1, a0, d, inv)}</span>`;
-      const solar = M.props.filter(p => p.d.c.solar).length;
-      return `<section class="chains"><h4>${esc(t('ecoInd'))} ${Q.badge('EST')}</h4>
-        <div class="chain"><div class="ch-src"><b>${esc(t('eco_chain1'))}</b><span>${Q.n(M.treeCount)} ${esc(t('trees')).toLowerCase()} · ${Q.n(M.greenNew / 1e4, 1)} ${esc(t('ha'))}</span></div><div class="ch-res"><span class="ch-l">${esc(t('eco_res1'))}</span>${arrow(M0.greenPerCap, M.greenPerCap, 2, false, ' ' + t('m2'))}${arrow(M0.heat.city * 100, M.heat.city * 100, 1, true)}</div></div>
-        <div class="chain"><div class="ch-src"><b>${esc(t('eco_chain2'))}</b><span>${Q.n(M.solarMW, 1)} ${esc(t('u_MW'))} · ${solar}</span></div><div class="ch-res"><span class="ch-l">${esc(t('eco_res2'))}</span>${arrow(M0.renew * 100, M.renew * 100, 2, false, '%')}${arrow(M0.co2, M.co2, 1, true, ' kt')}</div></div>
-        <div class="chain"><div class="ch-src"><b>${esc(t('eco_chain3'))}</b><span>${Q.n(M.pop)}</span></div><div class="ch-res"><span class="ch-l">${esc(t('eco_res3'))}</span>${arrow(M0.waterDemand, M.waterDemand, 0, true, ' ' + t('m3d'))}${arrow(M0.energy, M.energy, 1, true, ' ' + t('gwh'))}</div></div>
-        <p class="muted sm">${esc(t('ecoNote'))}</p></section>
-        <section class="card"><h4>${esc(t('greenTarget'))}</h4>${hb([{ l: t('scenario'), v: M.greenPerCap, txt: Q.n(M.greenPerCap, 1) + ' ' + t('m2'), c: 'var(--green)' }, { l: t('benchmark'), v: M.A.greenTarget, txt: Q.n(M.A.greenTarget) + ' ' + t('m2'), c: 'var(--muted)' }], Math.max(M.greenPerCap, M.A.greenTarget) * 1.1)}${kv(t('covPark'), Q.pct(M.cov.park.share, 1) + ' ' + Q.delta(M.cov.park.share * 100, M0.cov.park.share * 100, 1, false, ' pp'), 'SIM')}<p class="muted sm">${esc(t('greenTargetNote'))}</p></section>
-        <details class="card limits"><summary>${esc(t('method'))}</summary><p class="sm">${esc(t('ecoMethod'))}</p></details>`;
-    }
-  };
-
   /* ============ DISASTER ============ */
   const DIS = ['flood', 'heat', 'drought', 'fire', 'failure', 'water', 'closure', 'evac'];
   V.disaster = {
@@ -420,53 +395,6 @@
       $('#mForm', el).onsubmit = e => { e.preventDefault(); const v = $('#mIn', el).value.trim(); if (v) { ask(v); $('#mIn', el).value = ''; } };
       G.QMayor.restore($('#chat', el)); G.QMayor.engineLabel($('#mEng', el));
     }
-  };
-
-  /* ============ COMPARE ============ */
-  V.compare = {
-    sub: 'cmpSub',
-    form: () => { const opts = [['baseline', t('baseline')], ['current', t('currentSc')], ['y:2030', '2030'], ['y:2040', '2040'], ['y:2050', '2050']].concat(Object.keys(Q.S.saved).map(n => [n, n])); return `<div class="g2">${sel('cmpA', opts, Q.S.compare.a, 'A')}${sel('cmpB', opts, Q.S.compare.b, 'B')}</div><button class="btn ${Q.map2 ? 'on' : ''}" id="cmpSplit">⧉ ${esc(t('splitMap'))}</button><p class="muted sm">${esc(t('splitNote'))}</p>`; },
-    bind: el => {
-      $('#cmpA', el).onchange = e => { Q.S.compare.a = e.target.value; Q.updateCompare(); Q.refreshView(); };
-      $('#cmpB', el).onchange = e => { Q.S.compare.b = e.target.value; Q.updateCompare(); Q.refreshView(); };
-      $('#cmpSplit', el).onclick = e => { if (Q.map2) Q.closeCompare(); else Q.openCompare(); e.target.classList.toggle('on', !!Q.map2); };
-      Q.award('compare');
-    },
-    results: () => {
-      const A = Q.metricsFor(Q.S.compare.a), B = Q.metricsFor(Q.S.compare.b); Q._cmp = { A, B };
-      const pc = (a, b) => a ? Q.n((b - a) / Math.abs(a) * 100, 1) + '%' : '—';
-      const rows = [['kPop', M => M.pop, 0], ['chi', M => M.chi, 1], ['kTraffic', M => M.traffic.index, 3, 1], ['covSchool', M => M.school.cov * 100, 1], ['covHealth', M => M.cov.health.share * 100, 1], ['covPark', M => M.cov.park.share * 100, 1], ['covTransit', M => M.cov.transit.share * 100, 1], ['iSchoolPress', M => M.school.pressure * 100, 1, 1], ['kGreen', M => M.greenPerCap, 2], ['heatIdx', M => M.heat.city * 100, 1, 1], ['co2', M => M.co2, 0, 1], ['capexAll', M => (M.capexC + M.futureCapex) / 1e9, 2, 1], ['jobs', M => M.jobs, 0], ['kRisk', M => M.risk, 1, 1], ['dExposedShort', M => M.flood.share * 100, 2, 1]];
-      return `<section class="card"><div class="scroll"><table class="tbl"><thead><tr><th></th><th>A</th><th>B</th><th>Δ</th><th>Δ%</th></tr></thead><tbody>${rows.map(([k, f, d, inv]) => `<tr><td>${esc(t(k))}</td><td>${Q.n(f(A), d)}</td><td>${Q.n(f(B), d)}</td><td>${Q.delta(f(B), f(A), d, !!inv)}</td><td>${pc(f(A), f(B))}</td></tr>`).join('')}</tbody></table></div></section>
-        <section class="card"><h4>${esc(t('cmpChart'))}</h4>${['transport', 'environment', 'infrastructure', 'access', 'economy', 'resilience'].map(k => `<div class="cmpbar"><span>${esc(t('sc_' + k))}</span><div class="bar ab"><i style="width:${A.scores[k]}%;background:#64748b"></i></div><div class="bar ab"><i style="width:${B.scores[k]}%;background:var(--cy)"></i></div><b>${Q.n(A.scores[k])} → ${Q.n(B.scores[k])}</b></div>`).join('')}<div class="lgnd"><span><i style="background:#64748b"></i>A</span><span><i style="background:var(--cy)"></i>B</span></div></section>
-        <button class="btn pri" id="cmpDl">⇩ ${esc(t('dlCompare'))}</button>`;
-    },
-    bindResults: r => { $('#cmpDl', r).onclick = () => G.QReports.compareReport(); }
-  };
-  Q.openCompare = () => {
-    document.body.classList.add('split'); const host = $('#map2'); host.hidden = false; host.innerHTML = '';
-    const v = Q.map.getView();
-    Q.map2 = Q.map.kind === 'live' ? new G.LiveMap(host, { style: Q.map.map.getStyle(), theme: Q.S.theme, center: v.center, zoom: v.zoom, pitch: v.pitch, bearing: v.bearing }) : new G.LiteMap(host, { theme: Q.S.theme });
-    Q.map2.ready.then(() => { Q.map2.setBase(Q.D); Q.map2.setView(v); Q.updateCompare(); Q.map2.on('move', () => { if (Q.syncing === 1) return; Q.syncing = 2; Q.map.setView(Q.map2.getView()); Q.syncing = 0; }); });
-    setTimeout(() => { if (Q.map.map) Q.map.map.resize(); }, 60); Q.updateCompare();
-  };
-  Q.closeCompare = () => { if (!Q.map2) return; Q.map2.destroy(); Q.map2 = null; document.body.classList.remove('split'); $('#map2').hidden = true; setTimeout(() => { if (Q.map.map) Q.map.map.resize(); }, 60); Q.syncMap(); };
-  Q.updateCompare = () => { if (!Q.map2) return; const a = Q.S.compare.a, b = Q.S.compare.b; Q.syncMap(Q.map, Q.metricsFor(b), Q.stateFor(b)); Q.syncMap(Q.map2, Q.metricsFor(a), Q.stateFor(a)); $('#lblA').textContent = 'A · ' + (a === 'baseline' ? t('baseline') : a === 'current' ? t('currentSc') : a.replace('y:', '')); $('#lblB').textContent = 'B · ' + (b === 'baseline' ? t('baseline') : b === 'current' ? t('currentSc') : b.replace('y:', '')); };
-
-  /* ============ REPORTS ============ */
-  V.reports = {
-    sub: 'repSub',
-    form: () => {
-      const item = (f, k, tag) => `<div class="arc"><span class="ftag">${tag}</span><div><b>${esc(t(k))}</b><span>${esc(t(k + 'D'))}</span></div><button class="btn sm" data-rep="${f}">⇩ ${esc(t('fileDl'))}</button></div>`;
-      const dl = location.protocol === 'file:' ? '' : `<h4>${esc(t('arch_dl'))}</h4>${[['QALA2050.html', 'dlApp', 'text/html', 'HTML'], ['QALA2050_PitchDeck_KZ.pptx', 'dlDeck', 'application/vnd.openxmlformats-officedocument.presentationml.presentation', 'PPTX'], ['QALA2050_PitchDeck_KZ.pdf', 'dlPdf', 'application/pdf', 'PDF'], ['QALA2050_project.zip', 'dlZip', 'application/zip', 'ZIP']].map(([f, k, m, tg]) => `<div class="arc"><span class="ftag">${tg}</span><div><b>${esc(t(k))}</b><span>${esc(t(k + 'D'))}</span></div><button class="btn sm" data-dl="${f}" data-mime="${m}">⇩ ${esc(t('fileDl'))}</button></div>`).join('')}`;
-      return `<h3 class="sec-h">${esc(t('arch'))}</h3><div class="archive">
-        <h4>${esc(t('arch_rep'))}</h4>${item('scenarioReport', 'repScenario', 'HTML')}${item('compareReport', 'repCompare', 'HTML')}
-        <h4>${esc(t('arch_data'))}</h4>${item('budgetCsv', 'repBudget', 'CSV')}${item('citizenCsv', 'repCitizen', 'CSV')}${item('exportJson', 'repJson', 'JSON')}
-        <div class="arc"><span class="ftag">JSON</span><div><b>${esc(t('repImport'))}</b><span>${esc(t('repImportD'))}</span></div><label class="btn sm">⇧ ${esc(t('load'))}<input type="file" id="impJson" accept="application/json,.json" hidden></label></div>
-        <h4>${esc(t('arch_map'))}</h4>${item('screenshot', 'repShot', 'PNG')}
-        <h4>${esc(t('arch_method'))}</h4><div class="arc"><span class="ftag">§</span><div><b>${esc(t('repMethod'))}</b><span>${esc(t('repMethodD'))}</span></div><button class="btn sm" data-rep="methodology">→</button></div>
-        ${dl}</div><p class="muted sm">${esc(t('repNote'))}</p>`;
-    },
-    bind: el => { $$('[data-rep]', el).forEach(b => b.onclick = () => G.QReports[b.dataset.rep]()); $$('[data-dl]', el).forEach(b => b.onclick = async () => { try { const BLOB = { 'QALA2050_PitchDeck_KZ.pptx': '/_blob/e14c1ab61072dabf654e69c2e91ef7d8', 'QALA2050_project.zip': '/_blob/e1493613fb88315c74d2c611a70f2a89' }; const f = b.dataset.dl, LOCAL = { 'QALA2050.html': 'dist/QALA2050.html', 'QALA2050_PitchDeck_KZ.pptx': 'pitch/QALA2050_PitchDeck_KZ.pptx', 'QALA2050_PitchDeck_KZ.pdf': 'pitch/QALA2050_PitchDeck_KZ.pdf' }; if (f.endsWith('.zip') && /github\.io$/.test(location.hostname)) { const a = document.createElement('a'); a.href = 'https://github.com/Qala-2050creator/qala2050/archive/refs/heads/main.zip'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); return; } let r = null; for (const u of ['downloads/' + f, LOCAL[f], BLOB[f]].filter(Boolean)) { r = await fetch(u).catch(() => null); if (r && r.ok) break; } if (!r || !r.ok) throw new Error('missing'); const blob = new Blob([await r.arrayBuffer()], { type: b.dataset.mime }); await Q.download(b.dataset.dl, blob, b.dataset.mime); } catch (e) { Q.notify(t('dlFail'), 'warn'); } }); $('#impJson', el).onchange = e => { const f = e.target.files[0]; if (f) G.QReports.importJson(f); }; }
   };
 
   /* ============ SETTINGS & METHODOLOGY ============ */
