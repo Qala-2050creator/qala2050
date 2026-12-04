@@ -553,7 +553,7 @@ body.h-on #info { width: 350px }
     screening: "Preliminary screening", w_ok: "No conflicts found in available data.", w_water: "Placed on water (Syr Darya / mapped water).", w_bridgeDry: "Bridge is not crossing mapped water.", w_bldg: "Intersects {n} existing mapped building(s).", w_road: "May obstruct {n} road segment(s).", w_overlap: "Overlaps {n} other proposed object(s).", w_tall: "Tall building: check aviation and fire-safety limits.", w_zoom: "Zoom in to the site (zoom ≥14) to screen against live map buildings and roads.", screenNote: "Preliminary screening checks only — not an official land-use permission.",
     nearbySvc: "Nearby services", impact: "Modelled impact of this object", noSel: "No object selected. Choose a type above and click the map, or select an existing proposal.", proposals: "Proposed objects", noProps: "No proposed objects yet.", object: "Object",
     trafficSub: "Deterministic link-load model on the road network", tTransit: "Public-transport priority scenario (−10% car demand)", tCloseTool: "Close / reopen a road", tHint: "Use the closure tool and click a road segment. New roads and bridges divert modelled demand from nearby links.", tIndex: "Traffic index", tIndexD: "demand-weighted mean volume/capacity", tSegs: "Segments", tBott: "Intersection / link bottlenecks", tLoad: "Load / capacity (veh/h)", tClosed: "Closed segments", tOpenAll: "Reopen all", method: "Methodology",
-    tMethod: "Simulated, not real-time traffic. Each road link gets capacity = lanes × 900 veh/h and a base load = capacity × class factor (trunk 0.74, primary 0.70, secondary 0.56, tertiary 0.44) × time-of-day factor. New projects generate peak-hour trips (0.45 per dwelling, 0.30 per job) assigned to links within 4 km with weight 1/(distance+300)². Closures move load to the four nearest open links; new roads and bridges attract up to 35% of nearby load in proportion to capacity.",
+    tMethod: "Simulated, not real-time traffic. Each road link gets capacity = lanes × 900 veh/h and a base load = capacity × class factor (trunk 0.74, primary 0.70, secondary 0.56, tertiary 0.44) × time-of-day factor × local demand factor (0.7–1.45 by nearby homes and destinations, citywide average unchanged). New projects generate peak-hour trips (0.45 per dwelling, 0.30 per job) assigned to links within 4 km with weight 1/(distance+300)². Closures move load to the four nearest open links; new roads and bridges attract up to 35% of nearby load in proportion to capacity.",
     benchmark: "Planning benchmark", greenTarget: "Green space per person", 
     
     
@@ -660,7 +660,7 @@ body.h-on #info { width: 350px }
     screening: "Алдын ала тексеру", w_ok: "Қолжетімді деректерде қайшылық табылмады.", w_water: "Су үстіне орналастырылды (Сырдария / картадағы су).", w_bridgeDry: "Көпір картадағы судың үстінен өтпейді.", w_bldg: "{n} бар ғимаратпен қиылысады.", w_road: "{n} жол бөлігіне кедергі болуы мүмкін.", w_overlap: "{n} басқа ұсынылған нысанмен қабаттасады.", w_tall: "Биік ғимарат: авиация және өрт қауіпсіздігі шектеулерін тексеріңіз.", w_zoom: "Тірі картадағы ғимараттар мен жолдармен тексеру үшін учаскеге жақындаңыз (zoom ≥14).", screenNote: "Тек алдын ала тексеру — жер пайдалануға ресми рұқсат емес.",
     nearbySvc: "Жақын қызметтер", impact: "Бұл нысанның модельденген әсері", noSel: "Нысан таңдалмады. Жоғарыдан түрін таңдап, картаны басыңыз немесе бар ұсынысты таңдаңыз.", proposals: "Ұсынылған нысандар", noProps: "Әзірге ұсынылған нысан жоқ.", object: "Нысан",
     trafficSub: "Жол желісіндегі детерминистік жүктеме моделі", tTransit: "Қоғамдық көлікке басымдық сценарийі (−10% автокөлік сұранысы)", tCloseTool: "Жолды жабу / ашу", tHint: "Жабу құралын таңдап, жол бөлігін басыңыз. Жаңа жолдар мен көпірлер көрші жолдардан сұранысты өзіне аударады.", tIndex: "Көлік индексі", tIndexD: "сұраныспен өлшенген орташа көлем/өткізу қабілеті", tSegs: "Бөліктер", tBott: "Қиылыс / жол тарылымдары", tLoad: "Жүктеме / өткізу (көлік/сағ)", tClosed: "Жабық бөліктер", tOpenAll: "Барлығын ашу", method: "Әдістеме",
-    tMethod: "Симуляция, нақты уақыттағы көлік емес. Әр жол бөлігінің өткізу қабілеті = жолақ × 900 көлік/сағ, базалық жүктеме = өткізу × сынып коэффициенті (магистраль 0,74, бас көше 0,70, екінші 0,56, үшінші 0,44) × уақыт коэффициенті. Жаңа жобалар шың сағатындағы сапарлар туғызады (бір пәтерге 0,45, бір жұмыс орнына 0,30) және олар 4 км ішіндегі жолдарға 1/(қашықтық+300)² салмағымен бөлінеді. Жабылған жолдың жүктемесі ең жақын төрт ашық жолға ауысады; жаңа жол мен көпір көрші жүктеменің 35%-на дейін тартады.",
+    tMethod: "Симуляция, нақты уақыттағы көлік емес. Әр жол бөлігінің өткізу қабілеті = жолақ × 900 көлік/сағ, базалық жүктеме = өткізу × сынып коэффициенті (магистраль 0,74, бас көше 0,70, екінші 0,56, үшінші 0,44) × уақыт коэффициенті × жергілікті сұраныс коэффициенті (маңайдағы үйлер мен нысандар бойынша 0,7–1,45, қала бойынша орташасы өзгермейді). Жаңа жобалар шың сағатындағы сапарлар туғызады (бір пәтерге 0,45, бір жұмыс орнына 0,30) және олар 4 км ішіндегі жолдарға 1/(қашықтық+300)² салмағымен бөлінеді. Жабылған жолдың жүктемесі ең жақын төрт ашық жолға ауысады; жаңа жол мен көпір көрші жүктеменің 35%-на дейін тартады.",
     benchmark: "Жоспарлау бағдары", greenTarget: "Бір адамға жасыл аумақ", 
     
     
@@ -765,7 +765,7 @@ body.h-on #info { width: 350px }
     screening: "Предварительная проверка", w_ok: "В доступных данных конфликтов не найдено.", w_water: "Размещено на воде (Сырдарья / вода на карте).", w_bridgeDry: "Мост не пересекает воду на карте.", w_bldg: "Пересекает существующие здания: {n}.", w_road: "Может перекрыть участков дорог: {n}.", w_overlap: "Перекрывает других предложенных объектов: {n}.", w_tall: "Высотное здание: проверьте авиационные и пожарные ограничения.", w_zoom: "Приблизьтесь к участку (zoom ≥14) для проверки по зданиям и дорогам живой карты.", screenNote: "Только предварительная проверка — не официальное разрешение на землепользование.",
     nearbySvc: "Ближайшие службы", impact: "Модельное влияние объекта", noSel: "Объект не выбран. Выберите тип выше и нажмите на карту или выберите существующее предложение.", proposals: "Предложенные объекты", noProps: "Предложенных объектов пока нет.", object: "Объект",
     trafficSub: "Детерминированная модель загрузки дорожной сети", tTransit: "Сценарий приоритета общественного транспорта (−10% автоспроса)", tCloseTool: "Закрыть / открыть дорогу", tHint: "Выберите инструмент закрытия и нажмите на участок дороги. Новые дороги и мосты перетягивают модельный спрос с соседних связей.", tIndex: "Индекс трафика", tIndexD: "средний V/C, взвешенный по спросу", tSegs: "Участки", tBott: "Узкие места", tLoad: "Нагрузка / пропускная (авт/ч)", tClosed: "Закрытые участки", tOpenAll: "Открыть все", method: "Методология",
-    tMethod: "Симуляция, а не трафик в реальном времени. Пропускная способность участка = полосы × 900 авт/ч, базовая нагрузка = пропускная × коэффициент класса (магистраль 0,74, главная 0,70, вторичная 0,56, третичная 0,44) × коэффициент времени суток. Новые проекты создают пиковые поездки (0,45 на квартиру, 0,30 на рабочее место), распределяемые по участкам в радиусе 4 км с весом 1/(расстояние+300)². Нагрузка закрытого участка переходит на четыре ближайших открытых; новые дороги и мосты забирают до 35% соседней нагрузки пропорционально мощности.",
+    tMethod: "Симуляция, а не трафик в реальном времени. Пропускная способность участка = полосы × 900 авт/ч, базовая нагрузка = пропускная × коэффициент класса (магистраль 0,74, главная 0,70, вторичная 0,56, третичная 0,44) × коэффициент времени суток × локальный коэффициент спроса (0,7–1,45 по ближайшим домам и объектам, среднее по городу не меняется). Новые проекты создают пиковые поездки (0,45 на квартиру, 0,30 на рабочее место), распределяемые по участкам в радиусе 4 км с весом 1/(расстояние+300)². Нагрузка закрытого участка переходит на четыре ближайших открытых; новые дороги и мосты забирают до 35% соседней нагрузки пропорционально мощности.",
     benchmark: "Планировочный ориентир", greenTarget: "Зелень на человека", 
     
     
@@ -1025,14 +1025,31 @@ body.h-on #info { width: 350px }
   }
 
   /* ---------- Traffic: lightweight deterministic link-load model ---------- */
+  // Spatial demand factor per road segment (cached per dataset): streets among more homes and destinations carry
+  // more of the class-level base load. Activity = population of homes + 400 per mapped facility, weighted by
+  // exp(−(d/900 m)²); factor = 0.7 + 0.3·(activity ÷ capacity-weighted mean), clamped to 0.7–1.45 and re-scaled so
+  // the capacity-weighted mean stays 1 (the citywide base load is unchanged; only its distribution varies).
+  function demandFactors(D, A) {
+    if (D._dem && D._dem.n === D.roads.length) return D._dem.f;
+    const K = d2 => Math.exp(-d2 / 810000), R2 = 2700 * 2700;
+    const pts = D.homes.map(h => [h.xy[0], h.xy[1], h.w]).concat((D.fac || []).filter(f => f.xy).map(f => [f.xy[0], f.xy[1], 400]));
+    const act = D.roads.map(r => { const m = r.mid || r.coords[Math.floor(r.coords.length / 2)], xy = toXY(m[0], m[1]); let a = 0; for (const p of pts) { const dx = p[0] - xy[0], dy = p[1] - xy[1], d2 = dx * dx + dy * dy; if (d2 < R2) a += p[2] * K(d2); } return a; });
+    const cap = D.roads.map(r => (r.lanes || A.lanes[A.baseVC[r.cls] !== undefined ? r.cls : 'tertiary'] || 2));
+    const cw = cap.reduce((t, c) => t + c, 0) || 1, mean = act.reduce((t, a, i) => t + a * cap[i], 0) / cw || 1;
+    let f = act.map(a => clamp(0.7 + 0.3 * a / mean, 0.7, 1.45));
+    const fm = f.reduce((t, x, i) => t + x * cap[i], 0) / cw || 1; f = f.map(x => x / fm);
+    D._dem = { n: D.roads.length, f };
+    return f;
+  }
   function traffic(D, props, S, A, popFactor) {
     const modeF = (A.mode[S.trafficMode] || 1) * (S.transitBoost ? 0.9 : 1);
     const closed = new Set(S.closures || []);
-    const segs = D.roads.map(r => {
+    const dem = demandFactors(D, A);
+    const segs = D.roads.map((r, i) => {
       const cls = A.baseVC[r.cls] !== undefined ? r.cls : 'tertiary';
       const lanes = r.lanes || A.lanes[cls] || 2, cap = lanes * A.laneCap;
       const mid = r.mid || r.coords[Math.floor(r.coords.length / 2)];
-      return { id: r.id, name: r.name, cls, bridge: !!r.bridge, coords: r.coords, cap, mid, xy: toXY(mid[0], mid[1]), load: cap * A.baseVC[cls] * modeF * popFactor, closed: closed.has(r.id), isNew: false };
+      return { id: r.id, name: r.name, cls, bridge: !!r.bridge, coords: r.coords, cap, mid, xy: toXY(mid[0], mid[1]), load: cap * A.baseVC[cls] * modeF * popFactor * dem[i], closed: closed.has(r.id), isNew: false };
     });
     // new roads / bridges become links that divert load from nearby links
     for (const p of props) if (p.d.c.road) {

@@ -1,10 +1,19 @@
-# QALA 2050 — AI Urban Digital Twin Platform
+# Digi Qala — AI Urban Digital Twin Platform
 
 **«Қаланың болашағын салмай тұрып көр!» · Design Tomorrow. Before Building It.**
 
 🌐 **Live site:** https://qala-2050creator.github.io/qala2050/ · ⬇️ **Download:** green *Code → Download ZIP* button, or `dist/QALA2050.html` (one-file app)
 
-A working web digital twin of **Kyzylorda, Kazakhstan**, designed as the **QALA 2050 Urban Lab**: warm paper, graphite ink, cobalt and terracotta, Golos Text (Kazakh / Russian / English), light and dark themes. It lets you place hypothetical schools, housing, parks, roads, bridges and solar plants on the real city map. A transparent simulation engine then recalculates school load, accessibility, traffic, environment, budget, risk and a City Health Index.
+A working web digital twin of **Kyzylorda, Kazakhstan** (public name **Digi Qala** since 4 Dec 2026; formerly QALA 2050 — the repository, site URL and saved data keep the old technical names): warm paper, graphite ink, cobalt and terracotta, Golos Text (Kazakh / Russian / English), light and dark themes. It lets you place hypothetical schools, housing, parks, roads, bridges and solar plants on the real city map. A transparent simulation engine then recalculates school load, accessibility, traffic, environment, budget, risk and a City Health Index.
+
+## Көлік AI — «Тиімді бағыт» (congestion-aware routing)
+
+Open «Көлік AI», pick a start (A) and destination (B) on the map and press «Тиімді бағытты табу», or press «Демо маршрут». No sign-in.
+
+- The route runs on the app's own street network: OpenStreetMap trunk–tertiary streets of Kyzylorda (about 390 km connected, one-way streets and roundabouts respected; residential streets are not included). Offline, the schematic demo network is used and labelled.
+- Segment time = length ÷ free-flow speed (trunk 55, primary 45, secondary 38, tertiary 32 km/h) × (1 + (V/C)⁴), with V/C from the traffic model for the current scenario and condition (Таңғы шың / Шыңнан тыс / Кешкі шың). Closed segments are impassable.
+- The panel shows the recommended route's time, distance, main streets and a one-line reason, and the shortest-distance route's time under the same condition with the minutes saved. Changing either point or the condition recalculates. Points more than 600 m from a covered street, or cut off by one-way streets or closures, get a clear message.
+- If the street data cannot be loaded (Overpass busy) while the real map is shown, routing says so and offers «Қайталау» instead of routing on schematic streets.
 
 ## InnoFest Qyzylorda — housing tools (Dec 2026)
 
@@ -51,7 +60,8 @@ After deploying, open the URL. The live map should load and show the badge "OPEN
 ## Tests
 
 ```bash
-node --test tests/engine.test.cjs tests/core.test.cjs     # 23 engine + 8 housing logic tests
+node --test tests/engine.test.cjs tests/core.test.cjs tests/route.test.cjs   # 23 engine + 8 housing + 6 routing tests
+node tests/browser/route.mjs                         # routing on the offline network, desktop + mobile
 node tests/browser/housing-live.mjs <url> <out> <maplibre.js>   # modules, removed-module routing, Transport AI, housing, save/load, Pitch Mode on the live map (34 checks); serve the repo first, e.g. python3 -m http.server 8765
 ```
 Browser smoke and interaction tests used during development are described in `docs/TEST_REPORT.md`.
@@ -80,6 +90,8 @@ js/views.js         module panels
 js/mayor.js         AI Mayor (rule-based; optional Claude when hosted as a claude.ai artifact)
 js/reports.js       HTML / CSV / JSON / PNG exports and the «Экспорт» menu
 js/housing.js       «Үй салу» / «Үйлерді қарау» map modes and info panel
+js/route.js         Көлік AI routing: street graph, BPR travel times, fastest vs shortest, demo trip
+js/route-ui.js      «Тиімді бағыт» card, map picking, route drawing
 js/config.js        housing config: demo district, Overpass mirrors
 js/geo.js · osm.js · access.js · plots.js · listings.js   housing libraries (access.js: walking routes, benchmarks, score)
 js/pitch.js         Pitch Mode and business model page

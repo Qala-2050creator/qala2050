@@ -32,6 +32,15 @@ Local tangent plane around the reference point 44.85278 N, 65.50917 E: x = Δlng
 - Each proposed bus stop trims link load within 600 m by 3 %, up to 15 %. Transit-priority mode applies −10 %.
 - A closed link's load moves to the 4 nearest open links within 2 km, in proportion to capacity. Total load is conserved (tested).
 - V/C classes: < 0.6 low, < 0.8 moderate, < 1.0 high, ≥ 1.0 critical. Traffic index = load-weighted mean V/C.
+- Local demand factor (since 4 Dec 2026): each segment's base load is multiplied by 0.7 + 0.3 × (nearby activity ÷ capacity-weighted mean), clamped to 0.7–1.45 and re-scaled so the capacity-weighted mean is 1. Activity = population of homes + 400 per mapped facility within 2.7 km, weighted by exp(−(d / 900 m)²). The citywide base load is unchanged; streets among more homes and destinations carry more of it. Before this, every street of a class had the same V/C, so congestion could not change a route. The traffic index rose slightly (demo data: 0.68 → 0.73) because it is a load-weighted mean.
+
+## Көлік AI routing («Тиімді бағыт», `js/route.js`)
+- Network: `D.roads` (OSM trunk–tertiary ways; vertices shared between ways are junctions). Offline demo network: segments are split where streets cross (same bridge status). One-way: OSM `oneway=yes/1/true/-1/reverse`, roundabouts.
+- Coverage: the largest weakly connected component (Kyzylorda OSM, 4 Dec 2026: 390 of 404 km, 97 %). A point snaps to the nearest junction or vertex of that component within 600 m.
+- Segment time = length ÷ free-flow speed × (1 + (V/C)⁴) (BPR form with α = 1, β = 4, chosen for signalised urban streets; not calibrated). Free-flow: trunk 55, primary 45, secondary 38, tertiary 32 km/h; a posted `maxspeed` gives 80 % of it, capped at class + 10 km/h. V/C comes from the traffic model of the current scenario and condition; closed segments are impassable.
+- Fastest route = Dijkstra on time; shortest = Dijkstra on length, then timed with the same segment times. Minutes saved = difference of the two times. Reason: congested length avoided (V/C ≥ 0.8), lower average V/C, longer but faster, or same route.
+- Demo trip: among junction pairs 2–7 km apart (sampled origins), the one with the largest peak-hour saving over the shortest route, preferring trips whose route differs between peak and off-peak.
+- Limits: no turn penalties or signal timing, no residential streets, no live traffic; times are model estimates.
 
 ## Environment (ESTIMATED proxies)
 - Green area = mapped parks + proposed parks/playgrounds + trees × 30 m² canopy. Benchmark 9 m²/person, a commonly cited planning reference.

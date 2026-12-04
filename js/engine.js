@@ -120,14 +120,31 @@
   }
 
   /* ---------- Traffic: lightweight deterministic link-load model ---------- */
+  // Spatial demand factor per road segment (cached per dataset): streets among more homes and destinations carry
+  // more of the class-level base load. Activity = population of homes + 400 per mapped facility, weighted by
+  // exp(−(d/900 m)²); factor = 0.7 + 0.3·(activity ÷ capacity-weighted mean), clamped to 0.7–1.45 and re-scaled so
+  // the capacity-weighted mean stays 1 (the citywide base load is unchanged; only its distribution varies).
+  function demandFactors(D, A) {
+    if (D._dem && D._dem.n === D.roads.length) return D._dem.f;
+    const K = d2 => Math.exp(-d2 / 810000), R2 = 2700 * 2700;
+    const pts = D.homes.map(h => [h.xy[0], h.xy[1], h.w]).concat((D.fac || []).filter(f => f.xy).map(f => [f.xy[0], f.xy[1], 400]));
+    const act = D.roads.map(r => { const m = r.mid || r.coords[Math.floor(r.coords.length / 2)], xy = toXY(m[0], m[1]); let a = 0; for (const p of pts) { const dx = p[0] - xy[0], dy = p[1] - xy[1], d2 = dx * dx + dy * dy; if (d2 < R2) a += p[2] * K(d2); } return a; });
+    const cap = D.roads.map(r => (r.lanes || A.lanes[A.baseVC[r.cls] !== undefined ? r.cls : 'tertiary'] || 2));
+    const cw = cap.reduce((t, c) => t + c, 0) || 1, mean = act.reduce((t, a, i) => t + a * cap[i], 0) / cw || 1;
+    let f = act.map(a => clamp(0.7 + 0.3 * a / mean, 0.7, 1.45));
+    const fm = f.reduce((t, x, i) => t + x * cap[i], 0) / cw || 1; f = f.map(x => x / fm);
+    D._dem = { n: D.roads.length, f };
+    return f;
+  }
   function traffic(D, props, S, A, popFactor) {
     const modeF = (A.mode[S.trafficMode] || 1) * (S.transitBoost ? 0.9 : 1);
     const closed = new Set(S.closures || []);
-    const segs = D.roads.map(r => {
+    const dem = demandFactors(D, A);
+    const segs = D.roads.map((r, i) => {
       const cls = A.baseVC[r.cls] !== undefined ? r.cls : 'tertiary';
       const lanes = r.lanes || A.lanes[cls] || 2, cap = lanes * A.laneCap;
       const mid = r.mid || r.coords[Math.floor(r.coords.length / 2)];
-      return { id: r.id, name: r.name, cls, bridge: !!r.bridge, coords: r.coords, cap, mid, xy: toXY(mid[0], mid[1]), load: cap * A.baseVC[cls] * modeF * popFactor, closed: closed.has(r.id), isNew: false };
+      return { id: r.id, name: r.name, cls, bridge: !!r.bridge, coords: r.coords, cap, mid, xy: toXY(mid[0], mid[1]), load: cap * A.baseVC[cls] * modeF * popFactor * dem[i], closed: closed.has(r.id), isNew: false };
     });
     // new roads / bridges become links that divert load from nearby links
     for (const p of props) if (p.d.c.road) {

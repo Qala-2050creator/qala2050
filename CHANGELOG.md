@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-04 (night) — Digi Qala and «Тиімді бағыт»
+
+- **Brand:** public name «Digi Qala» in the header, browser title, loading screen, onboarding, Pitch Mode, overview, reports, exports and all KK / RU / EN strings. Logo and favicon from the supplied glowing-city image (`assets/`, centre crop; 16/32/64/128/192/512 px). The single-file build inlines the small images. Storage keys (`qala.state.v1`, `qala.osm.v2`), the site URL and `dist/QALA2050.html` are unchanged, so saved scenarios keep working. On phones the name now stays visible and the scenario chip gives way.
+- **Көлік AI routing:** «Тиімді бағыт» card at the top of Көлік AI — pick A and B on the map, «Тиімді бағытты табу», «Демо маршрут», traffic-condition switch, recommended route (cobalt) and shortest route (dashed grey) on both maps, time, distance, main streets, one-line reason, minutes saved, coverage and model labels, no-route messages. Logic in `js/route.js`, UI in `js/route-ui.js`; see METHODOLOGY.
+- **Traffic model:** local demand factor (0.7–1.45) so congestion varies by place; the OSM loader keeps `oneway` and `maxspeed`.
+
 ## 2026-12-04 (evening) — four modules removed
 
 Removed «Мұрағат» (Archive), «Презентация» (Presentation), «ЭКО AI» (Eco AI) and «Салыстыру» (Compare). The app now has 13 modules in four groups; the last group is renamed «Жоба» / «Проект» / «Project» (Бизнес-модель, Баптаулар).
