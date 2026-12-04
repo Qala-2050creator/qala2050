@@ -3668,7 +3668,7 @@ way["highway"](${N});out body geom qt;
   'use strict';
   const Geo = G.QGeo, C = G.QConfig;
   const PLOT_W = 60, PLOT_H = 44, GAP = 4, SETBACK = 5;
-  const MAX_GREEN = 18, MAX_RED_OCC = 26, MAX_RED_UNAV = 12, INFILL_M = 120, GROUP_M = 650;
+  const MAX_GREEN = 18, MAX_RED_OCC = 26, MAX_RED_UNAV = 12, INFILL_M = 120, GROUP_M = 650, MIN_GREEN = 10;
   const SERV = { bus: 0.25, park: 0.2, school: 0.2, clinic: 0.15, grocery: 0.2 }, BENCH = { bus: 5, park: 10, school: 15, clinic: 20, grocery: 10 };
   const RULES_VERSION = 'plots-v2';
 
@@ -3746,7 +3746,9 @@ way["highway"](${N});out body geom qt;
     cand.sort((a, b) => b.proxy - a.proxy || a.dFocus - b.dFocus);
     const anchor = cand[0] ? cand[0].c : center;
     cells.forEach((x) => { x.dFocus = Geo.dist(x.c, anchor); });
-    const vac = cand.filter((x) => x.dFocus <= GROUP_M).sort((a, b) => b.proxy - a.proxy || a.dFocus - b.dFocus).slice(0, MAX_GREEN);
+    let vac = [];
+    for (const r of [GROUP_M, 900, 1200, 1600]) { vac = cand.filter((x) => x.dFocus <= r); if (vac.length >= MIN_GREEN) break; }
+    vac = vac.sort((a, b) => b.proxy - a.proxy || a.dFocus - b.dFocus).slice(0, MAX_GREEN);
     const near = (x, m) => vac.some((g) => Geo.dist(g.c, x.c) < m);
     const occ = cells.filter((x) => x.status === 'occupied' && near(x, 160)).sort((a, b) => a.dFocus - b.dFocus).slice(0, MAX_RED_OCC);
     const una = cells.filter((x) => x.status === 'unavailable' && near(x, 260)).sort((a, b) => a.dFocus - b.dFocus).slice(0, MAX_RED_UNAV);
