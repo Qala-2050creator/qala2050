@@ -95,7 +95,7 @@
     const plots = chosen.map((x, i) => ({
       id: 'Т-' + String(i + 1).padStart(2, '0'), status: x.status, reason: x.reason,
       xy: x.ring, ll: Geo.close(x.ring).map(Geo.toLL), c: x.c, cll: Geo.toLL(x.c), area: Math.round(Geo.area(x.ring)), theta,
-      source: 'Модельдік телім · QALA 2050 (' + RULES_VERSION + ')'
+      source: 'Модельдік телім · Digi Qala (' + RULES_VERSION + ')'
     }));
     const cll = vac.length ? Geo.toLL(Geo.centroid(vac.map((x) => x.c))) : C.district.focus;
     return { plots, theta, center: cll, stats: { cells: cells.length, vacant: cells.filter((x) => x.status === 'vacant').length, occupied: cells.filter((x) => x.status === 'occupied').length, unavailable: cells.filter((x) => x.status === 'unavailable').length }, rules: RULES_VERSION, osmBase: D.meta.osmBase };

@@ -47,6 +47,8 @@ h5 { font-size: 12.5px; margin: 12px 0 6px; color: var(--ink2) }
 #top { grid-column: 1/-1; display: flex; align-items: center; gap: 12px; padding: 0 14px; background: var(--paper2); border-bottom: 1px solid var(--line2); z-index: 30 }
 .brand { display: flex; align-items: center; gap: 8px; text-decoration: none; color: var(--ink); flex: none; white-space: nowrap }
 .brand svg { width: 34px; height: 34px; transform: rotate(-2deg) }
+.logo-img { display: block; border-radius: 50%; object-fit: cover; background: #06122a; box-shadow: 0 0 0 1px rgba(34, 211, 238, .35), 0 2px 8px rgba(6, 18, 42, .35) }
+.brand .logo-img { width: 36px; height: 36px }
 .bt { font-weight: 800; font-size: 17px; letter-spacing: .01em } .bt b { color: var(--cobalt) }
 .lab { font-size: 11px; color: var(--terra); font-style: italic; font-weight: 600; transform: translateY(3px) rotate(-3deg) }
 .ctx { display: flex; align-items: center; gap: 8px; flex: 1 1 auto; justify-content: center; min-width: 0 }
@@ -294,8 +296,8 @@ body.right-off #right { display: none }
 #modal { position: fixed; inset: 0; background: rgba(35, 39, 47, .35); z-index: 100; display: grid; place-items: center; padding: 16px } #modal[hidden] { display: none }
 .mbox { background: var(--paper2); border: 1px solid var(--line2); border-radius: var(--r2); padding: 18px 20px; width: min(520px, 100%); max-height: 90vh; overflow: auto; box-shadow: var(--shadow) }
 #loading { position: fixed; inset: 0; z-index: 95; background: var(--paper); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px } #loading[hidden] { display: none } #loading .spin { width: 40px; height: 40px } #loadingMsg { color: var(--ink2) }
-.logo-xl { display: flex; align-items: center; gap: 14px; justify-content: center } .logo-xl svg { width: 68px; height: 68px; transform: rotate(-2deg) } .logo-xl span { font-size: 44px; font-weight: 800 } .logo-xl b { color: var(--cobalt) }
-.logo-xl.sm svg { width: 44px; height: 44px } .logo-xl.sm span { font-size: 28px }
+.logo-xl { display: flex; align-items: center; gap: 14px; justify-content: center } .logo-xl svg, .logo-xl .logo-img { width: 68px; height: 68px } .logo-xl span { font-size: 44px; font-weight: 800 } .logo-xl b { color: var(--cobalt) }
+.logo-xl.sm svg, .logo-xl.sm .logo-img { width: 48px; height: 48px } .logo-xl.sm span { font-size: 28px }
 .slogan { font-size: 20px; font-weight: 700; text-align: center; margin: 10px 0 2px; color: var(--ink) } .slogan2 { color: var(--muted); text-align: center; margin: 0 }
 .onb ol { padding-left: 20px } .onb li { margin: 6px 0 }
 
@@ -328,7 +330,7 @@ body.pitching { grid-template-columns: 0 minmax(0, 1fr) 0 } body.pitching #toast
   body, body.right-off { grid-template-columns: var(--nav) minmax(0, 1fr) 0 }
   #right { position: fixed; right: 0; top: 58px; bottom: 58px; width: min(340px, 92vw); transform: translateX(105%); transition: transform .25s; box-shadow: var(--shadow); display: block !important; z-index: 60 }
   body.right-open #right { transform: none }
-  .brand { width: auto } .bt { display: none } .nav-gl { font-size: 0; height: 1px; background: var(--line); margin: 4px 6px; padding: 0 }
+  .brand { width: auto } .bt { font-size: 15px } .nav-gl { font-size: 0; height: 1px; background: var(--line); margin: 4px 6px; padding: 0 }
   .nav-i { flex-direction: column; gap: 3px; padding: 7px 2px; font-size: 9.5px; text-align: center } .nav-i span { max-width: 70px; white-space: normal; line-height: 1.1 }
   .nav-i.on::before { left: -8px } .ctx-sc { max-width: 150px }
 }
@@ -411,3 +413,25 @@ body.h-on #info { width: 350px }
 
 /* export menu (bottom-bar «Экспорт») */
 .mbox.exp .row.sb h3 { margin: 0 } .mbox.exp .x { position: static }
+
+/* Көлік AI — «Тиімді бағыт» */
+.rt h4 { margin: 0 }
+.rt-pts { display: grid; gap: 6px; margin: 10px 0 }
+.rt-pt { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 8px 10px; border: 1px solid var(--line2); border-radius: var(--r); background: var(--paper2); cursor: pointer; color: var(--ink); font: inherit }
+.rt-pt:hover { border-color: var(--cobalt) } .rt-pt.on { border-color: var(--cobalt); box-shadow: 0 0 0 2px var(--cobalt-t) }
+.rt-pt i { flex: none; width: 26px; height: 26px; border-radius: 50%; color: #fff; font-style: normal; font-weight: 800; font-size: 13px; display: grid; place-items: center; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--line2) }
+.rt-pt.a i { background: #2b8a3e } .rt-pt.b i { background: #b02a37 }
+.rt-pt span { min-width: 0; display: flex; flex-direction: column } .rt-pt small { font-size: 11px; color: var(--muted) } .rt-pt b { font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.rt-cond { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 4px 0 10px } .rt-cond .seg button { padding: 5px 10px; font-size: 12.5px }
+.rt-res { margin-top: 12px; border: 1px solid var(--line2); border-radius: var(--r); padding: 10px 12px; background: var(--paper2) }
+.rt-head { display: flex; align-items: center; gap: 8px } .rt-head b { flex: 1 }
+.rt-big { display: flex; align-items: baseline; gap: 12px; margin: 6px 0 } .rt-big b { font-size: 30px; font-weight: 800; color: var(--cobalt); font-variant-numeric: tabular-nums } .rt-big span { font-size: 16px; color: var(--ink2) }
+.rt-why { margin: 6px 0 8px; font-size: 13.5px; line-height: 1.5; border-left: 3px solid var(--cobalt); padding-left: 10px }
+.rt-alt { display: flex; gap: 10px; align-items: flex-start; border-top: 1px dashed var(--line2); padding-top: 8px; font-size: 13px } .rt-alt div { display: flex; flex-direction: column; gap: 2px }
+.rt-save { font-style: normal; font-weight: 700; color: var(--green) }
+.rt-sw { flex: none; width: 22px; height: 6px; border-radius: 3px; margin-top: 7px } .rt-sw.best { background: #1d4ed8; margin-top: 0 } .rt-sw.short { background: repeating-linear-gradient(90deg, #475569 0 5px, transparent 5px 9px) } .rt-sw.same { background: #1d4ed8; opacity: .35 }
+.rt-cov { margin-top: 10px } .rt-m summary { cursor: pointer; font-size: 12.5px; color: var(--ink2); margin-top: 6px }
+
+/* Digi Qala name stays visible on phones; the scenario chip gives way */
+@media (max-width: 760px) { .ctx { display: none } .brand .logo-img { width: 32px; height: 32px } .lab { display: none } }
+@media (max-width: 350px) { .bt { display: none } }

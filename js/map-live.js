@@ -56,7 +56,7 @@
       for (const id of this.layersBy('building')) m.setLayoutProperty(id, 'visibility', 'none');
       const firstSymbol = (st.layers.find(l => l.type === 'symbol') || {}).id;
       const src = id => m.addSource(id, { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
-      ['heat', 'flood', 'gaps', 'traffic', 'future', 'proposals', 'sel', 'trees', 'fac', 'citizen', 'landmarks', 'measure', 'vehicles'].forEach(src);
+      ['heat', 'flood', 'gaps', 'traffic', 'future', 'proposals', 'sel', 'trees', 'fac', 'citizen', 'landmarks', 'measure', 'vehicles', 'route'].forEach(src);
       m.addLayer({ id: 'q-heat', type: 'fill', source: 'heat', paint: { 'fill-color': ['get', 'color'], 'fill-opacity': ['coalesce', ['get', 'opacity'], 0.4] } }, firstSymbol);
       m.addLayer({ id: 'q-flood', type: 'fill', source: 'flood', paint: { 'fill-color': ['coalesce', ['get', 'color'], '#3b82f6'], 'fill-opacity': ['coalesce', ['get', 'opacity'], 0.4] } }, firstSymbol);
       m.addLayer({ id: 'q-traffic', type: 'line', source: 'traffic', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['get', 'color'], 'line-width': ['interpolate', ['exponential', 1.6], ['zoom'], 11, 2, 14, 5, 17, 12], 'line-opacity': 0.92 } }, firstSymbol);
@@ -80,7 +80,15 @@
       const font = ((st.layers.find(l => l.layout && l.layout['text-font']) || {}).layout || {})['text-font'] || ['Noto Sans Regular'];
       const lbl = (id, minz) => m.addLayer({ id: 'q-' + id + '-lbl', type: 'symbol', source: id, minzoom: minz, layout: { 'text-field': ['coalesce', ['get', 'label'], ''], 'text-font': font, 'text-size': 12, 'text-offset': [0, -1.3], 'text-anchor': 'bottom', 'text-optional': true }, paint: { 'text-color': '#23272f', 'text-halo-color': '#f4efe6', 'text-halo-width': 1.6 } });
       lbl('landmarks', 9); lbl('fac', 15); lbl('proposals', 14);
-      this.ids = { heat: ['q-heat'], flood: ['q-flood'], traffic: ['q-traffic'], gaps: ['q-gaps'], buildings: ['q-3d'], future: ['q-future'], proposals: ['q-proposals', 'q-proposals-lbl'], sel: ['q-sel'], trees: ['q-trees'], fac: ['q-fac', 'q-fac-lbl'], citizen: ['q-citizen'], landmarks: ['q-landmarks', 'q-landmarks-lbl'], measure: ['q-measure-l', 'q-measure-p'], vehicles: ['q-vehicles'] };
+      // Көлік AI route: shortest-distance route dashed grey, recommended route cobalt with a white casing, A/B markers
+      const kind = (k) => ['==', ['get', 'kind'], k], rw = (w) => ['interpolate', ['linear'], ['zoom'], 11, w * 0.55, 15, w, 18, w * 1.6];
+      m.addLayer({ id: 'q-route-short', type: 'line', source: 'route', filter: kind('short'), layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#475569', 'line-width': rw(4), 'line-dasharray': [1.2, 1.4], 'line-opacity': 0.9 } });
+      m.addLayer({ id: 'q-route-case', type: 'line', source: 'route', filter: kind('best'), layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#ffffff', 'line-width': rw(10) } });
+      m.addLayer({ id: 'q-route', type: 'line', source: 'route', filter: kind('best'), layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#1d4ed8', 'line-width': rw(6) } });
+      m.addLayer({ id: 'q-route-acc', type: 'line', source: 'route', filter: kind('access'), paint: { 'line-color': '#1d4ed8', 'line-width': 2, 'line-dasharray': [1, 1.5] } });
+      m.addLayer({ id: 'q-route-pt', type: 'circle', source: 'route', filter: ['==', ['geometry-type'], 'Point'], paint: { 'circle-color': ['get', 'color'], 'circle-radius': 11, 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 2.5 } });
+      m.addLayer({ id: 'q-route-lbl', type: 'symbol', source: 'route', filter: ['==', ['geometry-type'], 'Point'], layout: { 'text-field': ['get', 'label'], 'text-font': font, 'text-size': 12, 'text-allow-overlap': true, 'text-ignore-placement': true }, paint: { 'text-color': '#ffffff' } });
+      this.ids = { route: ['q-route-short', 'q-route-case', 'q-route', 'q-route-acc', 'q-route-pt', 'q-route-lbl'], heat: ['q-heat'], flood: ['q-flood'], traffic: ['q-traffic'], gaps: ['q-gaps'], buildings: ['q-3d'], future: ['q-future'], proposals: ['q-proposals', 'q-proposals-lbl'], sel: ['q-sel'], trees: ['q-trees'], fac: ['q-fac', 'q-fac-lbl'], citizen: ['q-citizen'], landmarks: ['q-landmarks', 'q-landmarks-lbl'], measure: ['q-measure-l', 'q-measure-p'], vehicles: ['q-vehicles'] };
       // remember original paint for day/night switching
       for (const l of st.layers) {
         if (l.id.startsWith('q-')) continue; const p = l.paint || {};

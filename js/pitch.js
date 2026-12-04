@@ -48,7 +48,7 @@
   function draw() {
     const el = $('#pitch'); if (!P) { el.hidden = true; return; }
     el.hidden = false;
-    el.innerHTML = `${P.splash ? `<div class="splash ${P.splash === 'end' ? 'end' : ''}"><div class="logo-xl">${G.QIcons.logo}<span>QALA <b>2050</b></span></div><p class="eyebrow">${esc(t('labName'))} · Kyzylorda</p><p class="slogan">«${esc(t('slogan'))}»</p><p class="slogan2">${esc(t('sloganEn'))}</p>${P.splash === 'end' ? `<p class="final">«${esc(t('finalStatement'))}»</p><p class="muted">${esc(Q.S.presenter)}</p>` : ''}</div>` : ''}
+    el.innerHTML = `${P.splash ? `<div class="splash ${P.splash === 'end' ? 'end' : ''}"><div class="logo-xl">${G.QIcons.logo}<span>Digi <b>Qala</b></span></div><p class="eyebrow">${esc(t('labName'))} · Kyzylorda</p><p class="slogan">«${esc(t('slogan'))}»</p><p class="slogan2">${esc(t('sloganEn'))}</p>${P.splash === 'end' ? `<p class="final">«${esc(t('finalStatement'))}»</p><p class="muted">${esc(Q.S.presenter)}</p>` : ''}</div>` : ''}
       ${P.card ? `<div class="pcard">${P.card}</div>` : ''}
       <div class="pcap"><div class="pstep">${P.k + 1} / ${STEPS}</div><h3>${esc(P.cap.h)}</h3><p>${esc(P.cap.b)}</p><div class="pprog"><i style="width:${(P.k + 1) / STEPS * 100}%"></i></div>
         <div class="pctl"><button class="btn" data-p="prev" title="${esc(t('prev'))}">◀</button><button class="btn pri" data-p="play">${P.auto ? '❚❚ ' + esc(t('pause')) : '▶ ' + esc(t('resume'))}</button><button class="btn" data-p="next" title="${esc(t('next'))}">▶</button><button class="btn" data-p="restart">↺ ${esc(t('restart'))}</button>
@@ -96,7 +96,7 @@
     },
     results: () => { const r = Q.revenue(), mx = Math.max(...r, 1); return `<section class="card"><h4>${esc(t('revScenario'))} ${Q.badge('DEMO')}</h4>${Q.hb(r.map((v, i) => ({ l: t('yrN', { n: i + 1 }), v, txt: Q.kzt(v) })), mx)}<p class="muted sm">${esc(t('revNote'))}</p></section>
       <section class="card"><h4>${esc(t('gtm'))}</h4><ol class="road">${[1, 2, 3, 4, 5, 6].map(i => `<li>${esc(t('ph' + i))}</li>`).join('')}</ol></section>
-      <section class="card"><h4>${esc(t('competitors'))}</h4><div class="scroll"><table class="tbl stack"><thead><tr><th></th><th>QALA 2050</th><th>Esri ArcGIS Urban</th><th>Helsinki 3D</th></tr></thead><tbody>
+      <section class="card"><h4>${esc(t('competitors'))}</h4><div class="scroll"><table class="tbl stack"><thead><tr><th></th><th>Digi Qala</th><th>Esri ArcGIS Urban</th><th>Helsinki 3D</th></tr></thead><tbody>
         <tr><td>${esc(t('cmpType'))}</td><td>${esc(t('cq_type'))}</td><td>${esc(t('ca_type'))}</td><td>${esc(t('ch_type'))}</td></tr>
         <tr><td>${esc(t('cmpScen'))}</td><td>✓ ${esc(t('cq_scen'))}</td><td>✓ ${esc(t('ca_scen'))}</td><td>${esc(t('ch_scen'))}</td></tr>
         <tr><td>${esc(t('cmpLang'))}</td><td>KK / RU / EN</td><td>${esc(t('ca_lang'))}</td><td>${esc(t('ch_lang'))}</td></tr>

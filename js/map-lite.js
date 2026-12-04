@@ -179,6 +179,14 @@
         if (f.t === 'ln') { c.strokeStyle = '#c8643b'; c.lineWidth = 2; c.setLineDash([6, 4]); c.beginPath(); f.xy.forEach((q, i) => { const p = this.proj(q[0], q[1]); i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]); }); c.stroke(); c.setLineDash([]); }
         else { const p = this.proj(f.xy[0], f.xy[1]); c.fillStyle = '#c8643b'; c.beginPath(); c.arc(p[0], p[1], 4, 0, 7); c.fill(); }
       }
+      if (this.visible('route')) {   // Көлік AI route
+        const line = (f, col, w, dash) => { c.strokeStyle = col; c.lineWidth = w; c.setLineDash(dash || []); c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); f.xy.forEach((q, i) => { const p = this.proj(q[0], q[1]); i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]); }); c.stroke(); c.setLineDash([]); };
+        const R = this.data.route || [];
+        for (const f of R) if (f.t === 'ln' && f.P.kind === 'short') line(f, '#475569', 3.5, [7, 6]);
+        for (const f of R) if (f.t === 'ln' && f.P.kind === 'best') { line(f, '#ffffff', 9); line(f, '#1d4ed8', 5.5); }
+        for (const f of R) if (f.t === 'ln' && f.P.kind === 'access') line(f, '#1d4ed8', 1.8, [3, 4]);
+        for (const f of R) if (f.t === 'pt') { const p = this.proj(f.xy[0], f.xy[1]); c.fillStyle = f.P.color || '#1d4ed8'; c.strokeStyle = '#fff'; c.lineWidth = 2.5; c.beginPath(); c.arc(p[0], p[1], 10, 0, 7); c.fill(); c.stroke(); c.fillStyle = '#fff'; c.font = '700 12px "Golos Text", Inter, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(f.P.label || '', p[0], p[1] + 0.5); c.textBaseline = 'alphabetic'; }
+      }
       // labels
       c.font = '600 12px "Golos Text", Inter, system-ui, sans-serif'; c.textAlign = 'center'; c.lineJoin = 'round';
       const lbl = (id, minZ) => { if (!this.visible(id) || this.v.zoom < minZ) return; for (const f of this.data[id] || []) if (f.t === 'pt' && f.P.label) { const p = this.proj(f.xy[0], f.xy[1], f.P.z || 0); if (p[0] < 0 || p[0] > this.W || p[1] < 0 || p[1] > this.H) continue; c.strokeStyle = T.halo; c.lineWidth = 3.5; c.strokeText(f.P.label, p[0], p[1] - 10); c.fillStyle = f.P.lc || T.text; c.fillText(f.P.label, p[0], p[1] - 10); } };

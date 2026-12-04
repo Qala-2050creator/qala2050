@@ -211,7 +211,7 @@
   function selectProposal(p, opts) {
     const plot = plotById(p.hPlot); if (!plot) return;
     const d = E.derive(p, E.mergeA(Q.S.assumptions));
-    select({ kind: 'proposal', id: p.id, prop: p, plot, d, cats: A.CORE, title: (p.name || 'Жобаланған үй') , area: plot.area, floors: d.floors, units: Math.round(d.units), score: plot.score, dataStatus: 'Жобаланған үй — модель (QALA 2050 құрылыс симуляторы), телім мәртебесі модельдік' }, plot.c, opts);
+    select({ kind: 'proposal', id: p.id, prop: p, plot, d, cats: A.CORE, title: (p.name || 'Жобаланған үй') , area: plot.area, floors: d.floors, units: Math.round(d.units), score: plot.score, dataStatus: 'Жобаланған үй — модель (Digi Qala құрылыс симуляторы), телім мәртебесі модельдік' }, plot.c, opts);
   }
 
   /* ---------- placement (validated, becomes an «apartment» proposal of the simulator) ---------- */

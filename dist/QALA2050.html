@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>QALA 2050 — Kyzylorda</title>
-<meta name="description" content="QALA 2050 — AI Urban Digital Twin Platform for Kyzylorda, Kazakhstan. Қаланың болашағын салмай тұрып көр!">
+<title>Digi Qala — Kyzylorda</title>
+<meta name="description" content="Digi Qala — AI Urban Digital Twin Platform for Kyzylorda, Kazakhstan. Қаланың болашағын салмай тұрып көр!">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800&display=swap">
 <style>
@@ -57,6 +57,8 @@ h5 { font-size: 12.5px; margin: 12px 0 6px; color: var(--ink2) }
 #top { grid-column: 1/-1; display: flex; align-items: center; gap: 12px; padding: 0 14px; background: var(--paper2); border-bottom: 1px solid var(--line2); z-index: 30 }
 .brand { display: flex; align-items: center; gap: 8px; text-decoration: none; color: var(--ink); flex: none; white-space: nowrap }
 .brand svg { width: 34px; height: 34px; transform: rotate(-2deg) }
+.logo-img { display: block; border-radius: 50%; object-fit: cover; background: #06122a; box-shadow: 0 0 0 1px rgba(34, 211, 238, .35), 0 2px 8px rgba(6, 18, 42, .35) }
+.brand .logo-img { width: 36px; height: 36px }
 .bt { font-weight: 800; font-size: 17px; letter-spacing: .01em } .bt b { color: var(--cobalt) }
 .lab { font-size: 11px; color: var(--terra); font-style: italic; font-weight: 600; transform: translateY(3px) rotate(-3deg) }
 .ctx { display: flex; align-items: center; gap: 8px; flex: 1 1 auto; justify-content: center; min-width: 0 }
@@ -304,8 +306,8 @@ body.right-off #right { display: none }
 #modal { position: fixed; inset: 0; background: rgba(35, 39, 47, .35); z-index: 100; display: grid; place-items: center; padding: 16px } #modal[hidden] { display: none }
 .mbox { background: var(--paper2); border: 1px solid var(--line2); border-radius: var(--r2); padding: 18px 20px; width: min(520px, 100%); max-height: 90vh; overflow: auto; box-shadow: var(--shadow) }
 #loading { position: fixed; inset: 0; z-index: 95; background: var(--paper); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px } #loading[hidden] { display: none } #loading .spin { width: 40px; height: 40px } #loadingMsg { color: var(--ink2) }
-.logo-xl { display: flex; align-items: center; gap: 14px; justify-content: center } .logo-xl svg { width: 68px; height: 68px; transform: rotate(-2deg) } .logo-xl span { font-size: 44px; font-weight: 800 } .logo-xl b { color: var(--cobalt) }
-.logo-xl.sm svg { width: 44px; height: 44px } .logo-xl.sm span { font-size: 28px }
+.logo-xl { display: flex; align-items: center; gap: 14px; justify-content: center } .logo-xl svg, .logo-xl .logo-img { width: 68px; height: 68px } .logo-xl span { font-size: 44px; font-weight: 800 } .logo-xl b { color: var(--cobalt) }
+.logo-xl.sm svg, .logo-xl.sm .logo-img { width: 48px; height: 48px } .logo-xl.sm span { font-size: 28px }
 .slogan { font-size: 20px; font-weight: 700; text-align: center; margin: 10px 0 2px; color: var(--ink) } .slogan2 { color: var(--muted); text-align: center; margin: 0 }
 .onb ol { padding-left: 20px } .onb li { margin: 6px 0 }
 
@@ -338,7 +340,7 @@ body.pitching { grid-template-columns: 0 minmax(0, 1fr) 0 } body.pitching #toast
   body, body.right-off { grid-template-columns: var(--nav) minmax(0, 1fr) 0 }
   #right { position: fixed; right: 0; top: 58px; bottom: 58px; width: min(340px, 92vw); transform: translateX(105%); transition: transform .25s; box-shadow: var(--shadow); display: block !important; z-index: 60 }
   body.right-open #right { transform: none }
-  .brand { width: auto } .bt { display: none } .nav-gl { font-size: 0; height: 1px; background: var(--line); margin: 4px 6px; padding: 0 }
+  .brand { width: auto } .bt { font-size: 15px } .nav-gl { font-size: 0; height: 1px; background: var(--line); margin: 4px 6px; padding: 0 }
   .nav-i { flex-direction: column; gap: 3px; padding: 7px 2px; font-size: 9.5px; text-align: center } .nav-i span { max-width: 70px; white-space: normal; line-height: 1.1 }
   .nav-i.on::before { left: -8px } .ctx-sc { max-width: 150px }
 }
@@ -422,13 +424,35 @@ body.h-on #info { width: 350px }
 /* export menu (bottom-bar «Экспорт») */
 .mbox.exp .row.sb h3 { margin: 0 } .mbox.exp .x { position: static }
 
+/* Көлік AI — «Тиімді бағыт» */
+.rt h4 { margin: 0 }
+.rt-pts { display: grid; gap: 6px; margin: 10px 0 }
+.rt-pt { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 8px 10px; border: 1px solid var(--line2); border-radius: var(--r); background: var(--paper2); cursor: pointer; color: var(--ink); font: inherit }
+.rt-pt:hover { border-color: var(--cobalt) } .rt-pt.on { border-color: var(--cobalt); box-shadow: 0 0 0 2px var(--cobalt-t) }
+.rt-pt i { flex: none; width: 26px; height: 26px; border-radius: 50%; color: #fff; font-style: normal; font-weight: 800; font-size: 13px; display: grid; place-items: center; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--line2) }
+.rt-pt.a i { background: #2b8a3e } .rt-pt.b i { background: #b02a37 }
+.rt-pt span { min-width: 0; display: flex; flex-direction: column } .rt-pt small { font-size: 11px; color: var(--muted) } .rt-pt b { font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.rt-cond { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 4px 0 10px } .rt-cond .seg button { padding: 5px 10px; font-size: 12.5px }
+.rt-res { margin-top: 12px; border: 1px solid var(--line2); border-radius: var(--r); padding: 10px 12px; background: var(--paper2) }
+.rt-head { display: flex; align-items: center; gap: 8px } .rt-head b { flex: 1 }
+.rt-big { display: flex; align-items: baseline; gap: 12px; margin: 6px 0 } .rt-big b { font-size: 30px; font-weight: 800; color: var(--cobalt); font-variant-numeric: tabular-nums } .rt-big span { font-size: 16px; color: var(--ink2) }
+.rt-why { margin: 6px 0 8px; font-size: 13.5px; line-height: 1.5; border-left: 3px solid var(--cobalt); padding-left: 10px }
+.rt-alt { display: flex; gap: 10px; align-items: flex-start; border-top: 1px dashed var(--line2); padding-top: 8px; font-size: 13px } .rt-alt div { display: flex; flex-direction: column; gap: 2px }
+.rt-save { font-style: normal; font-weight: 700; color: var(--green) }
+.rt-sw { flex: none; width: 22px; height: 6px; border-radius: 3px; margin-top: 7px } .rt-sw.best { background: #1d4ed8; margin-top: 0 } .rt-sw.short { background: repeating-linear-gradient(90deg, #475569 0 5px, transparent 5px 9px) } .rt-sw.same { background: #1d4ed8; opacity: .35 }
+.rt-cov { margin-top: 10px } .rt-m summary { cursor: pointer; font-size: 12.5px; color: var(--ink2); margin-top: 6px }
+
+/* Digi Qala name stays visible on phones; the scenario chip gives way */
+@media (max-width: 760px) { .ctx { display: none } .brand .logo-img { width: 32px; height: 32px } .lab { display: none } }
+@media (max-width: 350px) { .bt { display: none } }
+
 </style>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 48 48%22%3E%3Crect x=%223%22 y=%223%22 width=%2242%22 height=%2242%22 rx=%2211%22 fill=%22%230b1a30%22/%3E%3Crect x=%2220%22 y=%2213%22 width=%226%22 height=%2221%22 fill=%22%2322d3ee%22/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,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"><link rel="icon" type="image/png" sizes="16x16" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAACa0lEQVR42jXKy24TVxgA4P92zpxJ4okzdhQ7diFUKJEQAoS6QmULL9J366Jv0EW7YVV1VSQupVQ0saGO8Tj2xHM/5++q3/pDO3kWABAREVUBEAARAQAQEEERQMlYBFRVABQFQERVRSQ2VvX/S0zMYp0S1rutAhCLahBA1BDEHbBEvm3JGBIje4dASBqiwdAQo+Gb2adqvWIjEnwXHw61U9/U8eRM0nEIwY4m3dcM+z0eDaQt/HxxMPyGrSuuP3Ny9l2cpFVdp89f2CQlFns6FRdB3WIcq1c5v+dNFJLYjKeY5xyPHtWd7z94GgK7i2/tybD68LfWXu7fIUPa+mqZ7b98sn92evvr7+y9dE0pgylGCbM286Uy4ngsaQ+c+BIoL+T+qN3u8h9fufFJtVkRuX2IE4WgLvZlCZFhF9VFW98U/nLZ7Aoq6/Skj0d7bV4pIjFJPDk144FfZiQWA3ZfFu3nr93iRmOB6XHx52xzlcGd47DZBRCyB71ukzWrTfzkAp0Jm1vcOzD9xAxS71k6QJJqcwsi3lfkO8k/vZFtzq5Xz5ZAHLpWHcHdAY2OTNUPqkl6wUayn38Lq2ufzRhMQmzF7fHJWJm8qP3+ga4yWGVE1pdt/f5KP1zjetXO/2q2CwHiZj1vb7d2fW3PH6Y/vCzezrtX75ACGUFk8NVuedUsrnyxVkIBdxjyf6HZ7V4vvITdH2f5T78IO7JUXn6B4OvlPJRbCCUZS8kUzeQZStytPkLXUn9Aw9P2nxn4DgAAFUJA9KANsJHjc/UN8vAxuR5S1G4uURtk1qoCBQAEUNCgABAlcnQXQqdd+R/u60XTiMWiJAAAAABJRU5ErkJggg=="><meta property="og:title" content="Digi Qala">
 </head>
 <body>
 <header id="top">
   <button id="burger" class="ib" data-i18n-title="menu" hidden>☰</button>
-  <a class="brand" href="#" id="brand"><span id="logo"></span><span class="bt">QALA <b>2050</b></span><span class="lab" data-i18n="labName"></span></a>
+  <a class="brand" href="#" id="brand"><span id="logo"></span><span class="bt">Digi <b>Qala</b></span><span class="lab" data-i18n="labName"></span></a>
   <div class="ctx">
     <select id="citySel" data-i18n-title="citySel"></select>
     <span class="ctx-sep">/</span>
@@ -472,7 +496,7 @@ body.h-on #info { width: 350px }
 </main>
 <aside id="right"></aside>
 <footer id="bottom"></footer>
-<div id="loading"><div class="spin"></div><p id="loadingMsg">QALA 2050</p></div>
+<div id="loading"><div class="spin"></div><p id="loadingMsg">Digi Qala</p></div>
 <div id="modal" hidden></div><div id="toasts" aria-live="polite"></div><div id="pitch" hidden></div>
 <script>
 /* js/i18n.js */
@@ -494,10 +518,10 @@ body.h-on #info { width: 350px }
     dsLive: "Live OSM map", dsOffline: "Offline demo", dsMap: "Base map", dsAnalytics: "Analytics data",
     mbLive: "Real OpenStreetMap geometry (OpenFreeMap vector tiles)", mbDemo: "Offline demonstration — schematic geometry, not a survey of Kyzylorda", mbDemoAnalytics: "analytics use the offline demo dataset (markers hidden on the real map)",
     ldMap: "Connecting to OpenStreetMap / OpenFreeMap…", ldData: "Loading Kyzylorda facilities from OpenStreetMap (Overpass)…",
-    nStorage: "Local storage is unavailable — changes will not persist.", nTileErr: "Some map tiles failed to load. Check your connection.", nOsmFail: "OpenStreetMap analytics could not be loaded — using the offline demo dataset.", nOsmOk: "OpenStreetMap data loaded.", nLiveOk: "Live map connected.", nLiveFail: "Live map unavailable — offline demo mode.", nSaved: "Saved", nDlFail: "Download failed in this viewer.", nConflict: "Screening warning", nScSaved: "Scenario saved", nScLoaded: "Scenario loaded", nImported: "{n} objects imported.", nImportFail: "This file is not a QALA 2050 scenario.", nShotFail: "Screenshot is not available.", nNomFail: "Nominatim search failed.", nFsFail: "Fullscreen is not allowed here.",
+    nStorage: "Local storage is unavailable — changes will not persist.", nTileErr: "Some map tiles failed to load. Check your connection.", nOsmFail: "OpenStreetMap analytics could not be loaded — using the offline demo dataset.", nOsmOk: "OpenStreetMap data loaded.", nLiveOk: "Live map connected.", nLiveFail: "Live map unavailable — offline demo mode.", nSaved: "Saved", nDlFail: "Download failed in this viewer.", nConflict: "Screening warning", nScSaved: "Scenario saved", nScLoaded: "Scenario loaded", nImported: "{n} objects imported.", nImportFail: "This file is not a Digi Qala scenario.", nShotFail: "Screenshot is not available.", nNomFail: "Nominatim search failed.", nFsFail: "Fullscreen is not allowed here.",
     achUnlocked: "Achievement", missionDone: "Mission completed",
     st_VERIFIED: "VERIFIED DATA", st_OPEN: "OPEN MAP DATA", st_EST: "ESTIMATED DATA", st_SIM: "SIMULATED DATA", st_DEMO: "DEMONSTRATION DATA", st_UNAVAILABLE: "UNAVAILABLE DATA", st_MODEL: "MODEL OUTPUT", st_RULE: "RULE-BASED", st_PROPOSED: "PROPOSED",
-    st_VERIFIED_d: "From an identified official or authoritative source.", st_OPEN_d: "OpenStreetMap community data — coverage may be incomplete.", st_EST_d: "Calculated from documented, editable assumptions.", st_SIM_d: "Output of the QALA deterministic simulation, not a measurement.", st_DEMO_d: "Illustrative data for demonstration only.", st_UNAVAILABLE_d: "No data available; nothing is invented.", st_MODEL_d: "Model result combining several sources and assumptions.", st_RULE_d: "Transparent rule-based logic, no machine learning.", st_PROPOSED_d: "Hypothetical user-proposed object, not an approved project.",
+    st_VERIFIED_d: "From an identified official or authoritative source.", st_OPEN_d: "OpenStreetMap community data — coverage may be incomplete.", st_EST_d: "Calculated from documented, editable assumptions.", st_SIM_d: "Output of the Digi Qala deterministic simulation, not a measurement.", st_DEMO_d: "Illustrative data for demonstration only.", st_UNAVAILABLE_d: "No data available; nothing is invented.", st_MODEL_d: "Model result combining several sources and assumptions.", st_RULE_d: "Transparent rule-based logic, no machine learning.", st_PROPOSED_d: "Hypothetical user-proposed object, not an approved project.",
     chi: "City Health Index", chiSub: "Internal composite score 0–100 (not an official ranking)", vsBase: "vs baseline",
     sc_transport: "Transport", sc_environment: "Environment", sc_infrastructure: "Infrastructure", sc_access: "Accessibility", sc_economy: "Economy", sc_resilience: "Resilience",
     kPop: "Population", kTraffic: "Traffic index (V/C)", kSchool: "School load", kGreen: "Green per person", kBudget: "Scenario budget", kRisk: "Risk score", ofCap: "of capacity", of: "of", left: "left", overrun: "over budget",
@@ -509,16 +533,16 @@ body.h-on #info { width: 350px }
     confirmReset: "Remove all proposed objects, trees and closures from the current scenario?", scName: "Scenario name", scDefault: "Scenario",
     unavailable: "unavailable", unnamedRoad: "unnamed road", road: "Road",
     bldOSM: "OpenStreetMap building", bldDemo: "Demo building", iCategory: "Category", iAddress: "Address", iCoords: "Coordinates", iHeight: "Height", iFloors: "Floors", iArea: "Footprint area", iRoad: "Nearby road", iNearby: "Nearest services (straight line)", iSource: "Data source",
-    iHeightNote: "Height comes from the OpenMapTiles render_height field: OSM height or levels where mapped, otherwise a default (5 m = default, marked ESTIMATED). Extruded volumes are simplified, not architectural replicas.", iDemoNote: "Offline demonstration geometry — not a real Kyzylorda building.", srcDemo: "QALA offline demonstration dataset",
+    iHeightNote: "Height comes from the OpenMapTiles render_height field: OSM height or levels where mapped, otherwise a default (5 m = default, marked ESTIMATED). Extruded volumes are simplified, not architectural replicas.", iDemoNote: "Offline demonstration geometry — not a real Kyzylorda building.", srcDemo: "Digi Qala offline demonstration dataset",
     bc_house: "Private house (demo)", bc_apartments: "Apartment block (demo)", bc_commercial: "Commercial (demo)", bc_public: "Public building (demo)",
     lmCenter: "Kyzylorda — reference point", lmAirport: "Kyzylorda Airport (KZO)",
     fc_school: "School", fc_kinder: "Kindergarten", fc_university: "University / college", fc_education: "Education centre", fc_hospital: "Hospital", fc_clinic: "Clinic", fc_health: "Health", fc_pharmacy: "Pharmacy", fc_park: "Park", fc_playground: "Playground", fc_sport: "Sports facility", fc_transit: "Bus stop", fc_station: "Railway station", fc_fire: "Fire station", fc_government: "Administration", fc_worship: "Place of worship", fc_business: "Office / bank", fc_cafe: "Cafe", fc_restaurant: "Restaurant", fc_grocery: "Grocery", fc_mall: "Shopping centre", fc_hotel: "Hotel", fc_gym: "Gym", fc_coworking: "Coworking",
-    cNotOfficial: "Demonstration platform: reports are stored in this browser only and are NOT sent to the city administration.", cStatus: "Status", cVotes: "Votes", futNote: "Hypothetical scenario generated from QALA assumptions — not an official government plan.", iCapacity: "Capacity",
-    ovSub: "Your urban-planning workspace", ovLead: "QALA 2050 is a working digital twin of Kyzylorda: place hypothetical projects on the real map and see their modelled effect on schools, traffic, green space, budget and risk.", ovStart: "Start building", profName: "Planner name", profPh: "Your name (stored only in this browser)", profile: "Urban planner profile", planner: "Urban planner", level: "Level", weekly: "Weekly urban challenge", missions: "City improvement missions", misNote: "Missions are checked against the live scenario state.", achievements: "Planning achievements", compMode: "Student competition mode", compEmpty: "Save scenarios to rank them by City Health Index.", compNote: "Local leaderboard of saved plans on this device.", history: "Scenario history", histEmpty: "No saved scenarios yet.", dataQ: "Data status", popSrc: "Population baseline 316,800 — Akimat of Kyzylorda (gov.kz), city with subordinate settlements. 2020 census: 242,462 in the city proper.",
+    cNotOfficial: "Demonstration platform: reports are stored in this browser only and are NOT sent to the city administration.", cStatus: "Status", cVotes: "Votes", futNote: "Hypothetical scenario generated from Digi Qala assumptions — not an official government plan.", iCapacity: "Capacity",
+    ovSub: "Your urban-planning workspace", ovLead: "Digi Qala is a working digital twin of Kyzylorda: place hypothetical projects on the real map and see their modelled effect on schools, traffic, green space, budget and risk.", ovStart: "Start building", profName: "Planner name", profPh: "Your name (stored only in this browser)", profile: "Urban planner profile", planner: "Urban planner", level: "Level", weekly: "Weekly urban challenge", missions: "City improvement missions", misNote: "Missions are checked against the live scenario state.", achievements: "Planning achievements", compMode: "Student competition mode", compEmpty: "Save scenarios to rank them by City Health Index.", compNote: "Local leaderboard of saved plans on this device.", history: "Scenario history", histEmpty: "No saved scenarios yet.", dataQ: "Data status", popSrc: "Population baseline 316,800 — Akimat of Kyzylorda (gov.kz), city with subordinate settlements. 2020 census: 242,462 in the city proper.",
     mis_m1: "Improve school accessibility within a limited budget", misd_m1: "Add a school, raise school access by ≥2 pp, keep capital cost ≤10 bn ₸.", mis_m2: "Reduce modelled traffic pressure without exceeding budget", misd_m2: "Add housing but keep the traffic index at or below baseline, no overrun.", mis_m3: "Increase green-space accessibility", misd_m3: "Raise green area per person by ≥0.2 m².", mis_m4: "Develop a balanced residential neighbourhood", misd_m4: "Housing with a school, park and bus stop all within 1 km.", mis_m5: "Create the most sustainable 2050 scenario", misd_m5: "Year 2050, CHI ≥70 and renewable share ≥3%.",
     ach_first: "First object", ach_five: "Five objects", ach_save: "Scenario saved", ach_report: "First report", ach_vote: "First vote", ach_mayor: "Asked AI Mayor", ach_flood: "Flood study", ach_pitch: "Pitch completed", ach_lang: "Multilingual", ach_budget: "Budget set", ach_future: "Explored the future", ach_mission: "Mission accomplished",
     achd_first: "Place your first proposed object.", achd_five: "Place five objects.", achd_save: "Save a scenario.", achd_report: "Submit a citizen report.", achd_vote: "Vote on a proposal.", achd_mayor: "Ask AI Mayor a question.", achd_flood: "Run a flood scenario ≥1 m.", achd_pitch: "Finish Pitch Mode.", achd_lang: "Switch interface language.", achd_budget: "Choose a budget preset.", achd_future: "Move the timeline to 2030+.", achd_mission: "Complete any mission.",
-    citySub: "Explore real geography and facilities", searchCity: "Search the city", filters: "Facility filters", district: "Sector", sectorNote: "Approximate QALA sectors around the reference point — not administrative districts.", cityHint: "Click any building, facility or landmark on the map to see its information and data quality.", landmarks: "Landmarks", lmOffline: "Offline mode shows only independently verified coordinates. University, station and other landmarks load from OpenStreetMap in live mode.", mapped: "Mapped facilities", osmComplete: "OpenStreetMap completeness varies; missing objects mean unmapped, not absent.",
+    citySub: "Explore real geography and facilities", searchCity: "Search the city", filters: "Facility filters", district: "Sector", sectorNote: "Approximate Digi Qala sectors around the reference point — not administrative districts.", cityHint: "Click any building, facility or landmark on the map to see its information and data quality.", landmarks: "Landmarks", lmOffline: "Offline mode shows only independently verified coordinates. University, station and other landmarks load from OpenStreetMap in live mode.", mapped: "Mapped facilities", osmComplete: "OpenStreetMap completeness varies; missing objects mean unmapped, not absent.",
     fg_education: "Education", fg_healthcare: "Healthcare", fg_residential: "Residential", fg_business: "Business", fg_transportation: "Transport", fg_recreation: "Recreation", fg_government: "Government", fg_industrial: "Industrial", fg_green: "Green spaces",
     sec_all: "All sectors", sec_center: "Centre", sec_north: "North", sec_east: "East", sec_west: "West", sec_left: "Left bank", sec_south: "South",
     buildSub: "Place hypothetical projects on the real map", pickType: "Choose an object type, then click on the map to place it.", placeHint: "Click the map to place: {ty}. Esc to stop. Drag a placed object to move it, R to rotate.",
@@ -566,19 +590,19 @@ body.h-on #info { width: 350px }
     m_gen_i: "Current City Health Index {c}.", m_gen_r: "All indicators depend on documented assumptions.", m_gen_alt: "Ask about schools, housing, budget, traffic, parks or 2050.", m_gen_n: "Pick one recommendation and test it on the map.",
     rBudgetT: "Budget exceeded", rBudget: "Scenario cost exceeds the budget by {x}.", rSchoolT: "Schools over capacity", rSchool: "Modelled school load {p}; about {n} seats short.", rTrafficT: "Traffic bottleneck", rTraffic: "{r}: modelled V/C {v}.", rKinderT: "Kindergarten access", rKinder: "Only {p} of residents within 500 m of a kindergarten.", rParkT: "Park access", rPark: "Only {p} of residents within 500 m of a park.", rTransitT: "Transit coverage", rTransit: "Only {p} of residents within 400 m of a bus stop.", rFloodT: "Flood exposure", rFlood: "{n} proposed object(s) inside the 2 m reference flood band.", rSolarT: "Renewable energy", rSolar: "No solar capacity in the scenario yet.",
     
-    repScenario: "Scenario report", repScenarioD: "HTML report with metrics, objects, methodology, assumptions.", repBudget: "Budget report", repBudgetD: "CSV with cost breakdown per object.", repCitizen: "Citizen reports", repCitizenD: "Anonymised CSV (no photos, rounded coordinates).", repJson: "Scenario file", repJsonD: "JSON for sharing or backup.", repShot: "Map screenshot", repShotD: "PNG of the current map view with attribution.", repMethod: "Methodology", repMethodD: "Formulas, weights and editable assumptions.", repImport: "Import scenario", repImportD: "Load a QALA 2050 JSON file.", repNote: "Reports contain model outputs and assumptions, not official statistics.", repFooter: "Generated by QALA 2050 demonstration platform", repDisclaimer: "All indicators are model outputs based on documented assumptions and open map data. They are not official statistics, forecasts or permits.",
+    repScenario: "Scenario report", repScenarioD: "HTML report with metrics, objects, methodology, assumptions.", repBudget: "Budget report", repBudgetD: "CSV with cost breakdown per object.", repCitizen: "Citizen reports", repCitizenD: "Anonymised CSV (no photos, rounded coordinates).", repJson: "Scenario file", repJsonD: "JSON for sharing or backup.", repShot: "Map screenshot", repShotD: "PNG of the current map view with attribution.", repMethod: "Methodology", repMethodD: "Formulas, weights and editable assumptions.", repImport: "Import scenario", repImportD: "Load a Digi Qala JSON file.", repNote: "Reports contain model outputs and assumptions, not official statistics.", repFooter: "Generated by Digi Qala demonstration platform", repDisclaimer: "All indicators are model outputs based on documented assumptions and open map data. They are not official statistics, forecasts or permits.",
     setSub: "Language, map, data and methodology", language: "Language", mapTheme: "Map theme", night: "Night", day: "Day", presenter: "Founder / presenter", forceOffline: "Always use offline demo mode", moderator: "Moderator mode for Citizen Voice (demo)", satUrl: "Optional licensed satellite tiles (XYZ URL)", satNote: "Only add imagery you are licensed to use. Works in live map mode.", satBad: "Enter an https URL with {z}, {x} and {y}.", satLite: "Satellite imagery needs the live map.", clearData: "Clear all local data", confirmClear: "Delete scenarios, reports and settings stored in this browser?", popChanged: "Population baseline changed — all metrics recalculated.",
     methodology: "Methodology", methIntro: "All results come from one deterministic engine (js/engine.js) with bounded formulas and division-by-zero protection. Every assumption below is editable.",
     f1: "Residents = dwelling units × household size (3.4)", f2: "Dwelling units = floor area × 0.78 ÷ 65 m²", f3: "School demand = population × school-age share; load = demand ÷ capacity", f4: "Access = residents with (straight-line distance × 1.3) ≤ threshold ÷ all residents", f5: "Green per person = green area ÷ population", f6: "Construction cost = floor or site area × unit cost; + 10% contingency", f7: "Peak trips = units × 0.45 + jobs × 0.30, assigned by 1/(d+300)²", f8: "V/C = link load ÷ (lanes × 900 veh/h); index = load-weighted mean", f9: "Water = population × 180 L/day; electricity = population × 1,400 kWh + non-res area × 150 kWh/m²", f10: "CO₂ = (electricity − solar) × 0.6 t/MWh + population × 2.2 t", f11: "Flood band = water rise ÷ 0.004 m/m (educational proxy)",
-    chiWeights: "City Health Index weights", chiFormula: "CHI = 0.20·Transport + 0.20·Environment + 0.20·Infrastructure + 0.15·Accessibility + 0.15·Economy + 0.10·Resilience; each category bounded 0–100.", chiNotOfficial: "The City Health Index is an internal QALA score, not an official city ranking.", assumptions: "Assumptions", statusLegend: "Data status labels",
+    chiWeights: "City Health Index weights", chiFormula: "CHI = 0.20·Transport + 0.20·Environment + 0.20·Infrastructure + 0.15·Accessibility + 0.15·Economy + 0.10·Resilience; each category bounded 0–100.", chiNotOfficial: "The City Health Index is an internal Digi Qala score, not an official city ranking.", assumptions: "Assumptions", statusLegend: "Data status labels",
     a_popBase: "Population baseline", a_hhSize: "Household size", a_schoolShare: "School-age share", a_preschoolShare: "Pre-school share", a_schoolCapRatio: "Existing school capacity ratio", a_kinderCapRatio: "Existing kindergarten capacity ratio", a_bedNeed: "Beds needed", a_bedBase: "Existing beds", a_waterLpcd: "Water per person/day", a_waterSupplyRatio: "Water supply ratio", a_elecKwhCap: "Electricity per person/yr", a_gridEF: "Grid emission factor", a_nonElecCO2Cap: "Non-electric CO₂ per person", a_solarYield: "Solar yield", a_resVehPerUnit: "Peak car trips per dwelling", a_jobVehPerJob: "Peak car trips per job", a_laneCap: "Lane capacity", a_greenTarget: "Green benchmark", a_treeCanopy: "Tree canopy", a_detour: "Walking detour factor", a_contingency: "Contingency", a_floodSlope: "Assumed terrain slope", a_wageKZT: "Average monthly wage",
-    about: "About & attribution", aboutTxt: "QALA 2050 — AI Urban Digital Twin Platform. A university startup prototype. Map data © OpenStreetMap contributors, available under the Open Database License. Vector tiles by OpenFreeMap. Rendering by MapLibre GL JS.",
-    bmSub: "Configurable, hypothetical revenue model", bmNote: "All prices, customer counts and revenues are hypotheses — QALA 2050 has no paying customers, contracts or investors yet.", segments: "Customer segments", seg_mun: "Municipal administrations", seg_con: "Construction companies", seg_dev: "Property developers", seg_inv: "Investors", seg_ent: "Entrepreneurs", seg_uni: "Universities", seg_plan: "Urban planning organisations", seg_res: "Residents",
+    about: "About & attribution", aboutTxt: "Digi Qala — AI Urban Digital Twin Platform. A university startup prototype. Map data © OpenStreetMap contributors, available under the Open Database License. Vector tiles by OpenFreeMap. Rendering by MapLibre GL JS.",
+    bmSub: "Configurable, hypothetical revenue model", bmNote: "All prices, customer counts and revenues are hypotheses — Digi Qala has no paying customers, contracts or investors yet.", segments: "Customer segments", seg_mun: "Municipal administrations", seg_con: "Construction companies", seg_dev: "Property developers", seg_inv: "Investors", seg_ent: "Entrepreneurs", seg_uni: "Universities", seg_plan: "Urban planning organisations", seg_res: "Residents",
     pricing: "Pricing (editable)", tierFree: "Free citizen plan", tierEnt: "Entrepreneur PRO", tierCon: "Construction company PRO", tierMun: "Municipality licence", tierUni: "University licence", tierCustom: "Custom urban analytics", free: "free", munRange: "proposed municipality licence range: 5–20 M ₸/yr", custCounts: "Hypothetical customer counts", yrN: "Year {n}", revScenario: "Illustrative revenue scenario", revNote: "Illustrative only: hypothetical customer counts × configurable prices. Not actual sales.",
     gtm: "Go-to-market phases", ph1: "Phase 1 — functional Kyzylorda MVP", ph2: "Phase 2 — university and local expert validation", ph3: "Phase 3 — proposed municipal pilot", ph4: "Phase 4 — expansion to other Kazakhstan cities", ph5: "Phase 5 — Central Asian markets", ph6: "Phase 6 — international localisation",
-    competitors: "Competitive landscape", cmpType: "Product", cmpScen: "Scenario planning", cmpLang: "Languages", cmpCit: "Citizen participation", cmpData: "Data basis", cq_type: "Web digital twin + simulation for mid-size Kazakh cities", ca_type: "Web-based 3D scenario-planning system (part of ArcGIS)", ch_type: "City-owned 3D city models (digital twin), open data", cq_scen: "housing, services, traffic, budget, risk", ca_scen: "zoning, land use, development scenarios", ch_scen: "analyses such as energy & climate atlas", ca_lang: "not verified for Kazakh", ch_lang: "Finnish / English site", cq_cit: "built-in map reports and voting", ca_cit: "public engagement via ArcGIS Hub", ch_cit: "resident platform piloted in Kalasatama", cq_data: "OpenStreetMap + editable assumptions", ca_data: "authoritative customer GIS data", ch_data: "aerial-photo mesh and CityGML models", compSrc: "Sources", positioning: "QALA 2050 positions itself on local affordability, Kazakh/Russian/English accessibility, citizen participation and integrated scenario planning — not as the first or only digital twin.",
+    competitors: "Competitive landscape", cmpType: "Product", cmpScen: "Scenario planning", cmpLang: "Languages", cmpCit: "Citizen participation", cmpData: "Data basis", cq_type: "Web digital twin + simulation for mid-size Kazakh cities", ca_type: "Web-based 3D scenario-planning system (part of ArcGIS)", ch_type: "City-owned 3D city models (digital twin), open data", cq_scen: "housing, services, traffic, budget, risk", ca_scen: "zoning, land use, development scenarios", ch_scen: "analyses such as energy & climate atlas", ca_lang: "not verified for Kazakh", ch_lang: "Finnish / English site", cq_cit: "built-in map reports and voting", ca_cit: "public engagement via ArcGIS Hub", ch_cit: "resident platform piloted in Kalasatama", cq_data: "OpenStreetMap + editable assumptions", ca_data: "authoritative customer GIS data", ch_data: "aerial-photo mesh and CityGML models", compSrc: "Sources", positioning: "Digi Qala positions itself on local affordability, Kazakh/Russian/English accessibility, citizen participation and integrated scenario planning — not as the first or only digital twin.",
     slogan: "Қаланың болашағын салмай тұрып көр!", sloganEn: "Design Tomorrow. Before Building It.", finalStatement: "Біз болашақты болжап қана қоймаймыз. Біз оны жобалаймыз!",
-    ps0h: "QALA 2050", ps0b: "AI Urban Digital Twin Platform for Kyzylorda.", ps1h: "Flying to Kyzylorda", ps1b: "The real city on the Syr Darya, from open geographic data.", ps2h: "The digital twin in 3D", ps2b: "Building footprints extruded to available heights. Everything you see is clickable.", ps3h: "The planning problem", ps3b: "Model baseline: school load {s}, park access {c}, traffic index {tr}. Red dots: residents beyond walking distance of a school.", ps4h: "A hypothetical residential complex", ps4b: "12 floors, about 690 dwellings — placed on the real map and screened for conflicts.", ps5h: "Modelled impact", ps5b: "+{pop} residents. Local school load (800 m): {s0} → {s1}. Local traffic: {t0} → {t1}. Cost {cost}.", ps6h: "Adding a school, a park and bus stops", ps6b: "Services are placed next to the new housing in the same phase.", ps7h: "Indicators recalculated", ps7b: "School load {s1} → {s2} · park access {p1} → {p2} · transit access {b1} → {b2}.", ps8h: "Before / after", ps8b: "One shared scenario state: map, charts and recommendations always agree.", ps9h: "Business model & roadmap", ps9b: "Free for citizens, PRO for business, licences for municipalities and universities.", ps10h: "Design tomorrow before building it", ps10b: "Invitation to municipal, university and investor collaboration.",
+    ps0h: "Digi Qala", ps0b: "AI Urban Digital Twin Platform for Kyzylorda.", ps1h: "Flying to Kyzylorda", ps1b: "The real city on the Syr Darya, from open geographic data.", ps2h: "The digital twin in 3D", ps2b: "Building footprints extruded to available heights. Everything you see is clickable.", ps3h: "The planning problem", ps3b: "Model baseline: school load {s}, park access {c}, traffic index {tr}. Red dots: residents beyond walking distance of a school.", ps4h: "A hypothetical residential complex", ps4b: "12 floors, about 690 dwellings — placed on the real map and screened for conflicts.", ps5h: "Modelled impact", ps5b: "+{pop} residents. Local school load (800 m): {s0} → {s1}. Local traffic: {t0} → {t1}. Cost {cost}.", ps6h: "Adding a school, a park and bus stops", ps6b: "Services are placed next to the new housing in the same phase.", ps7h: "Indicators recalculated", ps7b: "School load {s1} → {s2} · park access {p1} → {p2} · transit access {b1} → {b2}.", ps8h: "Before / after", ps8b: "One shared scenario state: map, charts and recommendations always agree.", ps9h: "Business model & roadmap", ps9b: "Free for citizens, PRO for business, licences for municipalities and universities.", ps10h: "Design tomorrow before building it", ps10b: "Invitation to municipal, university and investor collaboration.",
     pcBase: "Baseline", pcRes: "+ housing", pcImp: "+ services", pitchRes: "Hypothetical residential complex", pitchNote: "Neighbourhood catchment 800 m. Hypothetical demonstration scenario; values are model outputs.",
     
     
@@ -601,10 +625,10 @@ body.h-on #info { width: 350px }
     dsLive: "Тірі OSM картасы", dsOffline: "Офлайн демо", dsMap: "Базалық карта", dsAnalytics: "Талдау деректері",
     mbLive: "Нақты OpenStreetMap геометриясы (OpenFreeMap векторлық тайлдары)", mbDemo: "Офлайн демонстрация — схемалық геометрия, Қызылорданың түсірілімі емес", mbDemoAnalytics: "талдау офлайн демо деректерін пайдаланады (маркерлер нақты картада жасырылған)",
     ldMap: "OpenStreetMap / OpenFreeMap-қа қосылу…", ldData: "Қызылорда нысандарын OpenStreetMap-тан (Overpass) жүктеу…",
-    nStorage: "Жергілікті жад қолжетімсіз — өзгерістер сақталмайды.", nTileErr: "Кейбір карта тайлдары жүктелмеді. Байланысты тексеріңіз.", nOsmFail: "OpenStreetMap талдау деректері жүктелмеді — офлайн демо деректері қолданылады.", nOsmOk: "OpenStreetMap деректері жүктелді.", nLiveOk: "Тірі карта қосылды.", nLiveFail: "Тірі карта қолжетімсіз — офлайн демо режимі.", nSaved: "Сақталды", nDlFail: "Бұл көрермен жүктеп алуға рұқсат бермейді.", nConflict: "Тексеру ескертуі", nScSaved: "Сценарий сақталды", nScLoaded: "Сценарий жүктелді", nImported: "{n} нысан импортталды.", nImportFail: "Бұл файл QALA 2050 сценарийі емес.", nShotFail: "Скриншот қолжетімсіз.", nNomFail: "Nominatim іздеуі сәтсіз.", nFsFail: "Мұнда толық экранға рұқсат жоқ.",
+    nStorage: "Жергілікті жад қолжетімсіз — өзгерістер сақталмайды.", nTileErr: "Кейбір карта тайлдары жүктелмеді. Байланысты тексеріңіз.", nOsmFail: "OpenStreetMap талдау деректері жүктелмеді — офлайн демо деректері қолданылады.", nOsmOk: "OpenStreetMap деректері жүктелді.", nLiveOk: "Тірі карта қосылды.", nLiveFail: "Тірі карта қолжетімсіз — офлайн демо режимі.", nSaved: "Сақталды", nDlFail: "Бұл көрермен жүктеп алуға рұқсат бермейді.", nConflict: "Тексеру ескертуі", nScSaved: "Сценарий сақталды", nScLoaded: "Сценарий жүктелді", nImported: "{n} нысан импортталды.", nImportFail: "Бұл файл Digi Qala сценарийі емес.", nShotFail: "Скриншот қолжетімсіз.", nNomFail: "Nominatim іздеуі сәтсіз.", nFsFail: "Мұнда толық экранға рұқсат жоқ.",
     achUnlocked: "Жетістік", missionDone: "Миссия орындалды",
     st_VERIFIED: "ТЕКСЕРІЛГЕН ДЕРЕК", st_OPEN: "АШЫҚ КАРТА ДЕРЕГІ", st_EST: "БАҒАЛАНҒАН ДЕРЕК", st_SIM: "СИМУЛЯЦИЯ ДЕРЕГІ", st_DEMO: "ДЕМО ДЕРЕК", st_UNAVAILABLE: "ДЕРЕК ЖОҚ", st_MODEL: "МОДЕЛЬ НӘТИЖЕСІ", st_RULE: "ЕРЕЖЕЛІК", st_PROPOSED: "ҰСЫНЫЛҒАН",
-    st_VERIFIED_d: "Анықталған ресми немесе беделді дереккөзден.", st_OPEN_d: "OpenStreetMap қауымдастық деректері — толық болмауы мүмкін.", st_EST_d: "Құжатталған, өзгертілетін болжамдардан есептелген.", st_SIM_d: "QALA детерминистік симуляциясының нәтижесі, өлшем емес.", st_DEMO_d: "Тек демонстрацияға арналған мысал деректер.", st_UNAVAILABLE_d: "Дерек жоқ; ештеңе ойдан қосылмайды.", st_MODEL_d: "Бірнеше дереккөз бен болжамды біріктірген модель нәтижесі.", st_RULE_d: "Ашық ережелік логика, машиналық оқыту емес.", st_PROPOSED_d: "Пайдаланушы ұсынған болжамды нысан, бекітілген жоба емес.",
+    st_VERIFIED_d: "Анықталған ресми немесе беделді дереккөзден.", st_OPEN_d: "OpenStreetMap қауымдастық деректері — толық болмауы мүмкін.", st_EST_d: "Құжатталған, өзгертілетін болжамдардан есептелген.", st_SIM_d: "Digi Qala детерминистік симуляциясының нәтижесі, өлшем емес.", st_DEMO_d: "Тек демонстрацияға арналған мысал деректер.", st_UNAVAILABLE_d: "Дерек жоқ; ештеңе ойдан қосылмайды.", st_MODEL_d: "Бірнеше дереккөз бен болжамды біріктірген модель нәтижесі.", st_RULE_d: "Ашық ережелік логика, машиналық оқыту емес.", st_PROPOSED_d: "Пайдаланушы ұсынған болжамды нысан, бекітілген жоба емес.",
     chi: "Қала денсаулығы индексі", chiSub: "0–100 ішкі жиынтық балл (ресми рейтинг емес)", vsBase: "бастапқымен салыстырғанда",
     sc_transport: "Көлік", sc_environment: "Экология", sc_infrastructure: "Инфрақұрылым", sc_access: "Қолжетімділік", sc_economy: "Экономика", sc_resilience: "Төзімділік",
     kPop: "Халық саны", kTraffic: "Көлік индексі (V/C)", kSchool: "Мектеп жүктемесі", kGreen: "Бір адамға жасыл аумақ", kBudget: "Сценарий бюджеті", kRisk: "Тәуекел балы", ofCap: "сыйымдылықтан", of: "/", left: "қалды", overrun: "бюджеттен асты",
@@ -616,16 +640,16 @@ body.h-on #info { width: 350px }
     confirmReset: "Ағымдағы сценарийден барлық ұсынылған нысандарды, ағаштар мен жабылған жолдарды жою керек пе?", scName: "Сценарий атауы", scDefault: "Сценарий",
     unavailable: "қолжетімсіз", unnamedRoad: "атауы жоқ жол", road: "Жол",
     bldOSM: "OpenStreetMap ғимараты", bldDemo: "Демо ғимарат", iCategory: "Санат", iAddress: "Мекенжай", iCoords: "Координаттар", iHeight: "Биіктігі", iFloors: "Қабат саны", iArea: "Табан ауданы", iRoad: "Жақын жол", iNearby: "Жақын қызметтер (түзу сызық)", iSource: "Дереккөз",
-    iHeightNote: "Биіктік OpenMapTiles render_height өрісінен: OSM-дегі биіктік не қабат саны, болмаса әдепкі мән (5 м = әдепкі, БАҒАЛАНҒАН деп белгіленеді). Көлемдер жеңілдетілген, сәулеттік көшірме емес.", iDemoNote: "Офлайн демо геометрия — Қызылорданың нақты ғимараты емес.", srcDemo: "QALA офлайн демонстрациялық деректер жиыны",
+    iHeightNote: "Биіктік OpenMapTiles render_height өрісінен: OSM-дегі биіктік не қабат саны, болмаса әдепкі мән (5 м = әдепкі, БАҒАЛАНҒАН деп белгіленеді). Көлемдер жеңілдетілген, сәулеттік көшірме емес.", iDemoNote: "Офлайн демо геометрия — Қызылорданың нақты ғимараты емес.", srcDemo: "Digi Qala офлайн демонстрациялық деректер жиыны",
     bc_house: "Жеке үй (демо)", bc_apartments: "Көп пәтерлі үй (демо)", bc_commercial: "Коммерциялық (демо)", bc_public: "Қоғамдық ғимарат (демо)",
     lmCenter: "Қызылорда — анықтамалық нүкте", lmAirport: "Қызылорда әуежайы (KZO)",
     fc_school: "Мектеп", fc_kinder: "Балабақша", fc_university: "Университет / колледж", fc_education: "Білім орталығы", fc_hospital: "Аурухана", fc_clinic: "Емхана", fc_health: "Денсаулық", fc_pharmacy: "Дәріхана", fc_park: "Саябақ", fc_playground: "Ойын алаңы", fc_sport: "Спорт нысаны", fc_transit: "Аялдама", fc_station: "Темір жол вокзалы", fc_fire: "Өрт сөндіру бөлімі", fc_government: "Әкімдік", fc_worship: "Ғибадат орны", fc_business: "Кеңсе / банк", fc_cafe: "Кафе", fc_restaurant: "Мейрамхана", fc_grocery: "Азық-түлік дүкені", fc_mall: "Сауда орталығы", fc_hotel: "Қонақүй", fc_gym: "Спортзал", fc_coworking: "Коворкинг",
-    cNotOfficial: "Демонстрациялық платформа: хабарламалар тек осы браузерде сақталады және қала әкімдігіне ЖІБЕРІЛМЕЙДІ.", cStatus: "Мәртебе", cVotes: "Дауыстар", futNote: "QALA болжамдарынан құрылған болжамды сценарий — ресми мемлекеттік жоспар емес.", iCapacity: "Сыйымдылық",
-    ovSub: "Қала жоспарлау жұмыс кеңістігі", ovLead: "QALA 2050 — Қызылорданың жұмыс істейтін цифрлық егізі: нақты картаға болжамды жобаларды орналастырып, олардың мектептерге, көлікке, жасыл аумаққа, бюджет пен тәуекелге модельденген әсерін көріңіз.", ovStart: "Құрылысты бастау", profName: "Жоспарлаушы аты", profPh: "Атыңыз (тек осы браузерде сақталады)", profile: "Қала жоспарлаушы профилі", planner: "Қала жоспарлаушы", level: "Деңгей", weekly: "Апталық қалалық сынақ", missions: "Қаланы жақсарту миссиялары", misNote: "Миссиялар ағымдағы сценарий күйі бойынша тексеріледі.", achievements: "Жоспарлау жетістіктері", compMode: "Студенттік жарыс режимі", compEmpty: "Сценарийлерді сақтасаңыз, олар Қала денсаулығы индексі бойынша реттеледі.", compNote: "Осы құрылғыдағы сақталған жоспарлардың жергілікті рейтингі.", history: "Сценарий тарихы", histEmpty: "Әзірге сақталған сценарий жоқ.", dataQ: "Дерек мәртебесі", popSrc: "Халық саны базасы 316 800 — Қызылорда қаласы әкімдігі (gov.kz), бағынысты елді мекендерімен. 2020 санақ: қаланың өзінде 242 462.",
+    cNotOfficial: "Демонстрациялық платформа: хабарламалар тек осы браузерде сақталады және қала әкімдігіне ЖІБЕРІЛМЕЙДІ.", cStatus: "Мәртебе", cVotes: "Дауыстар", futNote: "Digi Qala болжамдарынан құрылған болжамды сценарий — ресми мемлекеттік жоспар емес.", iCapacity: "Сыйымдылық",
+    ovSub: "Қала жоспарлау жұмыс кеңістігі", ovLead: "Digi Qala — Қызылорданың жұмыс істейтін цифрлық егізі: нақты картаға болжамды жобаларды орналастырып, олардың мектептерге, көлікке, жасыл аумаққа, бюджет пен тәуекелге модельденген әсерін көріңіз.", ovStart: "Құрылысты бастау", profName: "Жоспарлаушы аты", profPh: "Атыңыз (тек осы браузерде сақталады)", profile: "Қала жоспарлаушы профилі", planner: "Қала жоспарлаушы", level: "Деңгей", weekly: "Апталық қалалық сынақ", missions: "Қаланы жақсарту миссиялары", misNote: "Миссиялар ағымдағы сценарий күйі бойынша тексеріледі.", achievements: "Жоспарлау жетістіктері", compMode: "Студенттік жарыс режимі", compEmpty: "Сценарийлерді сақтасаңыз, олар Қала денсаулығы индексі бойынша реттеледі.", compNote: "Осы құрылғыдағы сақталған жоспарлардың жергілікті рейтингі.", history: "Сценарий тарихы", histEmpty: "Әзірге сақталған сценарий жоқ.", dataQ: "Дерек мәртебесі", popSrc: "Халық саны базасы 316 800 — Қызылорда қаласы әкімдігі (gov.kz), бағынысты елді мекендерімен. 2020 санақ: қаланың өзінде 242 462.",
     mis_m1: "Шектеулі бюджетпен мектепке қолжетімділікті арттыру", misd_m1: "Мектеп қосып, қолжетімділікті ≥2 п.т. арттырыңыз, күрделі шығын ≤10 млрд ₸.", mis_m2: "Бюджеттен аспай көлік жүктемесін азайту", misd_m2: "Тұрғын үй қосыңыз, бірақ көлік индексі бастапқыдан аспасын, бюджет асып кетпесін.", mis_m3: "Жасыл аумаққа қолжетімділікті арттыру", misd_m3: "Бір адамға жасыл аумақты ≥0,2 м² арттыру.", mis_m4: "Теңгерімді тұрғын ауданды дамыту", misd_m4: "Тұрғын үйден 1 км ішінде мектеп, саябақ және аялдама.", mis_m5: "Ең тұрақты 2050 сценарийін құру", misd_m5: "2050 жыл, ҚДИ ≥70, жаңартылатын үлес ≥3%.",
     ach_first: "Алғашқы нысан", ach_five: "Бес нысан", ach_save: "Сценарий сақталды", ach_report: "Алғашқы хабарлама", ach_vote: "Алғашқы дауыс", ach_mayor: "AI Әкімнен сұрады", ach_flood: "Су тасқыны зерттеуі", ach_pitch: "Питч аяқталды", ach_lang: "Көптілді", ach_budget: "Бюджет таңдалды", ach_future: "Болашақты зерттеді", ach_mission: "Миссия орындалды",
     achd_first: "Алғашқы ұсынылған нысанды орналастырыңыз.", achd_five: "Бес нысан орналастырыңыз.", achd_save: "Сценарийді сақтаңыз.", achd_report: "Азамат хабарламасын жіберіңіз.", achd_vote: "Ұсынысқа дауыс беріңіз.", achd_mayor: "AI Әкімге сұрақ қойыңыз.", achd_flood: "≥1 м су тасқыны сценарийін іске қосыңыз.", achd_pitch: "Питч режимін аяқтаңыз.", achd_lang: "Интерфейс тілін ауыстырыңыз.", achd_budget: "Бюджет үлгісін таңдаңыз.", achd_future: "Уақыт шкаласын 2030+ жылға жылжытыңыз.", achd_mission: "Кез келген миссияны орындаңыз.",
-    citySub: "Нақты география мен нысандарды зерттеу", searchCity: "Қаладан іздеу", filters: "Нысан сүзгілері", district: "Сектор", sectorNote: "Анықтамалық нүкте маңындағы шамамен алынған QALA секторлары — әкімшілік аудандар емес.", cityHint: "Ақпарат пен дерек сапасын көру үшін картадағы кез келген ғимаратты, нысанды немесе бағдарды басыңыз.", landmarks: "Бағдарлар", lmOffline: "Офлайн режимде тек тәуелсіз тексерілген координаттар көрсетіледі. Университет, вокзал және басқа бағдарлар тірі режимде OpenStreetMap-тан жүктеледі.", mapped: "Картадағы нысандар", osmComplete: "OpenStreetMap толықтығы әртүрлі; нысанның болмауы оның картаға түсірілмегенін білдіреді.",
+    citySub: "Нақты география мен нысандарды зерттеу", searchCity: "Қаладан іздеу", filters: "Нысан сүзгілері", district: "Сектор", sectorNote: "Анықтамалық нүкте маңындағы шамамен алынған Digi Qala секторлары — әкімшілік аудандар емес.", cityHint: "Ақпарат пен дерек сапасын көру үшін картадағы кез келген ғимаратты, нысанды немесе бағдарды басыңыз.", landmarks: "Бағдарлар", lmOffline: "Офлайн режимде тек тәуелсіз тексерілген координаттар көрсетіледі. Университет, вокзал және басқа бағдарлар тірі режимде OpenStreetMap-тан жүктеледі.", mapped: "Картадағы нысандар", osmComplete: "OpenStreetMap толықтығы әртүрлі; нысанның болмауы оның картаға түсірілмегенін білдіреді.",
     fg_education: "Білім", fg_healthcare: "Денсаулық", fg_residential: "Тұрғын үй", fg_business: "Бизнес", fg_transportation: "Көлік", fg_recreation: "Демалыс", fg_government: "Мемлекеттік", fg_industrial: "Өнеркәсіп", fg_green: "Жасыл аймақтар",
     sec_all: "Барлық секторлар", sec_center: "Орталық", sec_north: "Солтүстік", sec_east: "Шығыс", sec_west: "Батыс", sec_left: "Сол жағалау", sec_south: "Оңтүстік",
     buildSub: "Нақты картаға болжамды жобаларды орналастыру", pickType: "Нысан түрін таңдап, оны орналастыру үшін картаны басыңыз.", placeHint: "Орналастыру үшін картаны басыңыз: {ty}. Тоқтату — Esc. Нысанды жылжыту үшін сүйреңіз, бұру — R.",
@@ -672,17 +696,17 @@ body.h-on #info { width: 350px }
     m_gen_i: "Ағымдағы Қала денсаулығы индексі {c}.", m_gen_r: "Барлық көрсеткіштер құжатталған болжамдарға тәуелді.", m_gen_alt: "Мектеп, тұрғын үй, бюджет, көлік, саябақ немесе 2050 туралы сұраңыз.", m_gen_n: "Бір ұсынысты таңдап, картада тексеріңіз.",
     rBudgetT: "Бюджет асып кетті", rBudget: "Сценарий құны бюджеттен {x} асады.", rSchoolT: "Мектептер толып кеткен", rSchool: "Мектептің модельдік жүктемесі {p}; шамамен {n} орын жетіспейді.", rTrafficT: "Көлік тарылымы", rTraffic: "{r}: модельдік V/C {v}.", rKinderT: "Балабақшаға қолжетімділік", rKinder: "Тұрғындардың тек {p} балабақшадан 500 м ішінде.", rParkT: "Саябаққа қолжетімділік", rPark: "Тұрғындардың тек {p} саябақтан 500 м ішінде.", rTransitT: "Көлік қамтуы", rTransit: "Тұрғындардың тек {p} аялдамадан 400 м ішінде.", rFloodT: "Су тасқыны қаупі", rFlood: "{n} ұсынылған нысан 2 м анықтамалық тасқын белдеуінде.", rSolarT: "Жаңартылатын энергия", rSolar: "Сценарийде әлі күн қуаты жоқ.",
     
-    repScenario: "Сценарий есебі", repScenarioD: "Көрсеткіштер, нысандар, әдістеме, болжамдар бар HTML есеп.", repBudget: "Бюджет есебі", repBudgetD: "Әр нысан бойынша шығын құрылымы бар CSV.", repCitizen: "Азамат хабарламалары", repCitizenD: "Жасырын CSV (фотосыз, дөңгелектенген координаттар).", repJson: "Сценарий файлы", repJsonD: "Бөлісу немесе сақтық көшірме үшін JSON.", repShot: "Карта скриншоты", repShotD: "Атрибуциясы бар ағымдағы карта көрінісінің PNG.", repMethod: "Әдістеме", repMethodD: "Формулалар, салмақтар және өзгертілетін болжамдар.", repImport: "Сценарий импорты", repImportD: "QALA 2050 JSON файлын жүктеу.", repNote: "Есептерде ресми статистика емес, модель нәтижелері мен болжамдар бар.", repFooter: "QALA 2050 демонстрациялық платформасы жасаған", repDisclaimer: "Барлық көрсеткіштер — құжатталған болжамдар мен ашық карта деректеріне негізделген модель нәтижелері. Олар ресми статистика, болжам немесе рұқсат емес.",
+    repScenario: "Сценарий есебі", repScenarioD: "Көрсеткіштер, нысандар, әдістеме, болжамдар бар HTML есеп.", repBudget: "Бюджет есебі", repBudgetD: "Әр нысан бойынша шығын құрылымы бар CSV.", repCitizen: "Азамат хабарламалары", repCitizenD: "Жасырын CSV (фотосыз, дөңгелектенген координаттар).", repJson: "Сценарий файлы", repJsonD: "Бөлісу немесе сақтық көшірме үшін JSON.", repShot: "Карта скриншоты", repShotD: "Атрибуциясы бар ағымдағы карта көрінісінің PNG.", repMethod: "Әдістеме", repMethodD: "Формулалар, салмақтар және өзгертілетін болжамдар.", repImport: "Сценарий импорты", repImportD: "Digi Qala JSON файлын жүктеу.", repNote: "Есептерде ресми статистика емес, модель нәтижелері мен болжамдар бар.", repFooter: "Digi Qala демонстрациялық платформасы жасаған", repDisclaimer: "Барлық көрсеткіштер — құжатталған болжамдар мен ашық карта деректеріне негізделген модель нәтижелері. Олар ресми статистика, болжам немесе рұқсат емес.",
     setSub: "Тіл, карта, деректер және әдістеме", language: "Тіл", mapTheme: "Карта тақырыбы", night: "Түн", day: "Күндіз", presenter: "Негізін қалаушы / баяндамашы", forceOffline: "Әрқашан офлайн демо режимін қолдану", moderator: "Азамат үні үшін модератор режимі (демо)", satUrl: "Лицензиялы спутник тайлдары (XYZ URL, міндетті емес)", satNote: "Тек пайдалануға лицензияңыз бар суреттерді қосыңыз. Тірі карта режимінде жұмыс істейді.", satBad: "{z}, {x}, {y} бар https URL енгізіңіз.", satLite: "Спутник суреттері тірі картаны қажет етеді.", clearData: "Барлық жергілікті деректерді тазалау", confirmClear: "Осы браузерде сақталған сценарийлер, хабарламалар мен баптауларды жою керек пе?", popChanged: "Халық саны базасы өзгерді — барлық көрсеткіштер қайта есептелді.",
     methodology: "Әдістеме", methIntro: "Барлық нәтиже шектелген формулалары және нөлге бөлуден қорғалған бір детерминистік қозғалтқыштан (js/engine.js) алынады. Төмендегі әр болжамды өзгертуге болады.",
     f1: "Тұрғындар = пәтер саны × отбасы мөлшері (3,4)", f2: "Пәтер саны = еден ауданы × 0,78 ÷ 65 м²", f3: "Мектеп сұранысы = халық × мектеп жасындағылар үлесі; жүктеме = сұраныс ÷ сыйымдылық", f4: "Қолжетімділік = (түзу қашықтық × 1,3) ≤ шек болатын тұрғындар ÷ барлық тұрғындар", f5: "Бір адамға жасыл аумақ = жасыл аумақ ÷ халық", f6: "Құрылыс құны = еден не учаске ауданы × бірлік баға; + 10% күтпеген шығын", f7: "Шың сапарлары = пәтер × 0,45 + жұмыс орны × 0,30, 1/(d+300)² бойынша бөлінеді", f8: "V/C = жол жүктемесі ÷ (жолақ × 900 көлік/сағ); индекс = жүктемемен өлшенген орташа", f9: "Су = халық × 180 л/тәулік; электр = халық × 1 400 кВт·сағ + тұрғын емес аудан × 150 кВт·сағ/м²", f10: "CO₂ = (электр − күн) × 0,6 т/МВт·сағ + халық × 2,2 т", f11: "Тасқын белдеуі = судың көтерілуі ÷ 0,004 м/м (оқу проксиі)",
-    chiWeights: "Қала денсаулығы индексінің салмақтары", chiFormula: "ҚДИ = 0,20·Көлік + 0,20·Экология + 0,20·Инфрақұрылым + 0,15·Қолжетімділік + 0,15·Экономика + 0,10·Төзімділік; әр санат 0–100 аралығында шектеледі.", chiNotOfficial: "Қала денсаулығы индексі — QALA ішкі балы, ресми қала рейтингі емес.", assumptions: "Болжамдар", statusLegend: "Дерек мәртебесі белгілері",
+    chiWeights: "Қала денсаулығы индексінің салмақтары", chiFormula: "ҚДИ = 0,20·Көлік + 0,20·Экология + 0,20·Инфрақұрылым + 0,15·Қолжетімділік + 0,15·Экономика + 0,10·Төзімділік; әр санат 0–100 аралығында шектеледі.", chiNotOfficial: "Қала денсаулығы индексі — Digi Qala ішкі балы, ресми қала рейтингі емес.", assumptions: "Болжамдар", statusLegend: "Дерек мәртебесі белгілері",
     a_popBase: "Халық саны базасы", a_hhSize: "Отбасы мөлшері", a_schoolShare: "Мектеп жасындағылар үлесі", a_preschoolShare: "Мектепке дейінгілер үлесі", a_schoolCapRatio: "Бар мектеп сыйымдылығы коэффициенті", a_kinderCapRatio: "Бар балабақша сыйымдылығы коэффициенті", a_bedNeed: "Қажетті төсек", a_bedBase: "Бар төсек", a_waterLpcd: "Бір адамға тәулігіне су", a_waterSupplyRatio: "Сумен жабдықтау коэффициенті", a_elecKwhCap: "Бір адамға жылына электр", a_gridEF: "Желі шығарынды коэффициенті", a_nonElecCO2Cap: "Бір адамға электрсіз CO₂", a_solarYield: "Күн өнімділігі", a_resVehPerUnit: "Бір пәтерге шың сапары", a_jobVehPerJob: "Бір жұмыс орнына шың сапары", a_laneCap: "Жолақ өткізу қабілеті", a_greenTarget: "Жасыл бағдар", a_treeCanopy: "Ағаш шатыры", a_detour: "Жаяу айналым коэффициенті", a_contingency: "Күтпеген шығын", a_floodSlope: "Болжамды жер еңісі", a_wageKZT: "Орташа айлық жалақы",
-    about: "Жоба және атрибуция", aboutTxt: "QALA 2050 — AI қалалық цифрлық егіз платформасы. Университеттік стартап прототипі. Карта деректері © OpenStreetMap қатысушылары, Open Database License бойынша. Векторлық тайлдар — OpenFreeMap. Көрсету — MapLibre GL JS.",
-    bmSub: "Өзгертілетін, болжамды табыс моделі", bmNote: "Барлық баға, тұтынушы саны мен табыс — гипотеза. QALA 2050-нің әзірге төлейтін клиенті, келісімшарты немесе инвесторы жоқ.", segments: "Тұтынушы сегменттері", seg_mun: "Қала әкімдіктері", seg_con: "Құрылыс компаниялары", seg_dev: "Девелоперлер", seg_inv: "Инвесторлар", seg_ent: "Кәсіпкерлер", seg_uni: "Университеттер", seg_plan: "Қала жоспарлау ұйымдары", seg_res: "Тұрғындар",
+    about: "Жоба және атрибуция", aboutTxt: "Digi Qala — AI қалалық цифрлық егіз платформасы. Университеттік стартап прототипі. Карта деректері © OpenStreetMap қатысушылары, Open Database License бойынша. Векторлық тайлдар — OpenFreeMap. Көрсету — MapLibre GL JS.",
+    bmSub: "Өзгертілетін, болжамды табыс моделі", bmNote: "Барлық баға, тұтынушы саны мен табыс — гипотеза. Digi Qala-нің әзірге төлейтін клиенті, келісімшарты немесе инвесторы жоқ.", segments: "Тұтынушы сегменттері", seg_mun: "Қала әкімдіктері", seg_con: "Құрылыс компаниялары", seg_dev: "Девелоперлер", seg_inv: "Инвесторлар", seg_ent: "Кәсіпкерлер", seg_uni: "Университеттер", seg_plan: "Қала жоспарлау ұйымдары", seg_res: "Тұрғындар",
     pricing: "Бағалар (өзгертілетін)", tierFree: "Тегін азаматтық жоспар", tierEnt: "Кәсіпкер PRO", tierCon: "Құрылыс компаниясы PRO", tierMun: "Әкімдік лицензиясы", tierUni: "Университет лицензиясы", tierCustom: "Арнайы қалалық талдау", free: "тегін", munRange: "әкімдік лицензиясының ұсынылған ауқымы: жылына 5–20 млн ₸", custCounts: "Болжамды тұтынушы саны", yrN: "{n}-жыл", revScenario: "Мысал табыс сценарийі", revNote: "Тек мысал: болжамды тұтынушы саны × өзгертілетін баға. Нақты сату емес.",
     gtm: "Нарыққа шығу кезеңдері", ph1: "1-кезең — Қызылорданың жұмыс істейтін MVP-і", ph2: "2-кезең — университет пен жергілікті сарапшылардың тексеруі", ph3: "3-кезең — ұсынылған муниципалдық пилот", ph4: "4-кезең — Қазақстанның басқа қалаларына кеңею", ph5: "5-кезең — Орталық Азия нарықтары", ph6: "6-кезең — халықаралық локализация",
-    competitors: "Бәсекелестік орта", cmpType: "Өнім", cmpScen: "Сценарийлік жоспарлау", cmpLang: "Тілдер", cmpCit: "Азаматтардың қатысуы", cmpData: "Дерек негізі", cq_type: "Қазақстанның орта қалаларына арналған веб цифрлық егіз + симуляция", ca_type: "Веб негізіндегі 3D сценарийлік жоспарлау жүйесі (ArcGIS бөлігі)", ch_type: "Қалаға тиесілі 3D қала модельдері (цифрлық егіз), ашық деректер", cq_scen: "тұрғын үй, қызметтер, көлік, бюджет, тәуекел", ca_scen: "аймақтау, жер пайдалану, даму сценарийлері", ch_scen: "энергия және климат атласы сияқты талдаулар", ca_lang: "қазақ тілі тексерілмеген", ch_lang: "фин / ағылшын сайты", cq_cit: "кірістірілген карта хабарламалары мен дауыс беру", ca_cit: "ArcGIS Hub арқылы қоғамды тарту", ch_cit: "Каласатамада сыналған тұрғындар платформасы", cq_data: "OpenStreetMap + өзгертілетін болжамдар", ca_data: "клиенттің беделді ГАЖ деректері", ch_data: "аэрофото торы және CityGML модельдері", compSrc: "Дереккөздер", positioning: "QALA 2050 өзін алғашқы немесе жалғыз цифрлық егіз ретінде емес, жергілікті қолжетімді баға, қазақ/орыс/ағылшын тілдері, азаматтардың қатысуы және кешенді сценарийлік жоспарлау арқылы көрсетеді.",
+    competitors: "Бәсекелестік орта", cmpType: "Өнім", cmpScen: "Сценарийлік жоспарлау", cmpLang: "Тілдер", cmpCit: "Азаматтардың қатысуы", cmpData: "Дерек негізі", cq_type: "Қазақстанның орта қалаларына арналған веб цифрлық егіз + симуляция", ca_type: "Веб негізіндегі 3D сценарийлік жоспарлау жүйесі (ArcGIS бөлігі)", ch_type: "Қалаға тиесілі 3D қала модельдері (цифрлық егіз), ашық деректер", cq_scen: "тұрғын үй, қызметтер, көлік, бюджет, тәуекел", ca_scen: "аймақтау, жер пайдалану, даму сценарийлері", ch_scen: "энергия және климат атласы сияқты талдаулар", ca_lang: "қазақ тілі тексерілмеген", ch_lang: "фин / ағылшын сайты", cq_cit: "кірістірілген карта хабарламалары мен дауыс беру", ca_cit: "ArcGIS Hub арқылы қоғамды тарту", ch_cit: "Каласатамада сыналған тұрғындар платформасы", cq_data: "OpenStreetMap + өзгертілетін болжамдар", ca_data: "клиенттің беделді ГАЖ деректері", ch_data: "аэрофото торы және CityGML модельдері", compSrc: "Дереккөздер", positioning: "Digi Qala өзін алғашқы немесе жалғыз цифрлық егіз ретінде емес, жергілікті қолжетімді баға, қазақ/орыс/ағылшын тілдері, азаматтардың қатысуы және кешенді сценарийлік жоспарлау арқылы көрсетеді.",
     ps0b: "Қызылордаға арналған AI қалалық цифрлық егіз платформасы.", ps1h: "Қызылордаға ұшу", ps1b: "Сырдария бойындағы нақты қала — ашық географиялық деректерден.", ps2h: "3D цифрлық егіз", ps2b: "Ғимарат табандары қолжетімді биіктікке дейін көтерілген. Көргеннің бәрін басуға болады.", ps3h: "Жоспарлау мәселесі", ps3b: "Модельдің бастапқы күйі: мектеп жүктемесі {s}, саябаққа қолжетімділік {c}, көлік индексі {tr}. Қызыл нүктелер — мектепке жаяу жете алмайтын тұрғындар.", ps4h: "Болжамды тұрғын үй кешені", ps4b: "12 қабат, шамамен 690 пәтер — нақты картаға орналастырылып, қайшылыққа тексерілді.", ps5h: "Модельдік әсер", ps5b: "+{pop} тұрғын. Жергілікті мектеп жүктемесі (800 м): {s0} → {s1}. Жергілікті көлік: {t0} → {t1}. Құны {cost}.", ps6h: "Мектеп, саябақ және аялдамалар қосу", ps6b: "Қызметтер жаңа тұрғын үйдің жанына сол кезеңде орналастырылады.", ps7h: "Көрсеткіштер қайта есептелді", ps7b: "Мектеп жүктемесі {s1} → {s2} · саябақ {p1} → {p2} · көлік қолжетімділігі {b1} → {b2}.", ps8h: "Дейін / кейін", ps8b: "Бір ортақ сценарий күйі: карта, диаграммалар мен ұсыныстар әрқашан сәйкес.", ps9h: "Бизнес-модель және жол картасы", ps9b: "Азаматтарға тегін, бизнеске PRO, әкімдіктер мен университеттерге лицензия.", ps10h: "Қаланың болашағын салмай тұрып көр!", ps10b: "Әкімдікті, университеттерді және инвесторларды бірлесуге шақырамыз.",
     pcBase: "Бастапқы", pcRes: "+ тұрғын үй", pcImp: "+ қызметтер", pitchRes: "Болжамды тұрғын үй кешені", pitchNote: "Аудан қамтуы 800 м. Болжамды демонстрациялық сценарий; мәндер — модель нәтижелері.",
     
@@ -706,10 +730,10 @@ body.h-on #info { width: 350px }
     dsLive: "Живая карта OSM", dsOffline: "Офлайн-демо", dsMap: "Базовая карта", dsAnalytics: "Данные аналитики",
     mbLive: "Реальная геометрия OpenStreetMap (векторные тайлы OpenFreeMap)", mbDemo: "Офлайн-демонстрация — схематичная геометрия, а не съёмка Кызылорды", mbDemoAnalytics: "аналитика использует офлайн-демо данные (маркеры скрыты на реальной карте)",
     ldMap: "Подключение к OpenStreetMap / OpenFreeMap…", ldData: "Загрузка объектов Кызылорды из OpenStreetMap (Overpass)…",
-    nStorage: "Локальное хранилище недоступно — изменения не сохранятся.", nTileErr: "Часть тайлов не загрузилась. Проверьте соединение.", nOsmFail: "Данные OpenStreetMap не загрузились — используется офлайн-демо набор.", nOsmOk: "Данные OpenStreetMap загружены.", nLiveOk: "Живая карта подключена.", nLiveFail: "Живая карта недоступна — офлайн-демо режим.", nSaved: "Сохранено", nDlFail: "Скачивание недоступно в этом просмотрщике.", nConflict: "Предупреждение проверки", nScSaved: "Сценарий сохранён", nScLoaded: "Сценарий загружен", nImported: "Импортировано объектов: {n}.", nImportFail: "Этот файл не является сценарием QALA 2050.", nShotFail: "Скриншот недоступен.", nNomFail: "Поиск Nominatim не удался.", nFsFail: "Полноэкранный режим здесь запрещён.",
+    nStorage: "Локальное хранилище недоступно — изменения не сохранятся.", nTileErr: "Часть тайлов не загрузилась. Проверьте соединение.", nOsmFail: "Данные OpenStreetMap не загрузились — используется офлайн-демо набор.", nOsmOk: "Данные OpenStreetMap загружены.", nLiveOk: "Живая карта подключена.", nLiveFail: "Живая карта недоступна — офлайн-демо режим.", nSaved: "Сохранено", nDlFail: "Скачивание недоступно в этом просмотрщике.", nConflict: "Предупреждение проверки", nScSaved: "Сценарий сохранён", nScLoaded: "Сценарий загружен", nImported: "Импортировано объектов: {n}.", nImportFail: "Этот файл не является сценарием Digi Qala.", nShotFail: "Скриншот недоступен.", nNomFail: "Поиск Nominatim не удался.", nFsFail: "Полноэкранный режим здесь запрещён.",
     achUnlocked: "Достижение", missionDone: "Миссия выполнена",
     st_VERIFIED: "ПРОВЕРЕННЫЕ ДАННЫЕ", st_OPEN: "ОТКРЫТЫЕ КАРТОДАННЫЕ", st_EST: "ОЦЕНОЧНЫЕ ДАННЫЕ", st_SIM: "СИМУЛЯЦИЯ", st_DEMO: "ДЕМО-ДАННЫЕ", st_UNAVAILABLE: "НЕТ ДАННЫХ", st_MODEL: "РЕЗУЛЬТАТ МОДЕЛИ", st_RULE: "НА ПРАВИЛАХ", st_PROPOSED: "ПРЕДЛОЖЕНО",
-    st_VERIFIED_d: "Из установленного официального или авторитетного источника.", st_OPEN_d: "Данные сообщества OpenStreetMap — покрытие может быть неполным.", st_EST_d: "Рассчитано по документированным, редактируемым допущениям.", st_SIM_d: "Результат детерминированной симуляции QALA, не измерение.", st_DEMO_d: "Иллюстративные данные только для демонстрации.", st_UNAVAILABLE_d: "Данных нет; ничего не выдумывается.", st_MODEL_d: "Результат модели, объединяющей источники и допущения.", st_RULE_d: "Прозрачная логика на правилах, без машинного обучения.", st_PROPOSED_d: "Гипотетический объект пользователя, не утверждённый проект.",
+    st_VERIFIED_d: "Из установленного официального или авторитетного источника.", st_OPEN_d: "Данные сообщества OpenStreetMap — покрытие может быть неполным.", st_EST_d: "Рассчитано по документированным, редактируемым допущениям.", st_SIM_d: "Результат детерминированной симуляции Digi Qala, не измерение.", st_DEMO_d: "Иллюстративные данные только для демонстрации.", st_UNAVAILABLE_d: "Данных нет; ничего не выдумывается.", st_MODEL_d: "Результат модели, объединяющей источники и допущения.", st_RULE_d: "Прозрачная логика на правилах, без машинного обучения.", st_PROPOSED_d: "Гипотетический объект пользователя, не утверждённый проект.",
     chi: "Индекс здоровья города", chiSub: "Внутренний сводный балл 0–100 (не официальный рейтинг)", vsBase: "к базовому",
     sc_transport: "Транспорт", sc_environment: "Экология", sc_infrastructure: "Инфраструктура", sc_access: "Доступность", sc_economy: "Экономика", sc_resilience: "Устойчивость",
     kPop: "Население", kTraffic: "Индекс трафика (V/C)", kSchool: "Загрузка школ", kGreen: "Зелень на человека", kBudget: "Бюджет сценария", kRisk: "Балл риска", ofCap: "от мощности", of: "из", left: "осталось", overrun: "сверх бюджета",
@@ -721,16 +745,16 @@ body.h-on #info { width: 350px }
     confirmReset: "Удалить из текущего сценария все предложенные объекты, деревья и перекрытия?", scName: "Название сценария", scDefault: "Сценарий",
     unavailable: "нет данных", unnamedRoad: "дорога без названия", road: "Дорога",
     bldOSM: "Здание OpenStreetMap", bldDemo: "Демо-здание", iCategory: "Категория", iAddress: "Адрес", iCoords: "Координаты", iHeight: "Высота", iFloors: "Этажность", iArea: "Площадь застройки", iRoad: "Ближайшая дорога", iNearby: "Ближайшие службы (по прямой)", iSource: "Источник данных",
-    iHeightNote: "Высота из поля OpenMapTiles render_height: высота или этажность OSM, иначе значение по умолчанию (5 м = по умолчанию, помечено как ОЦЕНОЧНОЕ). Объёмы упрощены и не являются архитектурными копиями.", iDemoNote: "Офлайн-демо геометрия — не реальное здание Кызылорды.", srcDemo: "Офлайн-демонстрационный набор QALA",
+    iHeightNote: "Высота из поля OpenMapTiles render_height: высота или этажность OSM, иначе значение по умолчанию (5 м = по умолчанию, помечено как ОЦЕНОЧНОЕ). Объёмы упрощены и не являются архитектурными копиями.", iDemoNote: "Офлайн-демо геометрия — не реальное здание Кызылорды.", srcDemo: "Офлайн-демонстрационный набор Digi Qala",
     bc_house: "Частный дом (демо)", bc_apartments: "Многоквартирный дом (демо)", bc_commercial: "Коммерческое (демо)", bc_public: "Общественное здание (демо)",
     lmCenter: "Кызылорда — опорная точка", lmAirport: "Аэропорт Кызылорда (KZO)",
     fc_school: "Школа", fc_kinder: "Детский сад", fc_university: "Университет / колледж", fc_education: "Учебный центр", fc_hospital: "Больница", fc_clinic: "Поликлиника", fc_health: "Здоровье", fc_pharmacy: "Аптека", fc_park: "Парк", fc_playground: "Детская площадка", fc_sport: "Спортобъект", fc_transit: "Остановка", fc_station: "Ж/д вокзал", fc_fire: "Пожарная часть", fc_government: "Акимат", fc_worship: "Место богослужения", fc_business: "Офис / банк", fc_cafe: "Кафе", fc_restaurant: "Ресторан", fc_grocery: "Продуктовый", fc_mall: "Торговый центр", fc_hotel: "Гостиница", fc_gym: "Спортзал", fc_coworking: "Коворкинг",
-    cNotOfficial: "Демонстрационная платформа: обращения хранятся только в этом браузере и НЕ отправляются в акимат.", cStatus: "Статус", cVotes: "Голоса", futNote: "Гипотетический сценарий по допущениям QALA — не официальный государственный план.", iCapacity: "Мощность",
-    ovSub: "Ваше рабочее пространство градостроителя", ovLead: "QALA 2050 — работающий цифровой двойник Кызылорды: размещайте гипотетические проекты на реальной карте и смотрите их модельное влияние на школы, трафик, зелень, бюджет и риски.", ovStart: "Начать строить", profName: "Имя планировщика", profPh: "Ваше имя (хранится только в браузере)", profile: "Профиль градостроителя", planner: "Градостроитель", level: "Уровень", weekly: "Еженедельный городской вызов", missions: "Миссии по улучшению города", misNote: "Миссии проверяются по текущему состоянию сценария.", achievements: "Достижения планирования", compMode: "Студенческий соревновательный режим", compEmpty: "Сохраните сценарии, чтобы ранжировать их по Индексу здоровья города.", compNote: "Локальный рейтинг сохранённых планов на этом устройстве.", history: "История сценариев", histEmpty: "Сохранённых сценариев пока нет.", dataQ: "Статус данных", popSrc: "База населения 316 800 — Акимат города Кызылорды (gov.kz), с подчинёнными населёнными пунктами. Перепись 2020: 242 462 в самом городе.",
+    cNotOfficial: "Демонстрационная платформа: обращения хранятся только в этом браузере и НЕ отправляются в акимат.", cStatus: "Статус", cVotes: "Голоса", futNote: "Гипотетический сценарий по допущениям Digi Qala — не официальный государственный план.", iCapacity: "Мощность",
+    ovSub: "Ваше рабочее пространство градостроителя", ovLead: "Digi Qala — работающий цифровой двойник Кызылорды: размещайте гипотетические проекты на реальной карте и смотрите их модельное влияние на школы, трафик, зелень, бюджет и риски.", ovStart: "Начать строить", profName: "Имя планировщика", profPh: "Ваше имя (хранится только в браузере)", profile: "Профиль градостроителя", planner: "Градостроитель", level: "Уровень", weekly: "Еженедельный городской вызов", missions: "Миссии по улучшению города", misNote: "Миссии проверяются по текущему состоянию сценария.", achievements: "Достижения планирования", compMode: "Студенческий соревновательный режим", compEmpty: "Сохраните сценарии, чтобы ранжировать их по Индексу здоровья города.", compNote: "Локальный рейтинг сохранённых планов на этом устройстве.", history: "История сценариев", histEmpty: "Сохранённых сценариев пока нет.", dataQ: "Статус данных", popSrc: "База населения 316 800 — Акимат города Кызылорды (gov.kz), с подчинёнными населёнными пунктами. Перепись 2020: 242 462 в самом городе.",
     mis_m1: "Улучшить доступность школ при ограниченном бюджете", misd_m1: "Добавьте школу, повысьте доступ на ≥2 п.п., капзатраты ≤10 млрд ₸.", mis_m2: "Снизить модельную нагрузку трафика без превышения бюджета", misd_m2: "Добавьте жильё, но индекс трафика не выше базового и без перерасхода.", mis_m3: "Повысить доступность зелёных зон", misd_m3: "Увеличить зелень на человека на ≥0,2 м².", mis_m4: "Создать сбалансированный жилой квартал", misd_m4: "Жильё со школой, парком и остановкой в пределах 1 км.", mis_m5: "Создать самый устойчивый сценарий 2050", misd_m5: "2050 год, ИЗГ ≥70 и доля ВИЭ ≥3%.",
     ach_first: "Первый объект", ach_five: "Пять объектов", ach_save: "Сценарий сохранён", ach_report: "Первое обращение", ach_vote: "Первый голос", ach_mayor: "Вопрос AI Акиму", ach_flood: "Изучение паводка", ach_pitch: "Питч пройден", ach_lang: "Многоязычие", ach_budget: "Бюджет выбран", ach_future: "Заглянул в будущее", ach_mission: "Миссия выполнена",
     achd_first: "Разместите первый объект.", achd_five: "Разместите пять объектов.", achd_save: "Сохраните сценарий.", achd_report: "Отправьте обращение.", achd_vote: "Проголосуйте за предложение.", achd_mayor: "Задайте вопрос AI Акиму.", achd_flood: "Запустите паводок ≥1 м.", achd_pitch: "Пройдите питч-режим.", achd_lang: "Смените язык интерфейса.", achd_budget: "Выберите бюджет.", achd_future: "Переведите шкалу на 2030+.", achd_mission: "Выполните любую миссию.",
-    citySub: "Изучение реальной географии и объектов", searchCity: "Поиск по городу", filters: "Фильтры объектов", district: "Сектор", sectorNote: "Приблизительные секторы QALA вокруг опорной точки — не административные районы.", cityHint: "Нажмите на здание, объект или ориентир на карте, чтобы увидеть информацию и качество данных.", landmarks: "Ориентиры", lmOffline: "В офлайн-режиме показаны только независимо проверенные координаты. Университет, вокзал и другие ориентиры загружаются из OpenStreetMap в живом режиме.", mapped: "Объекты на карте", osmComplete: "Полнота OpenStreetMap неоднородна; отсутствие объекта означает, что он не нанесён.",
+    citySub: "Изучение реальной географии и объектов", searchCity: "Поиск по городу", filters: "Фильтры объектов", district: "Сектор", sectorNote: "Приблизительные секторы Digi Qala вокруг опорной точки — не административные районы.", cityHint: "Нажмите на здание, объект или ориентир на карте, чтобы увидеть информацию и качество данных.", landmarks: "Ориентиры", lmOffline: "В офлайн-режиме показаны только независимо проверенные координаты. Университет, вокзал и другие ориентиры загружаются из OpenStreetMap в живом режиме.", mapped: "Объекты на карте", osmComplete: "Полнота OpenStreetMap неоднородна; отсутствие объекта означает, что он не нанесён.",
     fg_education: "Образование", fg_healthcare: "Здравоохранение", fg_residential: "Жильё", fg_business: "Бизнес", fg_transportation: "Транспорт", fg_recreation: "Отдых", fg_government: "Госорганы", fg_industrial: "Промышленность", fg_green: "Зелёные зоны",
     sec_all: "Все секторы", sec_center: "Центр", sec_north: "Север", sec_east: "Восток", sec_west: "Запад", sec_left: "Левый берег", sec_south: "Юг",
     buildSub: "Размещение гипотетических проектов на реальной карте", pickType: "Выберите тип объекта и нажмите на карту, чтобы разместить его.", placeHint: "Нажмите на карту, чтобы разместить: {ty}. Esc — стоп. Перетащите объект, R — поворот.",
@@ -777,17 +801,17 @@ body.h-on #info { width: 350px }
     m_gen_i: "Текущий Индекс здоровья города {c}.", m_gen_r: "Все показатели зависят от документированных допущений.", m_gen_alt: "Спросите о школах, жилье, бюджете, трафике, парках или 2050 годе.", m_gen_n: "Выберите одну рекомендацию и проверьте её на карте.",
     rBudgetT: "Бюджет превышен", rBudget: "Стоимость сценария превышает бюджет на {x}.", rSchoolT: "Школы переполнены", rSchool: "Модельная загрузка школ {p}; не хватает около {n} мест.", rTrafficT: "Узкое место трафика", rTraffic: "{r}: модельный V/C {v}.", rKinderT: "Доступ к детсадам", rKinder: "Только {p} жителей в 500 м от детсада.", rParkT: "Доступ к паркам", rPark: "Только {p} жителей в 500 м от парка.", rTransitT: "Охват транспортом", rTransit: "Только {p} жителей в 400 м от остановки.", rFloodT: "Угроза паводка", rFlood: "Предложенных объектов в эталонной зоне паводка 2 м: {n}.", rSolarT: "Возобновляемая энергия", rSolar: "В сценарии пока нет солнечной мощности.",
     
-    repScenario: "Отчёт по сценарию", repScenarioD: "HTML-отчёт: показатели, объекты, методология, допущения.", repBudget: "Отчёт по бюджету", repBudgetD: "CSV со структурой затрат по объектам.", repCitizen: "Обращения горожан", repCitizenD: "Обезличенный CSV (без фото, округлённые координаты).", repJson: "Файл сценария", repJsonD: "JSON для обмена или резервной копии.", repShot: "Скриншот карты", repShotD: "PNG текущего вида карты с атрибуцией.", repMethod: "Методология", repMethodD: "Формулы, веса и редактируемые допущения.", repImport: "Импорт сценария", repImportD: "Загрузить JSON-файл QALA 2050.", repNote: "Отчёты содержат результаты модели и допущения, а не официальную статистику.", repFooter: "Создано демонстрационной платформой QALA 2050", repDisclaimer: "Все показатели — результаты модели на основе документированных допущений и открытых картоданных. Это не официальная статистика, прогноз или разрешение.",
+    repScenario: "Отчёт по сценарию", repScenarioD: "HTML-отчёт: показатели, объекты, методология, допущения.", repBudget: "Отчёт по бюджету", repBudgetD: "CSV со структурой затрат по объектам.", repCitizen: "Обращения горожан", repCitizenD: "Обезличенный CSV (без фото, округлённые координаты).", repJson: "Файл сценария", repJsonD: "JSON для обмена или резервной копии.", repShot: "Скриншот карты", repShotD: "PNG текущего вида карты с атрибуцией.", repMethod: "Методология", repMethodD: "Формулы, веса и редактируемые допущения.", repImport: "Импорт сценария", repImportD: "Загрузить JSON-файл Digi Qala.", repNote: "Отчёты содержат результаты модели и допущения, а не официальную статистику.", repFooter: "Создано демонстрационной платформой Digi Qala", repDisclaimer: "Все показатели — результаты модели на основе документированных допущений и открытых картоданных. Это не официальная статистика, прогноз или разрешение.",
     setSub: "Язык, карта, данные и методология", language: "Язык", mapTheme: "Тема карты", night: "Ночь", day: "День", presenter: "Основатель / докладчик", forceOffline: "Всегда использовать офлайн-демо", moderator: "Режим модератора Голоса горожан (демо)", satUrl: "Лицензированные спутниковые тайлы (XYZ URL, необязательно)", satNote: "Добавляйте только снимки, на которые у вас есть лицензия. Работает в живом режиме.", satBad: "Введите https URL с {z}, {x} и {y}.", satLite: "Спутниковые снимки требуют живой карты.", clearData: "Очистить все локальные данные", confirmClear: "Удалить сценарии, обращения и настройки, сохранённые в этом браузере?", popChanged: "База населения изменена — все показатели пересчитаны.",
     methodology: "Методология", methIntro: "Все результаты получены одним детерминированным движком (js/engine.js) с ограниченными формулами и защитой от деления на ноль. Каждое допущение ниже можно изменить.",
     f1: "Жители = квартиры × размер домохозяйства (3,4)", f2: "Квартиры = площадь × 0,78 ÷ 65 м²", f3: "Спрос на школы = население × доля школьного возраста; загрузка = спрос ÷ мощность", f4: "Доступ = жители с (расстояние по прямой × 1,3) ≤ порог ÷ все жители", f5: "Зелень на человека = зелёная площадь ÷ население", f6: "Стоимость = площадь здания или участка × удельная стоимость; + 10% резерв", f7: "Пиковые поездки = квартиры × 0,45 + раб. места × 0,30, распределение по 1/(d+300)²", f8: "V/C = нагрузка участка ÷ (полосы × 900 авт/ч); индекс = средневзвешенный по нагрузке", f9: "Вода = население × 180 л/сут; электроэнергия = население × 1 400 кВт·ч + нежилая площадь × 150 кВт·ч/м²", f10: "CO₂ = (электроэнергия − солнце) × 0,6 т/МВт·ч + население × 2,2 т", f11: "Зона паводка = подъём воды ÷ 0,004 м/м (учебный прокси)",
-    chiWeights: "Веса Индекса здоровья города", chiFormula: "ИЗГ = 0,20·Транспорт + 0,20·Экология + 0,20·Инфраструктура + 0,15·Доступность + 0,15·Экономика + 0,10·Устойчивость; каждая категория ограничена 0–100.", chiNotOfficial: "Индекс здоровья города — внутренний балл QALA, а не официальный рейтинг.", assumptions: "Допущения", statusLegend: "Метки статуса данных",
+    chiWeights: "Веса Индекса здоровья города", chiFormula: "ИЗГ = 0,20·Транспорт + 0,20·Экология + 0,20·Инфраструктура + 0,15·Доступность + 0,15·Экономика + 0,10·Устойчивость; каждая категория ограничена 0–100.", chiNotOfficial: "Индекс здоровья города — внутренний балл Digi Qala, а не официальный рейтинг.", assumptions: "Допущения", statusLegend: "Метки статуса данных",
     a_popBase: "База населения", a_hhSize: "Размер домохозяйства", a_schoolShare: "Доля школьного возраста", a_preschoolShare: "Доля дошкольников", a_schoolCapRatio: "Коэф. мощности школ", a_kinderCapRatio: "Коэф. мощности детсадов", a_bedNeed: "Нужно коек", a_bedBase: "Есть коек", a_waterLpcd: "Вода на человека в сутки", a_waterSupplyRatio: "Коэф. водоснабжения", a_elecKwhCap: "Электроэнергия на человека в год", a_gridEF: "Коэф. выбросов сети", a_nonElecCO2Cap: "Неэлектрический CO₂ на человека", a_solarYield: "Выработка солнца", a_resVehPerUnit: "Пиковые поездки на квартиру", a_jobVehPerJob: "Пиковые поездки на рабочее место", a_laneCap: "Пропускная способность полосы", a_greenTarget: "Ориентир зелени", a_treeCanopy: "Крона дерева", a_detour: "Коэф. пешего обхода", a_contingency: "Резерв", a_floodSlope: "Допущенный уклон местности", a_wageKZT: "Средняя зарплата в месяц",
-    about: "О проекте и атрибуция", aboutTxt: "QALA 2050 — AI-платформа цифрового двойника города. Прототип университетского стартапа. Картографические данные © участники OpenStreetMap, лицензия Open Database License. Векторные тайлы — OpenFreeMap. Отрисовка — MapLibre GL JS.",
-    bmSub: "Настраиваемая гипотетическая модель выручки", bmNote: "Все цены, количество клиентов и выручка — гипотезы. У QALA 2050 пока нет платящих клиентов, контрактов или инвесторов.", segments: "Сегменты клиентов", seg_mun: "Акиматы", seg_con: "Строительные компании", seg_dev: "Девелоперы", seg_inv: "Инвесторы", seg_ent: "Предприниматели", seg_uni: "Университеты", seg_plan: "Градостроительные организации", seg_res: "Жители",
+    about: "О проекте и атрибуция", aboutTxt: "Digi Qala — AI-платформа цифрового двойника города. Прототип университетского стартапа. Картографические данные © участники OpenStreetMap, лицензия Open Database License. Векторные тайлы — OpenFreeMap. Отрисовка — MapLibre GL JS.",
+    bmSub: "Настраиваемая гипотетическая модель выручки", bmNote: "Все цены, количество клиентов и выручка — гипотезы. У Digi Qala пока нет платящих клиентов, контрактов или инвесторов.", segments: "Сегменты клиентов", seg_mun: "Акиматы", seg_con: "Строительные компании", seg_dev: "Девелоперы", seg_inv: "Инвесторы", seg_ent: "Предприниматели", seg_uni: "Университеты", seg_plan: "Градостроительные организации", seg_res: "Жители",
     pricing: "Цены (редактируемые)", tierFree: "Бесплатный тариф для жителей", tierEnt: "Предприниматель PRO", tierCon: "Строительная компания PRO", tierMun: "Лицензия акимата", tierUni: "Лицензия университета", tierCustom: "Индивидуальная аналитика", free: "бесплатно", munRange: "предлагаемый диапазон лицензии акимата: 5–20 млн ₸/год", custCounts: "Гипотетическое число клиентов", yrN: "Год {n}", revScenario: "Иллюстративный сценарий выручки", revNote: "Только иллюстрация: гипотетическое число клиентов × настраиваемые цены. Не реальные продажи.",
     gtm: "Этапы выхода на рынок", ph1: "Этап 1 — рабочий MVP Кызылорды", ph2: "Этап 2 — проверка университетом и местными экспертами", ph3: "Этап 3 — предлагаемый муниципальный пилот", ph4: "Этап 4 — расширение на другие города Казахстана", ph5: "Этап 5 — рынки Центральной Азии", ph6: "Этап 6 — международная локализация",
-    competitors: "Конкурентная среда", cmpType: "Продукт", cmpScen: "Сценарное планирование", cmpLang: "Языки", cmpCit: "Участие горожан", cmpData: "База данных", cq_type: "Веб-цифровой двойник + симуляция для средних городов Казахстана", ca_type: "Веб-система 3D сценарного планирования (часть ArcGIS)", ch_type: "Городские 3D-модели (цифровой двойник), открытые данные", cq_scen: "жильё, службы, трафик, бюджет, риски", ca_scen: "зонирование, землепользование, сценарии развития", ch_scen: "анализы вроде атласа энергии и климата", ca_lang: "казахский не проверен", ch_lang: "финский / английский сайт", cq_cit: "встроенные обращения на карте и голосование", ca_cit: "вовлечение через ArcGIS Hub", ch_cit: "платформа для жителей в пилоте Каласатама", cq_data: "OpenStreetMap + редактируемые допущения", ca_data: "авторитетные ГИС-данные заказчика", ch_data: "меш по аэрофото и модели CityGML", compSrc: "Источники", positioning: "QALA 2050 позиционируется через доступную цену, казахский/русский/английский интерфейс, участие горожан и комплексное сценарное планирование — не как первый или единственный цифровой двойник.",
+    competitors: "Конкурентная среда", cmpType: "Продукт", cmpScen: "Сценарное планирование", cmpLang: "Языки", cmpCit: "Участие горожан", cmpData: "База данных", cq_type: "Веб-цифровой двойник + симуляция для средних городов Казахстана", ca_type: "Веб-система 3D сценарного планирования (часть ArcGIS)", ch_type: "Городские 3D-модели (цифровой двойник), открытые данные", cq_scen: "жильё, службы, трафик, бюджет, риски", ca_scen: "зонирование, землепользование, сценарии развития", ch_scen: "анализы вроде атласа энергии и климата", ca_lang: "казахский не проверен", ch_lang: "финский / английский сайт", cq_cit: "встроенные обращения на карте и голосование", ca_cit: "вовлечение через ArcGIS Hub", ch_cit: "платформа для жителей в пилоте Каласатама", cq_data: "OpenStreetMap + редактируемые допущения", ca_data: "авторитетные ГИС-данные заказчика", ch_data: "меш по аэрофото и модели CityGML", compSrc: "Источники", positioning: "Digi Qala позиционируется через доступную цену, казахский/русский/английский интерфейс, участие горожан и комплексное сценарное планирование — не как первый или единственный цифровой двойник.",
     ps0b: "AI-платформа цифрового двойника для Кызылорды.", ps1h: "Полёт к Кызылорде", ps1b: "Реальный город на Сырдарье по открытым геоданным.", ps2h: "Цифровой двойник в 3D", ps2b: "Контуры зданий подняты до доступных высот. Всё, что вы видите, кликабельно.", ps3h: "Проблема планирования", ps3b: "Базовая модель: загрузка школ {s}, доступ к паркам {c}, индекс трафика {tr}. Красные точки — жители вне пешей доступности школы.", ps4h: "Гипотетический жилой комплекс", ps4b: "12 этажей, около 690 квартир — размещён на реальной карте и проверен на конфликты.", ps5h: "Модельное влияние", ps5b: "+{pop} жителей. Местная загрузка школ (800 м): {s0} → {s1}. Местный трафик: {t0} → {t1}. Стоимость {cost}.", ps6h: "Добавляем школу, парк и остановки", ps6b: "Службы размещаются рядом с новым жильём в той же очереди.", ps7h: "Показатели пересчитаны", ps7b: "Загрузка школ {s1} → {s2} · доступ к паркам {p1} → {p2} · к транспорту {b1} → {b2}.", ps8h: "До / после", ps8b: "Одно общее состояние сценария: карта, графики и рекомендации всегда согласованы.", ps9h: "Бизнес-модель и дорожная карта", ps9b: "Бесплатно для жителей, PRO для бизнеса, лицензии для акиматов и университетов.", ps10h: "Увидеть будущее города до его строительства", ps10b: "Приглашаем акиматы, университеты и инвесторов к сотрудничеству.",
     pcBase: "Базовый", pcRes: "+ жильё", pcImp: "+ службы", pitchRes: "Гипотетический жилой комплекс", pitchNote: "Окрестность 800 м. Гипотетический демонстрационный сценарий; значения — результаты модели.",
     
@@ -798,8 +822,8 @@ body.h-on #info { width: 350px }
 
   const X = {
     en: { labName: "Urban Lab", ng_city: "City analysis", ng_plan: "Planning tools", ng_comm: "Community", ng_pres: "Project", uiTheme: "Light / dark theme", profileT: "Profile", scLabel: "Scenario", collapseKpi: "City indicators",
-      ovHead: "Test the city’s tomorrow today", ovText: "QALA 2050 is a digital city lab for modelling changes in Kyzylorda on the map.", act1: "Add a project to the map", act1d: "Place a school, housing, park or road and see its modelled effect.", act2: "Analyse a city problem", act2d: "Find areas far from schools, clinics, parks and bus stops.", act3: "Start Pitch Mode", act3d: "A guided 2- or 3-minute demonstration for the jury.",
-      snapTitle: "Today’s city snapshot", snapNote: "Values come from the QALA calculation engine with the current scenario. They are model results, not official statistics.", snapSchool: "School accessibility", snapGreen: "Green space per person", snapTraffic: "Traffic load", snapBudget: "Scenario budget used", moreOv: "Your progress",
+      ovHead: "Test the city’s tomorrow today", ovText: "Digi Qala is a digital city lab for modelling changes in Kyzylorda on the map.", act1: "Add a project to the map", act1d: "Place a school, housing, park or road and see its modelled effect.", act2: "Analyse a city problem", act2d: "Find areas far from schools, clinics, parks and bus stops.", act3: "Start Pitch Mode", act3d: "A guided 2- or 3-minute demonstration for the jury.",
+      snapTitle: "Today’s city snapshot", snapNote: "Values come from the Digi Qala calculation engine with the current scenario. They are model results, not official statistics.", snapSchool: "School accessibility", snapGreen: "Green space per person", snapTraffic: "Traffic load", snapBudget: "Scenario budget used", moreOv: "Your progress",
       sh_housing: "Housing", sh_education: "Education", sh_health: "Health", sh_green: "Green space & sport", sh_mobility: "Mobility", sh_energy: "Energy & water", sh_other: "Business & industry", shelf: "Project shelf", shelfHint: "Pick a project from the shelf, then click the map.",
       ck_title: "Placement checklist", ck_budget: "Budget impact", ck_near: "Nearby services", ck_conf: "Possible conflicts", ck_impact: "Modelled impact", ck_params: "Project parameters", ck_share: "{p} of the scenario budget", ck_after: "Remaining after reserve: {x}", ck_life: "Lifecycle cost over {y} years: {x}", ck_more: "All modelled indicators",
       tx_low: "Roads flow freely: little congestion even at peak hour.", tx_mod: "Moderate load: traffic may slow down on main streets at peak hour.", tx_high: "High load: congestion is modelled on several streets.", tx_crit: "Critical: on some streets demand exceeds capacity.", tx_worst: "Busiest link: {r} — demand is {p} of its capacity.", tx_level: "Level",
@@ -812,8 +836,8 @@ body.h-on #info { width: 350px }
       arch_rep: "Reports", arch_data: "Data files", arch_map: "Map images", arch_method: "Methodology", fileDl: "Download",
       pitchTip: "← → steps · Space pause · Esc exit" },
     kk: { labName: "Urban Lab", ng_city: "Қаланы талдау", ng_plan: "Жоспарлау құралдары", ng_comm: "Қоғамдастық", ng_pres: "Жоба", uiTheme: "Ашық / қараңғы тақырып", profileT: "Профиль", scLabel: "Сценарий", collapseKpi: "Қала көрсеткіштері",
-      ovHead: "Қаланың ертеңін бүгін сынап көр", ovText: "QALA 2050 — Қызылордадағы өзгерістерді картада модельдеуге арналған цифрлық қала зертханасы.", act1: "Жобаны картаға қосу", act1d: "Мектеп, тұрғын үй, саябақ не жол қойып, модельдік әсерін көріңіз.", act2: "Қала мәселесін талдау", act2d: "Мектеп, емхана, саябақ пен аялдамадан алыс аудандарды табыңыз.", act3: "Питч режимін бастау", act3d: "Жюриге арналған 2 не 3 минуттық көрсетілім.",
-      snapTitle: "Қаланың бүгінгі суреті", snapNote: "Мәндер ағымдағы сценарий бойынша QALA есептеу қозғалтқышынан алынады. Бұл — модель нәтижесі, ресми статистика емес.", snapSchool: "Мектепке қолжетімділік", snapGreen: "Бір адамға жасыл аумақ", snapTraffic: "Көлік жүктемесі", snapBudget: "Сценарий бюджетінің жұмсалғаны", moreOv: "Сіздің жетістігіңіз",
+      ovHead: "Қаланың ертеңін бүгін сынап көр", ovText: "Digi Qala — Қызылордадағы өзгерістерді картада модельдеуге арналған цифрлық қала зертханасы.", act1: "Жобаны картаға қосу", act1d: "Мектеп, тұрғын үй, саябақ не жол қойып, модельдік әсерін көріңіз.", act2: "Қала мәселесін талдау", act2d: "Мектеп, емхана, саябақ пен аялдамадан алыс аудандарды табыңыз.", act3: "Питч режимін бастау", act3d: "Жюриге арналған 2 не 3 минуттық көрсетілім.",
+      snapTitle: "Қаланың бүгінгі суреті", snapNote: "Мәндер ағымдағы сценарий бойынша Digi Qala есептеу қозғалтқышынан алынады. Бұл — модель нәтижесі, ресми статистика емес.", snapSchool: "Мектепке қолжетімділік", snapGreen: "Бір адамға жасыл аумақ", snapTraffic: "Көлік жүктемесі", snapBudget: "Сценарий бюджетінің жұмсалғаны", moreOv: "Сіздің жетістігіңіз",
       sh_housing: "Тұрғын үй", sh_education: "Білім", sh_health: "Денсаулық", sh_green: "Жасыл аймақ және спорт", sh_mobility: "Көлік", sh_energy: "Энергия және су", sh_other: "Бизнес және өндіріс", shelf: "Жобалар сөресі", shelfHint: "Сөреден жобаны таңдап, картаны басыңыз.",
       ck_title: "Орналастыру тізімі", ck_budget: "Бюджетке әсері", ck_near: "Жақын қызметтер", ck_conf: "Ықтимал қайшылықтар", ck_impact: "Модельдік әсер", ck_params: "Жоба параметрлері", ck_share: "сценарий бюджетінің {p}", ck_after: "Резервтен кейінгі қалдық: {x}", ck_life: "{y} жылдағы өмірлік цикл құны: {x}", ck_more: "Барлық модельдік көрсеткіштер",
       tx_low: "Жолдар еркін: шың сағатында да кептеліс аз.", tx_mod: "Орташа жүктеме: шың сағатында негізгі көшелерде қозғалыс баяулауы мүмкін.", tx_high: "Жоғары жүктеме: бірнеше көшеде кептеліс модельденді.", tx_crit: "Сыни: кей көшелерде сұраныс өткізу қабілетінен асады.", tx_worst: "Ең жүктелген жол: {r} — сұраныс өткізу қабілетінің {p}.", tx_level: "Деңгей",
@@ -826,8 +850,8 @@ body.h-on #info { width: 350px }
       arch_rep: "Есептер", arch_data: "Дерек файлдары", arch_map: "Карта суреттері", arch_method: "Әдістеме", fileDl: "Жүктеу",
       pitchTip: "← → қадамдар · Space кідірту · Esc шығу" },
     ru: { labName: "Urban Lab", ng_city: "Анализ города", ng_plan: "Инструменты планирования", ng_comm: "Сообщество", ng_pres: "Проект", uiTheme: "Светлая / тёмная тема", profileT: "Профиль", scLabel: "Сценарий", collapseKpi: "Показатели города",
-      ovHead: "Проверьте завтрашний город уже сегодня", ovText: "QALA 2050 — цифровая городская лаборатория для моделирования изменений в Кызылорде на карте.", act1: "Добавить проект на карту", act1d: "Поставьте школу, жильё, парк или дорогу и посмотрите модельный эффект.", act2: "Проанализировать проблему города", act2d: "Найдите районы далеко от школ, поликлиник, парков и остановок.", act3: "Начать питч-режим", act3d: "Демонстрация для жюри на 2 или 3 минуты.",
-      snapTitle: "Город сегодня", snapNote: "Значения берутся из расчётного движка QALA для текущего сценария. Это результаты модели, а не официальная статистика.", snapSchool: "Доступность школ", snapGreen: "Зелень на человека", snapTraffic: "Нагрузка трафика", snapBudget: "Использовано бюджета сценария", moreOv: "Ваш прогресс",
+      ovHead: "Проверьте завтрашний город уже сегодня", ovText: "Digi Qala — цифровая городская лаборатория для моделирования изменений в Кызылорде на карте.", act1: "Добавить проект на карту", act1d: "Поставьте школу, жильё, парк или дорогу и посмотрите модельный эффект.", act2: "Проанализировать проблему города", act2d: "Найдите районы далеко от школ, поликлиник, парков и остановок.", act3: "Начать питч-режим", act3d: "Демонстрация для жюри на 2 или 3 минуты.",
+      snapTitle: "Город сегодня", snapNote: "Значения берутся из расчётного движка Digi Qala для текущего сценария. Это результаты модели, а не официальная статистика.", snapSchool: "Доступность школ", snapGreen: "Зелень на человека", snapTraffic: "Нагрузка трафика", snapBudget: "Использовано бюджета сценария", moreOv: "Ваш прогресс",
       sh_housing: "Жильё", sh_education: "Образование", sh_health: "Здоровье", sh_green: "Зелёные зоны и спорт", sh_mobility: "Транспорт", sh_energy: "Энергия и вода", sh_other: "Бизнес и производство", shelf: "Полка проектов", shelfHint: "Выберите проект на полке и нажмите на карту.",
       ck_title: "Чек-лист размещения", ck_budget: "Влияние на бюджет", ck_near: "Ближайшие службы", ck_conf: "Возможные конфликты", ck_impact: "Модельный эффект", ck_params: "Параметры проекта", ck_share: "{p} бюджета сценария", ck_after: "Остаток после резерва: {x}", ck_life: "Стоимость жизненного цикла за {y} лет: {x}", ck_more: "Все модельные показатели",
       tx_low: "Дороги свободны: даже в час пик заторов мало.", tx_mod: "Средняя нагрузка: в час пик на главных улицах движение может замедляться.", tx_high: "Высокая нагрузка: на нескольких улицах смоделированы заторы.", tx_crit: "Критично: на некоторых улицах спрос превышает пропускную способность.", tx_worst: "Самый загруженный участок: {r} — спрос составляет {p} пропускной способности.", tx_level: "Уровень",
@@ -872,7 +896,7 @@ body.h-on #info { width: 350px }
     model: s('<path d="M12 1v22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>'),
     present: s('<rect x="2" y="3" width="20" height="13" rx="2"/><path d="M8 21l4-5 4 5"/><path d="M9 8l5 2.5L9 13z"/>'),
     settings: s('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),
-    logo: '<svg viewBox="0 0 48 48" width="40" height="40" aria-hidden="true"><rect x="3.5" y="4" width="41" height="40.5" rx="7" fill="var(--paper2,#f4efe6)" stroke="var(--ink,#23272f)" stroke-width="1.6"/><path d="M9.5 16.2c9.6-.6 19.3.3 29.2-.4M9.2 25.4c9.9.4 19.6-.5 29.6.2M9.8 34.3c9.4-.3 19 .4 28.8-.3" stroke="var(--ink,#23272f)" stroke-width="1.3" fill="none" stroke-linecap="round" opacity=".55"/><path d="M17.1 9.6c-.5 9.6.4 19.4-.2 29.2M26.4 9.3c.4 9.9-.5 19.6.1 29.6M35.2 9.8c-.3 9.4.5 19-.2 28.8" stroke="var(--ink,#23272f)" stroke-width="1.3" fill="none" stroke-linecap="round" opacity=".55"/><rect x="18.6" y="17.6" width="6.4" height="6.6" rx="1" fill="var(--cobalt,#2244a8)"/><rect x="27.8" y="26.8" width="6" height="6" rx="1" fill="var(--terra,#c8643b)"/><path d="M7 40.5c6-3 11-1.4 16.4-2.6 5.6-1.3 10.4-3.9 18.6-1.8" stroke="var(--cobalt,#2244a8)" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>'
+    logo: '<img class="logo-img" src="data:image/jpeg;base64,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" width="40" height="40" alt="Digi Qala" decoding="async">',
 
   };
 })(window);
@@ -1476,7 +1500,10 @@ way["waterway"="river"](${b});out geom qt;`;
         const parts = []; let cur = [coords[0]], L = 0;
         for (let i = 1; i < coords.length; i++) { L += E.distLL(coords[i - 1], coords[i]); cur.push(coords[i]); if (L > 1000 && i < coords.length - 1) { parts.push(cur); cur = [coords[i]]; L = 0; } }
         parts.push(cur);
-        parts.forEach((c, k) => { if (c.length > 1) roads.push({ id: 'w' + el.id + '-' + k, name: nm(t), cls: t.highway, lanes: +t.lanes || 0, bridge: t.bridge === 'yes', coords: c, osm: el.id }); });
+        // one-way streets (OSM oneway / roundabouts) and posted speed, used by Көлік AI routing
+        const ow = ['yes', '1', 'true'].includes(t.oneway) ? 1 : ['-1', 'reverse'].includes(t.oneway) ? -1 : (t.junction === 'roundabout' || t.junction === 'circular') && t.oneway !== 'no' ? 1 : 0;
+        const ms = parseInt(t.maxspeed, 10) || 0;
+        parts.forEach((c, k) => { if (c.length > 1) roads.push({ id: 'w' + el.id + '-' + k, name: nm(t), cls: t.highway, lanes: +t.lanes || 0, bridge: t.bridge === 'yes', coords: c, osm: el.id, oneway: ow, maxspeed: ms }); });
         continue;
       }
       if (el.type === 'way' && t.waterway === 'river' && el.geometry) { rivers.push({ name: nm(t), ll: el.geometry.map(g => [g.lon, g.lat]) }); continue; }
@@ -1719,6 +1746,14 @@ way["waterway"="river"](${b});out geom qt;`;
         if (f.t === 'ln') { c.strokeStyle = '#c8643b'; c.lineWidth = 2; c.setLineDash([6, 4]); c.beginPath(); f.xy.forEach((q, i) => { const p = this.proj(q[0], q[1]); i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]); }); c.stroke(); c.setLineDash([]); }
         else { const p = this.proj(f.xy[0], f.xy[1]); c.fillStyle = '#c8643b'; c.beginPath(); c.arc(p[0], p[1], 4, 0, 7); c.fill(); }
       }
+      if (this.visible('route')) {   // Көлік AI route
+        const line = (f, col, w, dash) => { c.strokeStyle = col; c.lineWidth = w; c.setLineDash(dash || []); c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); f.xy.forEach((q, i) => { const p = this.proj(q[0], q[1]); i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]); }); c.stroke(); c.setLineDash([]); };
+        const R = this.data.route || [];
+        for (const f of R) if (f.t === 'ln' && f.P.kind === 'short') line(f, '#475569', 3.5, [7, 6]);
+        for (const f of R) if (f.t === 'ln' && f.P.kind === 'best') { line(f, '#ffffff', 9); line(f, '#1d4ed8', 5.5); }
+        for (const f of R) if (f.t === 'ln' && f.P.kind === 'access') line(f, '#1d4ed8', 1.8, [3, 4]);
+        for (const f of R) if (f.t === 'pt') { const p = this.proj(f.xy[0], f.xy[1]); c.fillStyle = f.P.color || '#1d4ed8'; c.strokeStyle = '#fff'; c.lineWidth = 2.5; c.beginPath(); c.arc(p[0], p[1], 10, 0, 7); c.fill(); c.stroke(); c.fillStyle = '#fff'; c.font = '700 12px "Golos Text", Inter, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(f.P.label || '', p[0], p[1] + 0.5); c.textBaseline = 'alphabetic'; }
+      }
       // labels
       c.font = '600 12px "Golos Text", Inter, system-ui, sans-serif'; c.textAlign = 'center'; c.lineJoin = 'round';
       const lbl = (id, minZ) => { if (!this.visible(id) || this.v.zoom < minZ) return; for (const f of this.data[id] || []) if (f.t === 'pt' && f.P.label) { const p = this.proj(f.xy[0], f.xy[1], f.P.z || 0); if (p[0] < 0 || p[0] > this.W || p[1] < 0 || p[1] > this.H) continue; c.strokeStyle = T.halo; c.lineWidth = 3.5; c.strokeText(f.P.label, p[0], p[1] - 10); c.fillStyle = f.P.lc || T.text; c.fillText(f.P.label, p[0], p[1] - 10); } };
@@ -1843,7 +1878,7 @@ way["waterway"="river"](${b});out geom qt;`;
       for (const id of this.layersBy('building')) m.setLayoutProperty(id, 'visibility', 'none');
       const firstSymbol = (st.layers.find(l => l.type === 'symbol') || {}).id;
       const src = id => m.addSource(id, { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
-      ['heat', 'flood', 'gaps', 'traffic', 'future', 'proposals', 'sel', 'trees', 'fac', 'citizen', 'landmarks', 'measure', 'vehicles'].forEach(src);
+      ['heat', 'flood', 'gaps', 'traffic', 'future', 'proposals', 'sel', 'trees', 'fac', 'citizen', 'landmarks', 'measure', 'vehicles', 'route'].forEach(src);
       m.addLayer({ id: 'q-heat', type: 'fill', source: 'heat', paint: { 'fill-color': ['get', 'color'], 'fill-opacity': ['coalesce', ['get', 'opacity'], 0.4] } }, firstSymbol);
       m.addLayer({ id: 'q-flood', type: 'fill', source: 'flood', paint: { 'fill-color': ['coalesce', ['get', 'color'], '#3b82f6'], 'fill-opacity': ['coalesce', ['get', 'opacity'], 0.4] } }, firstSymbol);
       m.addLayer({ id: 'q-traffic', type: 'line', source: 'traffic', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['get', 'color'], 'line-width': ['interpolate', ['exponential', 1.6], ['zoom'], 11, 2, 14, 5, 17, 12], 'line-opacity': 0.92 } }, firstSymbol);
@@ -1867,7 +1902,15 @@ way["waterway"="river"](${b});out geom qt;`;
       const font = ((st.layers.find(l => l.layout && l.layout['text-font']) || {}).layout || {})['text-font'] || ['Noto Sans Regular'];
       const lbl = (id, minz) => m.addLayer({ id: 'q-' + id + '-lbl', type: 'symbol', source: id, minzoom: minz, layout: { 'text-field': ['coalesce', ['get', 'label'], ''], 'text-font': font, 'text-size': 12, 'text-offset': [0, -1.3], 'text-anchor': 'bottom', 'text-optional': true }, paint: { 'text-color': '#23272f', 'text-halo-color': '#f4efe6', 'text-halo-width': 1.6 } });
       lbl('landmarks', 9); lbl('fac', 15); lbl('proposals', 14);
-      this.ids = { heat: ['q-heat'], flood: ['q-flood'], traffic: ['q-traffic'], gaps: ['q-gaps'], buildings: ['q-3d'], future: ['q-future'], proposals: ['q-proposals', 'q-proposals-lbl'], sel: ['q-sel'], trees: ['q-trees'], fac: ['q-fac', 'q-fac-lbl'], citizen: ['q-citizen'], landmarks: ['q-landmarks', 'q-landmarks-lbl'], measure: ['q-measure-l', 'q-measure-p'], vehicles: ['q-vehicles'] };
+      // Көлік AI route: shortest-distance route dashed grey, recommended route cobalt with a white casing, A/B markers
+      const kind = (k) => ['==', ['get', 'kind'], k], rw = (w) => ['interpolate', ['linear'], ['zoom'], 11, w * 0.55, 15, w, 18, w * 1.6];
+      m.addLayer({ id: 'q-route-short', type: 'line', source: 'route', filter: kind('short'), layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#475569', 'line-width': rw(4), 'line-dasharray': [1.2, 1.4], 'line-opacity': 0.9 } });
+      m.addLayer({ id: 'q-route-case', type: 'line', source: 'route', filter: kind('best'), layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#ffffff', 'line-width': rw(10) } });
+      m.addLayer({ id: 'q-route', type: 'line', source: 'route', filter: kind('best'), layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#1d4ed8', 'line-width': rw(6) } });
+      m.addLayer({ id: 'q-route-acc', type: 'line', source: 'route', filter: kind('access'), paint: { 'line-color': '#1d4ed8', 'line-width': 2, 'line-dasharray': [1, 1.5] } });
+      m.addLayer({ id: 'q-route-pt', type: 'circle', source: 'route', filter: ['==', ['geometry-type'], 'Point'], paint: { 'circle-color': ['get', 'color'], 'circle-radius': 11, 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 2.5 } });
+      m.addLayer({ id: 'q-route-lbl', type: 'symbol', source: 'route', filter: ['==', ['geometry-type'], 'Point'], layout: { 'text-field': ['get', 'label'], 'text-font': font, 'text-size': 12, 'text-allow-overlap': true, 'text-ignore-placement': true }, paint: { 'text-color': '#ffffff' } });
+      this.ids = { route: ['q-route-short', 'q-route-case', 'q-route', 'q-route-acc', 'q-route-pt', 'q-route-lbl'], heat: ['q-heat'], flood: ['q-flood'], traffic: ['q-traffic'], gaps: ['q-gaps'], buildings: ['q-3d'], future: ['q-future'], proposals: ['q-proposals', 'q-proposals-lbl'], sel: ['q-sel'], trees: ['q-trees'], fac: ['q-fac', 'q-fac-lbl'], citizen: ['q-citizen'], landmarks: ['q-landmarks', 'q-landmarks-lbl'], measure: ['q-measure-l', 'q-measure-p'], vehicles: ['q-vehicles'] };
       // remember original paint for day/night switching
       for (const l of st.layers) {
         if (l.id.startsWith('q-')) continue; const p = l.paint || {};
@@ -2472,7 +2515,7 @@ way["waterway"="river"](${b});out geom qt;`;
   Q.levelChip = v => { const l = Q.trafficLevel(v); return `<span class="lvl-chip lv-${l}">${esc(t({ low: 'cLow', mod: 'cMod', high: 'cHigh', crit: 'cCrit' }[l]))}</span>`; };
   V.overview = {
     sub: 'ovSub',
-    form: () => `<section class="hero"><p class="eyebrow">QALA 2050 · ${esc(t('labName'))}</p><h1>${esc(t('ovHead'))}</h1><p class="lead">${esc(t('ovText'))}</p>
+    form: () => `<section class="hero"><p class="eyebrow">Digi Qala · ${esc(t('labName'))}</p><h1>${esc(t('ovHead'))}</h1><p class="lead">${esc(t('ovText'))}</p>
       <div class="acts">
         <button class="act" data-go="build"><span class="act-ic">${G.QIcons.build}</span><b>${esc(t('act1'))}</b><span>${esc(t('act1d'))}</span></button>
         <button class="act" data-go="infra"><span class="act-ic">${G.QIcons.analyse}</span><b>${esc(t('act2'))}</b><span>${esc(t('act2d'))}</span></button>
@@ -3647,7 +3690,7 @@ way["highway"](${N});out body geom qt;
     const plots = chosen.map((x, i) => ({
       id: 'Т-' + String(i + 1).padStart(2, '0'), status: x.status, reason: x.reason,
       xy: x.ring, ll: Geo.close(x.ring).map(Geo.toLL), c: x.c, cll: Geo.toLL(x.c), area: Math.round(Geo.area(x.ring)), theta,
-      source: 'Модельдік телім · QALA 2050 (' + RULES_VERSION + ')'
+      source: 'Модельдік телім · Digi Qala (' + RULES_VERSION + ')'
     }));
     const cll = vac.length ? Geo.toLL(Geo.centroid(vac.map((x) => x.c))) : C.district.focus;
     return { plots, theta, center: cll, stats: { cells: cells.length, vacant: cells.filter((x) => x.status === 'vacant').length, occupied: cells.filter((x) => x.status === 'occupied').length, unavailable: cells.filter((x) => x.status === 'unavailable').length }, rules: RULES_VERSION, osmBase: D.meta.osmBase };
@@ -3953,7 +3996,7 @@ way["highway"](${N});out body geom qt;
   function selectProposal(p, opts) {
     const plot = plotById(p.hPlot); if (!plot) return;
     const d = E.derive(p, E.mergeA(Q.S.assumptions));
-    select({ kind: 'proposal', id: p.id, prop: p, plot, d, cats: A.CORE, title: (p.name || 'Жобаланған үй') , area: plot.area, floors: d.floors, units: Math.round(d.units), score: plot.score, dataStatus: 'Жобаланған үй — модель (QALA 2050 құрылыс симуляторы), телім мәртебесі модельдік' }, plot.c, opts);
+    select({ kind: 'proposal', id: p.id, prop: p, plot, d, cats: A.CORE, title: (p.name || 'Жобаланған үй') , area: plot.area, floors: d.floors, units: Math.round(d.units), score: plot.score, dataStatus: 'Жобаланған үй — модель (Digi Qala құрылыс симуляторы), телім мәртебесі модельдік' }, plot.c, opts);
   }
 
   /* ---------- placement (validated, becomes an «apartment» proposal of the simulator) ---------- */
@@ -4258,6 +4301,439 @@ way["highway"](${N});out body geom qt;
   H._t = { place, selectPlot, selectHome, selectProposal, removeProposal, available, plotById, ensureData, housingProps };
 })(window);
 
+</script><script>
+/* js/route.js */
+/* Digi Qala — Көлік AI congestion-aware routing (pure logic, Node-testable).
+ * Network: the app's own road data (D.roads: OSM trunk–tertiary streets, or the offline demo network).
+ * Travel time per segment = length ÷ free-flow speed × (1 + α·(V/C)^β), with V/C taken from the app's
+ * traffic model for the current scenario and traffic condition (BPR delay function, α = 1, β = 4).
+ * One-way streets (OSM oneway / roundabouts) are respected; closed segments are impassable.
+ * Every number is a model estimate, not a measurement. */
+(function (G) {
+  'use strict';
+  const E = G.QEngine;
+  const SPEED = { trunk: 55, primary: 45, secondary: 38, tertiary: 32 };   // km/h free-flow on urban streets incl. junction delay (assumption)
+  const BPR = { a: 1, b: 4 };
+  const SNAP_M = 600;            // a point must be within 600 m of a covered street
+  const CONGESTED = 0.8;         // V/C at or above this counts as congested (same threshold as the traffic legend)
+
+  /* ---------- network ---------- */
+  function speedOf(r) {
+    const ms = +r.maxspeed;
+    const def = SPEED[r.cls] || SPEED.tertiary;
+    return ms > 0 ? Math.min(def + 10, 0.8 * ms) : def;    // posted limit → 80 % as an urban average, capped near the class default
+  }
+  // segment intersection (for the schematic offline network only; OSM ways share nodes at real junctions)
+  function cross(p, p2, q, q2) {
+    const r = [p2[0] - p[0], p2[1] - p[1]], s = [q2[0] - q[0], q2[1] - q[1]], d = r[0] * s[1] - r[1] * s[0];
+    if (Math.abs(d) < 1e-9) return null;
+    const t = ((q[0] - p[0]) * s[1] - (q[1] - p[1]) * s[0]) / d, u = ((q[0] - p[0]) * r[1] - (q[1] - p[1]) * r[0]) / d;
+    return t > 1e-6 && t < 1 - 1e-6 && u >= -1e-6 && u <= 1 + 1e-6 ? t : null;
+  }
+  function build(D) {
+    const demo = D.mode === 'demo';
+    const key = demo ? (xy) => Math.round(xy[0] * 2) + ',' + Math.round(xy[1] * 2) : (xy, ll) => ll[0].toFixed(6) + ',' + ll[1].toFixed(6);
+    const ids = new Map(), nodes = [], arcs = [];
+    const node = (xy, ll) => { const k = key(xy, ll); let i = ids.get(k); if (i === undefined) { i = nodes.length; ids.set(k, i); nodes.push({ xy, ll, out: [], comp: -1 }); } return i; };
+    const roads = D.roads.filter((r) => r.xy && r.xy.length > 1);
+    // offline demo network: split segments where streets cross, so junctions exist
+    const cuts = new Map();
+    if (demo) {
+      for (let i = 0; i < roads.length; i++) for (let j = i + 1; j < roads.length; j++) {
+        const a = roads[i], b = roads[j];
+        for (let k = 1; k < a.xy.length; k++) for (let m = 1; m < b.xy.length; m++) {
+          if (a.bridge !== b.bridge) continue;
+          const t = cross(a.xy[k - 1], a.xy[k], b.xy[m - 1], b.xy[m]); if (t === null) continue;
+          const P = [a.xy[k - 1][0] + (a.xy[k][0] - a.xy[k - 1][0]) * t, a.xy[k - 1][1] + (a.xy[k][1] - a.xy[k - 1][1]) * t];
+          for (const [rr, kk] of [[a, k], [b, m]]) { const c = cuts.get(rr) || []; c.push({ k: kk, P }); cuts.set(rr, c); }
+        }
+      }
+    }
+    let total = 0;
+    for (const r of roads) {
+      let xy = r.xy.slice(), ll = r.coords.slice();
+      const c = cuts.get(r);
+      if (c) {   // insert crossing points in order along the polyline
+        const outXY = [xy[0]];
+        for (let k = 1; k < xy.length; k++) {
+          const here = c.filter((x) => x.k === k).sort((p, q) => Math.hypot(p.P[0] - xy[k - 1][0], p.P[1] - xy[k - 1][1]) - Math.hypot(q.P[0] - xy[k - 1][0], q.P[1] - xy[k - 1][1]));
+          for (const h of here) outXY.push(h.P);
+          outXY.push(xy[k]);
+        }
+        xy = outXY; ll = xy.map((q) => E.toLL(q[0], q[1]));
+      }
+      const v = speedOf(r), ow = r.oneway || 0;
+      for (let k = 1; k < xy.length; k++) {
+        const a = node(xy[k - 1], ll[k - 1]), b = node(xy[k], ll[k]); if (a === b) continue;
+        const len = Math.hypot(xy[k][0] - xy[k - 1][0], xy[k][1] - xy[k - 1][1]); if (!(len > 0)) continue;
+        total += len;
+        const base = { road: r.id, name: r.name || '', cls: r.cls, len, t0: len / (v / 3.6) };
+        if (ow !== -1) { const i = arcs.length; arcs.push(Object.assign({ from: a, to: b }, base)); nodes[a].out.push(i); }
+        if (ow !== 1) { const i = arcs.length; arcs.push(Object.assign({ from: b, to: a }, base)); nodes[b].out.push(i); }
+      }
+    }
+    // weakly connected components; the largest (by street length) is the routable coverage
+    const adj = nodes.map(() => []); for (const e of arcs) { adj[e.from].push(e.to); adj[e.to].push(e.from); }
+    const compLen = []; let c = 0;
+    for (let s = 0; s < nodes.length; s++) {
+      if (nodes[s].comp >= 0) continue; const st = [s]; nodes[s].comp = c; let L = 0;
+      while (st.length) { const n = st.pop(); for (const i of nodes[n].out) L += arcs[i].len; for (const m of adj[n]) if (nodes[m].comp < 0) { nodes[m].comp = c; st.push(m); } }
+      compLen.push(L); c++;
+    }
+    let main = 0; compLen.forEach((L, i) => { if (L > compLen[main]) main = i; });
+    // grid index of main-component nodes for snapping
+    const cell = 250, grid = new Map();
+    nodes.forEach((n, i) => { if (n.comp !== main) return; const k = Math.floor(n.xy[0] / cell) + ':' + Math.floor(n.xy[1] / cell); let a = grid.get(k); if (!a) grid.set(k, a = []); a.push(i); });
+    const roadsCovered = new Set(arcs.filter((e) => nodes[e.from].comp === main).map((e) => e.road));
+    return { nodes, arcs, main, grid, cell, demo, oneway: roads.filter((r) => r.oneway).length,
+      coverage: { mainKm: 0, totalKm: 0, share: 0, roads: roadsCovered.size, roadsAll: roads.length } };
+  }
+  function finishCoverage(net) {
+    // arcs on two-way streets are counted twice; report street length once
+    const seen = new Set(); let tot = 0, main = 0;
+    for (const e of net.arcs) { const k = Math.min(e.from, e.to) + '-' + Math.max(e.from, e.to); if (seen.has(k)) continue; seen.add(k); tot += e.len; if (net.nodes[e.from].comp === net.main) main += e.len; }
+    net.coverage.totalKm = tot / 1000; net.coverage.mainKm = main / 1000; net.coverage.share = tot ? main / tot : 0;
+    return net;
+  }
+
+  /* ---------- snapping ---------- */
+  function snap(net, xy) {
+    const { grid, cell } = net, gx = Math.floor(xy[0] / cell), gy = Math.floor(xy[1] / cell), R = Math.ceil(SNAP_M / cell) + 1;
+    let best = -1, bd = Infinity;
+    for (let dx = -R; dx <= R; dx++) for (let dy = -R; dy <= R; dy++) {
+      const a = grid.get((gx + dx) + ':' + (gy + dy)); if (!a) continue;
+      for (const i of a) { const n = net.nodes[i], d = Math.hypot(n.xy[0] - xy[0], n.xy[1] - xy[1]); if (d < bd) { bd = d; best = i; } }
+    }
+    if (best < 0) net.nodes.forEach((n) => { if (n.comp !== net.main) return; const d = Math.hypot(n.xy[0] - xy[0], n.xy[1] - xy[1]); if (d < bd) bd = d; });   // report the true gap
+    return best >= 0 && bd <= SNAP_M ? { node: best, dist: bd } : { node: -1, dist: bd };
+  }
+
+  /* ---------- shortest paths ---------- */
+  function heap() {
+    const k = [], v = [];
+    return {
+      get size() { return k.length; },
+      push(key, val) { k.push(key); v.push(val); let i = k.length - 1; while (i > 0) { const p = (i - 1) >> 1; if (k[p] <= k[i]) break; [k[p], k[i]] = [k[i], k[p]]; [v[p], v[i]] = [v[i], v[p]]; i = p; } },
+      pop() { const top = v[0], tk = k[0], lk = k.pop(), lv = v.pop(); if (k.length) { k[0] = lk; v[0] = lv; let i = 0; for (;;) { const l = 2 * i + 1, r = l + 1; let m = i; if (l < k.length && k[l] < k[m]) m = l; if (r < k.length && k[r] < k[m]) m = r; if (m === i) break; [k[m], k[i]] = [k[i], k[m]]; [v[m], v[i]] = [v[i], v[m]]; i = m; } } return [tk, top]; }
+    };
+  }
+  // cost(arcIndex) → seconds (or metres); Infinity = impassable. Returns predecessor arcs and costs.
+  function dijkstra(net, src, cost, dst) {
+    const N = net.nodes.length, dist = new Float64Array(N).fill(Infinity), prev = new Int32Array(N).fill(-1), done = new Uint8Array(N);
+    const h = heap(); dist[src] = 0; h.push(0, src);
+    while (h.size) {
+      const [d, n] = h.pop(); if (done[n]) continue; done[n] = 1; if (n === dst) break;
+      for (const i of net.nodes[n].out) { const c = cost(i); if (!(c < Infinity)) continue; const e = net.arcs[i], nd = d + c; if (nd < dist[e.to]) { dist[e.to] = nd; prev[e.to] = i; h.push(nd, e.to); } }
+    }
+    return { dist, prev };
+  }
+  function pathArcs(net, tree, dst) { const out = []; let n = dst; while (tree.prev[n] >= 0) { const i = tree.prev[n]; out.push(i); n = net.arcs[i].from; } return out.reverse(); }
+
+  /* ---------- conditions from the app's traffic model ---------- */
+  function conditions(segs) {
+    const vc = new Map(), closed = new Set();
+    for (const s of segs || []) { if (s.closed) closed.add(s.id); else vc.set(s.id, s.vc || 0); }
+    return { vc, closed };
+  }
+  function costs(net, cond) {
+    const t = new Float64Array(net.arcs.length), d = new Float64Array(net.arcs.length);
+    net.arcs.forEach((e, i) => {
+      if (cond.closed.has(e.road)) { t[i] = Infinity; d[i] = Infinity; return; }
+      const x = cond.vc.get(e.road) || 0;
+      t[i] = e.t0 * (1 + BPR.a * Math.pow(x, BPR.b)); d[i] = e.len;
+    });
+    return { time: (i) => t[i], dist: (i) => d[i], t, d };
+  }
+  function summarise(net, arcs, C, cond) {
+    let time = 0, len = 0, cong = 0, vcw = 0; const byName = new Map(); const ll = [];
+    arcs.forEach((i, k) => {
+      const e = net.arcs[i], x = cond.vc.get(e.road) || 0;
+      time += C.t[i]; len += e.len; vcw += x * e.len; if (x >= CONGESTED) cong += e.len;
+      if (e.name) byName.set(e.name, (byName.get(e.name) || 0) + e.len);
+      if (!k) ll.push(net.nodes[e.from].ll); ll.push(net.nodes[e.to].ll);
+    });
+    const streets = [...byName.entries()].sort((a, b) => b[1] - a[1]).slice(0, 2).map((x) => x[0]);
+    return { arcs, time, len, congestedLen: cong, vcAvg: len ? vcw / len : 0, streets, ll, roads: new Set(arcs.map((i) => net.arcs[i].road)) };
+  }
+  const same = (a, b) => a.arcs.length === b.arcs.length && a.arcs.every((x, i) => x === b.arcs[i]);
+
+  /* ---------- a trip: fastest vs shortest, same traffic conditions ---------- */
+  function trip(net, aXY, bXY, segs) {
+    const sa = snap(net, aXY), sb = snap(net, bXY);
+    if (sa.node < 0 || sb.node < 0) return { ok: false, reason: 'outside', which: sa.node < 0 ? (sb.node < 0 ? 'both' : 'a') : 'b', dist: Math.round(sa.node < 0 ? sa.dist : sb.dist) };
+    if (sa.node === sb.node) return { ok: false, reason: 'same' };
+    const cond = conditions(segs), C = costs(net, cond);
+    const ft = dijkstra(net, sa.node, C.time, sb.node);
+    if (!(ft.dist[sb.node] < Infinity)) return { ok: false, reason: 'unreachable', closed: cond.closed.size, snapA: sa, snapB: sb };
+    const st = dijkstra(net, sa.node, C.dist, sb.node);
+    const fast = summarise(net, pathArcs(net, ft, sb.node), C, cond), short = summarise(net, pathArcs(net, st, sb.node), C, cond);
+    const differs = !same(fast, short) && short.time - fast.time > 1;   // > 1 s difference
+    return { ok: true, fast, short, differs, saved: differs ? short.time - fast.time : 0, snapA: sa, snapB: sb, closedOnNet: cond.closed.size,
+      from: net.nodes[sa.node].ll, to: net.nodes[sb.node].ll };
+  }
+
+  /* ---------- demo trip: the pair where congestion changes the recommendation most ---------- */
+  function demoTrip(net, segsPeak, segsOff) {
+    const ids = []; net.nodes.forEach((n, i) => { if (n.comp === net.main && n.out.length >= 3) ids.push(i); });
+    if (ids.length < 10) return null;
+    const cp = costs(net, conditions(segsPeak)), co = segsOff ? costs(net, conditions(segsOff)) : null;
+    const step = Math.max(1, Math.floor(ids.length / 9)); let best = null;
+    for (let s = 0; s < ids.length && s < step * 9; s += step) {
+      const src = ids[s], tf = dijkstra(net, src, cp.time), ts = dijkstra(net, src, cp.dist), to = co ? dijkstra(net, src, co.time) : null;
+      // time along the shortest-distance tree, under peak conditions
+      for (const dst of ids) {
+        if (dst === src || !(tf.dist[dst] < Infinity) || !(ts.dist[dst] < Infinity)) continue;
+        const d = Math.hypot(net.nodes[dst].xy[0] - net.nodes[src].xy[0], net.nodes[dst].xy[1] - net.nodes[src].xy[1]);
+        if (d < 2000 || d > 7000) continue;
+        let tShort = 0, n = dst; while (ts.prev[n] >= 0) { const i = ts.prev[n]; tShort += cp.t[i]; n = net.arcs[i].from; }
+        const saved = tShort - tf.dist[dst];
+        let changed = 0;
+        if (to) { let a = dst, b = dst, diff = false; while (a !== src && b !== src) { const ia = tf.prev[a], ib = to.prev[b]; if (ia !== ib) { diff = true; break; } a = net.arcs[ia].from; b = net.arcs[ib].from; } changed = diff ? 1 : 0; }
+        const score = saved + changed * 60;      // prefer trips whose route changes between peak and off-peak
+        if (saved > 45 && (!best || score > best.score)) best = { score, src, dst, saved, changed: !!changed };
+      }
+    }
+    if (!best) return null;
+    return { a: net.nodes[best.src].xy, b: net.nodes[best.dst].xy, aLL: net.nodes[best.src].ll, bLL: net.nodes[best.dst].ll, savedPeak: best.saved, changesOffPeak: best.changed };
+  }
+
+  const QRoute = { SPEED, BPR, SNAP_M, CONGESTED, build: (D) => finishCoverage(build(D)), snap, trip, demoTrip, conditions, costs, dijkstra };
+  G.QRoute = QRoute;
+  if (typeof module !== 'undefined' && module.exports) module.exports = QRoute;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script><script>
+/* js/route-ui.js */
+/* Digi Qala — «Тиімді бағыт» inside Көлік AI: pick A and B on the map, get the fastest route for the current
+ * traffic condition, compared with the shortest-distance route under the same condition. Logic: js/route.js. */
+(function (G) {
+  'use strict';
+  const Q = G.Q, E = G.QEngine, R = G.QRoute, esc = Q.esc;
+  const DICT = {
+    kk: {
+      title: 'Тиімді бағыт', intro: 'Картадан бастау (A) мен баратын (B) нүктені таңдаңыз. Көлік AI кептелісті ескеріп, көшелер бойымен ең жылдам жолды есептейді.',
+      a: 'Бастау нүктесі', b: 'Баратын жер', pickHint: 'Картадан таңдау үшін басыңыз', picking: 'Картаны басыңыз…', near: 'маңы', toStreet: 'көшеге', unnamed: 'Атаусыз көше',
+      go: 'Тиімді бағытты табу', demo: 'Демо маршрут', clear: 'Тазалау', cond: 'Көлік жағдайы', closures: 'жабық учаске',
+      rec: 'Ұсынылған бағыт', via: 'Негізгі көшелер', min: 'мин', km: 'км', m: 'м',
+      shortT: 'Ең қысқа жол (сол жағдайда)', saves: 'Ұсынылған бағыт {x} мин үнемдейді', sameT: 'Ең қысқа жол ұсынылған бағытпен бірдей.',
+      rAvoid: 'Ең қысқа жолдағы {c} кептелген учаскені (V/C ≥ 0,8) айналып өтеді, сондықтан {x} мин жылдам.',
+      rLoad: 'Жүктемесі төмен көшелермен жүреді (орташа V/C {f}, ең қысқа жолда {s}), сондықтан {x} мин жылдам.',
+      rFaster: '{d} ұзын, бірақ жылдамырақ көшелермен жүреді, сондықтан {x} мин жылдам.',
+      rEqual: 'Ұзындығы шамамен бірдей, бірақ орташа жылдамдығы жоғары көшелермен жүреді ({f} км/сағ, ең қысқа жолда {s} км/сағ), сондықтан {x} мин жылдам.',
+      rSameCong: 'Ең қысқа жол — ең жылдам да: оның {c} бөлігі кептелген (V/C ≥ 0,8), бірақ айналма жол бұдан баяу.',
+      rSameFree: 'Ең қысқа жол — ең жылдам да: жолда кептелген учаске жоқ (орташа V/C {v}).',
+      eOutside: '{p} нүктесі қамтылған көшелерден {d} қашықта (шек {lim}). Негізгі көшеге жақынырақ нүкте таңдаңыз.',
+      eUnreach: 'Бұл нүктелер арасында маршрут табылмады: бір бағытты көшелер немесе жабық учаскелер ({n}) жолды бөледі.',
+      eSame: 'A мен B бір көше түйініне түсті — алысырақ нүкте таңдаңыз.',
+      eDemoData: 'Нақты көше деректері (OpenStreetMap) жүктелмеді. Демо желі нақты картаға сәйкес келмейді, сондықтан маршрут есептелмейді.',
+      eNoDemo: 'Бұл желіде кептеліс бағытты өзгертетін демо сапар табылмады.', retry: 'Қайталау',
+      demoNote: 'Демо: таңғы шыңда кептеліс ұсынылған бағытқа әсер ететін сапар. «Шыңнан тыс» басып, айырмашылықты көріңіз. Нүктелерді өзгертуге болады.',
+      covOsm: 'Қамту: Қызылорданың OSM негізгі көшелері (trunk–tertiary) — {k} км байланысқан желі ({p} %), бір бағытты учаскелер: {o}. Аула мен тұрғын көшелер кірмейді.',
+      covDemo: 'Қамту: офлайн демо желісі — сызбалық, нақты Қызылорда көшелері емес.',
+      method: 'Уақыт — модель болжамы: учаске ұзындығы ÷ еркін жылдамдық (trunk 55, primary 45, secondary 38, tertiary 32 км/сағ) × (1 + (V/C)⁴). V/C — ағымдағы сценарийдің көлік моделінен. Нақты уақыттағы кептеліс емес.'
+    },
+    ru: {
+      title: 'Оптимальный маршрут', intro: 'Выберите на карте начало (A) и пункт назначения (B). Көлік AI рассчитает самый быстрый путь по улицам с учётом заторов.',
+      a: 'Откуда', b: 'Куда', pickHint: 'Нажмите, чтобы выбрать на карте', picking: 'Нажмите на карту…', near: 'рядом', toStreet: 'до улицы', unnamed: 'Улица без названия',
+      go: 'Тиімді бағытты табу', demo: 'Демо маршрут', clear: 'Сбросить', cond: 'Условия движения', closures: 'перекрытых участков',
+      rec: 'Рекомендуемый маршрут', via: 'Основные улицы', min: 'мин', km: 'км', m: 'м',
+      shortT: 'Кратчайший путь (те же условия)', saves: 'Рекомендуемый маршрут экономит {x} мин', sameT: 'Кратчайший путь совпадает с рекомендуемым.',
+      rAvoid: 'Объезжает {c} загруженных участков (V/C ≥ 0,8) кратчайшего пути, поэтому быстрее на {x} мин.',
+      rLoad: 'Идёт по менее загруженным улицам (средний V/C {f} против {s}), поэтому быстрее на {x} мин.',
+      rFaster: 'На {d} длиннее, но по более быстрым улицам, поэтому быстрее на {x} мин.',
+      rEqual: 'Длина почти та же, но по улицам с более высокой средней скоростью ({f} км/ч против {s} км/ч), поэтому быстрее на {x} мин.',
+      rSameCong: 'Кратчайший путь — и самый быстрый: {c} на нём загружены (V/C ≥ 0,8), но объезд медленнее.',
+      rSameFree: 'Кратчайший путь — и самый быстрый: загруженных участков нет (средний V/C {v}).',
+      eOutside: 'Точка {p} в {d} от охваченных улиц (лимит {lim}). Выберите точку ближе к основной улице.',
+      eUnreach: 'Маршрут между точками не найден: путь разрывают улицы с односторонним движением или перекрытия ({n}).',
+      eSame: 'A и B попали в один узел — выберите точки дальше друг от друга.',
+      eDemoData: 'Реальные данные улиц (OpenStreetMap) не загрузились. Демо-сеть не совпадает с реальной картой, поэтому маршрут не рассчитывается.',
+      eNoDemo: 'В этой сети не найдена поездка, где затор меняет маршрут.', retry: 'Повторить',
+      demoNote: 'Демо: поездка, где в утренний пик затор влияет на маршрут. Нажмите «Шыңнан тыс», чтобы увидеть разницу. Точки можно менять.',
+      covOsm: 'Охват: основные улицы Кызылорды из OSM (trunk–tertiary) — {k} км связной сети ({p} %), участков с односторонним движением: {o}. Дворовые и жилые улицы не входят.',
+      covDemo: 'Охват: офлайн демо-сеть — схематичная, не реальные улицы Кызылорды.',
+      method: 'Время — модельная оценка: длина участка ÷ свободная скорость (trunk 55, primary 45, secondary 38, tertiary 32 км/ч) × (1 + (V/C)⁴). V/C — из транспортной модели текущего сценария. Не данные о пробках в реальном времени.'
+    },
+    en: {
+      title: 'Best route', intro: 'Pick a start (A) and destination (B) on the map. Көлік AI calculates the fastest route along the streets, taking congestion into account.',
+      a: 'Start', b: 'Destination', pickHint: 'Click to pick on the map', picking: 'Click the map…', near: 'near', toStreet: 'to the street', unnamed: 'Unnamed street',
+      go: 'Тиімді бағытты табу', demo: 'Демо маршрут', clear: 'Clear', cond: 'Traffic condition', closures: 'closed segments',
+      rec: 'Recommended route', via: 'Main streets', min: 'min', km: 'km', m: 'm',
+      shortT: 'Shortest route (same conditions)', saves: 'The recommended route saves {x} min', sameT: 'The shortest route is the recommended route.',
+      rAvoid: 'It avoids {c} of congested road (V/C ≥ 0.8) on the shortest route, so it is {x} min faster.',
+      rLoad: 'It uses less loaded streets (average V/C {f} vs {s}), so it is {x} min faster.',
+      rFaster: 'It is {d} longer but uses faster streets, so it is {x} min faster.',
+      rEqual: 'About the same length, but on streets with a higher average speed ({f} km/h vs {s} km/h), so it is {x} min faster.',
+      rSameCong: 'The shortest route is also the fastest: {c} of it is congested (V/C ≥ 0.8), but every detour is slower.',
+      rSameFree: 'The shortest route is also the fastest: no congested segments (average V/C {v}).',
+      eOutside: 'Point {p} is {d} from the covered streets (limit {lim}). Pick a point closer to a main street.',
+      eUnreach: 'No route between these points: one-way streets or closed segments ({n}) cut the way.',
+      eSame: 'A and B snapped to the same junction — pick points further apart.',
+      eDemoData: 'Real street data (OpenStreetMap) did not load. The demo network does not match the real map, so no route is calculated.',
+      eNoDemo: 'No demo trip where congestion changes the route was found on this network.', retry: 'Retry',
+      demoNote: 'Demo: a trip where morning-peak congestion affects the route. Press «Шыңнан тыс» to see the difference. You can change both points.',
+      covOsm: 'Coverage: Kyzylorda main streets from OSM (trunk–tertiary) — {k} km connected network ({p} %), one-way segments: {o}. Residential and service streets are not included.',
+      covDemo: 'Coverage: offline demo network — schematic, not the real streets of Kyzylorda.',
+      method: 'Times are model estimates: segment length ÷ free-flow speed (trunk 55, primary 45, secondary 38, tertiary 32 km/h) × (1 + (V/C)⁴). V/C comes from the current scenario’s traffic model. Not live traffic.'
+    }
+  };
+  const tr = (k, v) => { let s = (DICT[Q.S.lang] || DICT.kk)[k]; if (s === undefined) s = DICT.kk[k]; if (v) for (const x in v) s = s.split('{' + x + '}').join(v[x]); return s; };
+  const RT = Q.R = { a: null, b: null, pick: null, on: false, net: null, netD: null, res: null, key: '', demo: false, msg: null };
+
+  const dist = (m) => m >= 1000 ? Q.n(m / 1000, 1) + ' ' + tr('km') : Q.n(Math.round(m / 10) * 10) + ' ' + tr('m');
+  const mins = (s) => { const v = s / 60; return Q.n(v, v < 10 ? 1 : 0) + ' ' + tr('min'); };
+  const minsN = (s) => { const v = s / 60; return Q.n(v, v < 10 ? 1 : 0); };
+  const demoOnReal = () => Q.D && Q.D.mode === 'demo' && Q.mode === 'live';
+
+  RT.network = () => {
+    if (!Q.D) return null;
+    if (RT.netD !== Q.D) { RT.net = R.build(Q.D); RT.netD = Q.D; RT.key = ''; }
+    return RT.net;
+  };
+  RT.result = () => {
+    if (!RT.on || !RT.a || !RT.b || !Q.M) return null;
+    if (demoOnReal()) return { ok: false, reason: 'demoData' };
+    const net = RT.network(); if (!net) return null;
+    const key = [RT.a, RT.b].join('|');
+    if (RT.res && RT.resM === Q.M && RT.key === key) return RT.res;
+    RT.res = R.trip(net, E.toXY(RT.a[0], RT.a[1]), E.toXY(RT.b[0], RT.b[1]), Q.M.traffic.segs);
+    RT.resM = Q.M; RT.key = key;
+    return RT.res;
+  };
+  function pointLabel(ll) {
+    if (!ll) return tr('pickHint');
+    const net = RT.network(); if (!net || demoOnReal()) return Q.n(ll[1], 5) + ', ' + Q.n(ll[0], 5);
+    const s = R.snap(net, E.toXY(ll[0], ll[1]));
+    if (s.node < 0) return Q.n(ll[1], 5) + ', ' + Q.n(ll[0], 5);
+    const n = net.nodes[s.node], arc = n.out.map((i) => net.arcs[i]).find((e) => e.name) || net.arcs[n.out[0]];
+    const nm = (arc && arc.name) || tr('unnamed');
+    return nm + ' ' + tr('near') + (s.dist > 40 ? ' · ' + tr('toStreet') + ' ' + dist(s.dist) : '');
+  }
+
+  /* ---------- map features ---------- */
+  RT.features = () => {
+    const f = [];
+    const res = RT.result();
+    if (res && res.ok) {
+      if (res.differs) f.push(Q.ln(res.short.ll, { kind: 'short' }));
+      f.push(Q.ln(res.fast.ll, { kind: 'best' }));
+      if (res.snapA.dist > 15) f.push(Q.ln([RT.a, res.from], { kind: 'access' }));
+      if (res.snapB.dist > 15) f.push(Q.ln([RT.b, res.to], { kind: 'access' }));
+    }
+    if (RT.a) f.push(Q.pt(RT.a, { kind: 'a', label: 'A', color: '#2b8a3e' }));
+    if (RT.b) f.push(Q.pt(RT.b, { kind: 'b', label: 'B', color: '#b02a37' }));
+    return Q.FC(f);
+  };
+  RT.draw = (map) => { map = map || Q.map; if (!map) return; map.setData('route', RT.features()); map.setVisible('route', Q.S.view === 'traffic'); };
+  const sync0 = Q.syncMap;
+  Q.syncMap = function (mapRef) { const r = sync0.apply(this, arguments); if (!mapRef || mapRef === Q.map) RT.draw(); return r; };
+
+  function fit() {
+    const res = RT.result(); if (!res || !res.ok) return;
+    const pts = res.fast.ll.concat(res.differs ? res.short.ll : [], [RT.a, RT.b]);
+    const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+    const b = [[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]];
+    const mob = G.innerWidth <= 760;
+    if (Q.map.kind === 'live') { Q.map.map.fitBounds(b, { padding: mob ? { top: 120, bottom: Math.round(G.innerHeight * 0.5), left: 30, right: 60 } : { top: 90, bottom: 110, left: 440, right: 340 }, pitch: 35, bearing: 0, duration: G.matchMedia && G.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1200, maxZoom: 15.5 }); return; }
+    const a = E.toXY(b[0][0], b[0][1]), c = E.toXY(b[1][0], b[1][1]), span = Math.max(c[0] - a[0], c[1] - a[1], 500);
+    const el = document.getElementById('map'), w = (el ? el.clientWidth : G.innerWidth) - (mob ? 40 : 460), h = (el ? el.clientHeight : G.innerHeight) * (mob ? 0.45 : 0.8);
+    const v = Q.map.getView(), z = v.zoom + Math.log2(Q.map.mpp() * Math.min(w, h) / span), zz = Math.max(11, Math.min(16, z)), mid = [(b[0][0] + b[1][0]) / 2, (b[0][1] + b[1][1]) / 2];
+    Q.map.flyTo({ center: Q.pad(mid, zz), zoom: zz, duration: 900 });
+  }
+
+  /* ---------- actions ---------- */
+  RT.setPoint = (which, ll) => {
+    RT[which] = [+ll[0].toFixed(6), +ll[1].toFixed(6)]; RT.demo = false; RT.msg = null;
+    RT.pick = which === 'a' && !RT.b ? 'b' : null;
+    Q.tool = RT.pick ? 'route' : null; if (Q.map) Q.map.cursor(RT.pick ? 'crosshair' : '');
+    if (!RT.pick && RT.a && RT.b && G.innerWidth <= 760) document.body.classList.add('panel-open');   // phones: show the result once both points are set
+    Q.refreshView(); RT.draw();
+  };
+  RT.startPick = (which) => {
+    if (Q.H && Q.H.mode && Q.H.setMode) Q.H.setMode(null);
+    RT.pick = RT.pick === which ? null : which; Q.tool = RT.pick ? 'route' : null; if (Q.map) Q.map.cursor(RT.pick ? 'crosshair' : '');
+    if (RT.pick && G.innerWidth <= 760) document.body.classList.remove('panel-open');
+    Q.refreshView();
+  };
+  RT.go = () => { if (!RT.a || !RT.b) { RT.startPick(RT.a ? 'b' : 'a'); return; } RT.on = true; RT.pick = null; Q.tool = null; if (Q.map) Q.map.cursor(''); RT.key = ''; Q.refreshView(); RT.draw(); fit(); };
+  RT.clear = () => { Object.assign(RT, { a: null, b: null, pick: null, on: false, res: null, key: '', demo: false, msg: null }); Q.tool = null; if (Q.map) Q.map.cursor(''); Q.refreshView(); RT.draw(); };
+  RT.runDemo = () => {
+    RT.msg = null;
+    if (demoOnReal()) { RT.on = true; RT.a = RT.a || [65.5, 44.84]; RT.b = RT.b || [65.52, 44.85]; Q.refreshView(); return; }
+    const net = RT.network(); if (!net) return;
+    const segsFor = (m) => E.compute(Q.scenarioState({ trafficMode: m }), Q.D).traffic.segs;
+    const d = R.demoTrip(net, segsFor('morning'), segsFor('offpeak'));
+    if (!d) { RT.msg = tr('eNoDemo'); Q.refreshView(); return; }
+    RT.a = d.aLL.slice(); RT.b = d.bLL.slice(); RT.demo = true; RT.on = true; RT.pick = null; Q.tool = null; if (Q.map) Q.map.cursor('');
+    if (Q.S.trafficMode !== 'morning') { Q.S.trafficMode = 'morning'; Q._m0k = null; Q.changed(true); }
+    RT.key = ''; Q.refreshView(); RT.draw(); fit();
+  };
+  RT.setMode = (m) => { if (Q.S.trafficMode === m) return; Q.S.trafficMode = m; Q._m0k = null; Q.changed(true); };
+  RT.onMapClick = (e) => { if (!RT.pick || Q.tool !== 'route') return false; RT.setPoint(RT.pick, e.lngLat); return true; };
+
+  /* ---------- panel card ---------- */
+  function resultHtml(res) {
+    if (!res) return RT.msg ? `<p class="warn w-warn">${esc(RT.msg)}</p>` : '';
+    if (!res.ok) {
+      const lim = dist(R.SNAP_M);
+      const m = res.reason === 'outside' ? tr('eOutside', { p: res.which === 'b' ? 'B' : 'A', d: Number.isFinite(res.dist) ? dist(res.dist) : '> ' + lim, lim })
+        : res.reason === 'unreachable' ? tr('eUnreach', { n: res.closed }) : res.reason === 'same' ? tr('eSame') : tr('eDemoData');
+      return `<p class="warn w-warn rt-err" role="status">${esc(m)}</p>${res.reason === 'demoData' ? `<button class="btn sm" id="rtRetry">${esc(tr('retry'))}</button>` : ''}`;
+    }
+    const f = res.fast, s = res.short, x = minsN(res.saved);
+    let reason;
+    if (res.differs) {
+      if (s.congestedLen - f.congestedLen > 150) reason = tr('rAvoid', { c: dist(s.congestedLen - f.congestedLen), x });
+      else if (s.vcAvg - f.vcAvg > 0.04) reason = tr('rLoad', { f: Q.n(f.vcAvg, 2), s: Q.n(s.vcAvg, 2), x });
+      else if (f.len - s.len > 50) reason = tr('rFaster', { d: dist(f.len - s.len), x });
+      else reason = tr('rEqual', { x, f: Q.n(f.len / f.time * 3.6, 0), s: Q.n(s.len / s.time * 3.6, 0) });
+    } else reason = f.congestedLen > 100 ? tr('rSameCong', { c: dist(f.congestedLen) }) : tr('rSameFree', { v: Q.n(f.vcAvg, 2) });
+    return `<div class="rt-res" role="status">
+        <div class="rt-head"><span class="rt-sw best"></span><b>${esc(tr('rec'))}</b>${Q.badge('MODEL')}</div>
+        <div class="rt-big"><b>${mins(f.time)}</b><span>${dist(f.len)}</span></div>
+        ${f.streets.length ? `<p class="sm"><span class="muted">${esc(tr('via'))}:</span> ${f.streets.map(esc).join(' → ')}</p>` : ''}
+        <p class="rt-why">${esc(reason)}</p>
+        <div class="rt-alt"><span class="rt-sw ${res.differs ? 'short' : 'same'}"></span><div><b>${esc(tr('shortT'))}</b>
+          ${res.differs ? `<span>${mins(s.time)} · ${dist(s.len)}</span><em class="rt-save">${esc(tr('saves', { x }))}</em>` : `<span>${esc(tr('sameT'))}</span>`}</div></div>
+      </div>`;
+  }
+  RT.card = () => {
+    const res = RT.result(), net = !demoOnReal() && Q.D ? RT.network() : null;
+    const pt = (w) => `<button class="rt-pt ${w}${RT.pick === w ? ' on' : ''}" data-rpick="${w}" aria-pressed="${RT.pick === w}"><i>${w.toUpperCase()}</i><span><small>${esc(tr(w))}</small><b>${esc(RT.pick === w ? tr('picking') : pointLabel(RT[w]))}</b></span></button>`;
+    const cov = !net ? '' : net.demo ? tr('covDemo') : tr('covOsm', { k: Q.n(net.coverage.mainKm, 0), p: Q.n(net.coverage.share * 100, 0), o: Q.n(net.oneway) });
+    const modes = [['morning', 'tm_morning'], ['offpeak', 'tm_offpeak'], ['evening', 'tm_evening']];
+    return `<section class="card rt" id="rtCard"><div class="row sb"><h4>${esc(tr('title'))}</h4>${Q.badge('MODEL')}</div>
+      <p class="sm">${esc(tr('intro'))}</p>
+      <div class="rt-pts">${pt('a')}${pt('b')}</div>
+      <div class="rt-cond"><span class="blbl">${esc(tr('cond'))}</span><div class="seg" role="group" aria-label="${esc(tr('cond'))}">${modes.map(([m, k]) => `<button class="${Q.S.trafficMode === m ? 'on' : ''}" data-rmode="${m}" aria-pressed="${Q.S.trafficMode === m}">${esc(Q.t(k))}</button>`).join('')}</div>${Q.S.closures.length ? `<span class="muted sm">⛔ ${Q.S.closures.length} ${esc(tr('closures'))}</span>` : ''}</div>
+      <div class="row wrap"><button class="btn pri" id="rtGo">${esc(tr('go'))}</button><button class="btn" id="rtDemo">▶ ${esc(tr('demo'))}</button>${RT.a || RT.b ? `<button class="lnk" id="rtClear">${esc(tr('clear'))}</button>` : ''}</div>
+      ${RT.demo && res && res.ok ? `<p class="hn">${esc(tr('demoNote'))}</p>` : ''}
+      <div id="rtRes">${resultHtml(res)}</div>
+      ${cov ? `<p class="hn rt-cov">${esc(cov)}</p>` : ''}
+      <details class="rt-m"><summary>${esc(Q.t('method'))}</summary><p class="sm">${esc(tr('method'))}</p></details></section>`;
+  };
+  RT.bind = (el) => {
+    el.querySelectorAll('[data-rpick]').forEach((b) => { b.onclick = () => RT.startPick(b.dataset.rpick); });
+    el.querySelectorAll('[data-rmode]').forEach((b) => { b.onclick = () => RT.setMode(b.dataset.rmode); });
+    const q = (s) => el.querySelector(s);
+    q('#rtGo').onclick = RT.go; q('#rtDemo').onclick = RT.runDemo;
+    if (q('#rtClear')) q('#rtClear').onclick = RT.clear;
+    if (q('#rtRetry')) q('#rtRetry').onclick = () => Q.retryData();
+  };
+
+  /* ---------- hook into the existing Көлік AI view ---------- */
+  const V = Q.views.traffic;
+  const f0 = V.form, b0 = V.bindResults, c0 = V.onMapClick;
+  // the route card sits at the top of the panel and is re-rendered with every results refresh
+  V.form = () => '<div id="rtHost"></div>' + f0();
+  RT.render = () => { const host = document.getElementById('rtHost'); if (!host) return; host.innerHTML = RT.card(); RT.bind(host.firstElementChild); };
+  V.bindResults = (r) => { RT.render(); if (b0) b0(r); };
+  V.onMapClick = (e) => RT.onMapClick(e) || (c0 ? c0(e) : false);
+  const open0 = Q.open;
+  Q.open = function (k) { if (k !== 'traffic' && RT.pick) { RT.pick = null; if (Q.tool === 'route') Q.tool = null; } return open0.apply(this, arguments); };
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && RT.pick) { RT.pick = null; Q.refreshView(); } });
+})(window);
+
 </script>
 <script>
 /* js/mayor.js */
@@ -4380,7 +4856,7 @@ way["highway"](${N});out body geom qt;
   }
   async function askClaude(q, rule) {
     const M = Q.M, ctx = { city: 'Kyzylorda, Kazakhstan', lang: Q.S.lang, dataMode: Q.D.mode, population: Math.round(M.pop), cityHealthIndex: +M.chi.toFixed(1), scores: Object.fromEntries(Object.entries(M.scores).map(([k, v]) => [k, Math.round(v)])), trafficIndex: +M.traffic.index.toFixed(3), schoolPressure: +M.school.pressure.toFixed(3), coverage: Object.fromEntries(Object.entries(M.cov).map(([k, v]) => [k, +v.share.toFixed(3)])), greenPerCapita: +M.greenPerCap.toFixed(2), budgetKZT: M.budget, capexKZT: Math.round(M.capexC), proposals: Q.S.proposals.map(p => ({ type: p.type, lat: p.lat, lng: p.lng })), year: Q.S.futureYear, strategy: Q.S.strategy, ruleEngineDraft: Object.fromEntries(FIELDS.map(f => [f, rule[f]])) };
-    const prompt = `You are "AI Mayor", a virtual urban-planning ADVISOR inside the QALA 2050 demo for Kyzylorda. You are NOT the real mayor and have no municipal authority. Use only the scenario data below; all figures are model outputs or assumptions, not official statistics. Reply in language code "${Q.S.lang}" (kk = Kazakh, ru = Russian, en = English). Return ONLY a JSON object with string fields: problem, data, action, impact, budget, risks, alt, limits, next. Keep each field under 60 words. Do not invent numbers that are not in the data.\nDATA: ${JSON.stringify(ctx)}\nQUESTION: ${q}`;
+    const prompt = `You are "AI Mayor", a virtual urban-planning ADVISOR inside the Digi Qala demo for Kyzylorda. You are NOT the real mayor and have no municipal authority. Use only the scenario data below; all figures are model outputs or assumptions, not official statistics. Reply in language code "${Q.S.lang}" (kk = Kazakh, ru = Russian, en = English). Return ONLY a JSON object with string fields: problem, data, action, impact, budget, risks, alt, limits, next. Keep each field under 60 words. Do not invent numbers that are not in the data.\nDATA: ${JSON.stringify(ctx)}\nQUESTION: ${q}`;
     const res = await sample.json(prompt, { modelTier: 'default', cache: false });
     const out = {}; for (const f of FIELDS) out[f] = typeof res[f] === 'string' ? res[f].slice(0, 600) : rule[f];
     return out;
@@ -4406,7 +4882,7 @@ way["highway"](${N});out body geom qt;
   const Q = G.Q, E = G.QEngine, t = (...a) => Q.t(...a), esc = Q.esc;
   const stamp = () => new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
   const csv = rows => '﻿' + rows.map(r => r.map(v => { const s = String(v === undefined || v === null ? '' : v); return /[",;\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(',')).join('\n');
-  const doc = (title, body) => `<!DOCTYPE html><html lang="${Q.S.lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><style>body{font:15px/1.5 Inter,system-ui,sans-serif;max-width:900px;margin:32px auto;padding:0 20px;color:#0f172a}h1{font-size:28px;margin:0 0 4px}h2{font-size:19px;margin-top:28px;border-bottom:1px solid #cbd5e1;padding-bottom:4px}table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #e2e8f0;padding:6px 8px;text-align:left}td:not(:first-child),th:not(:first-child){text-align:right}.tag{display:inline-block;font-size:11px;padding:1px 6px;border-radius:4px;background:#e2e8f0;margin-left:6px}.note{color:#475569;font-size:13px}code{background:#f1f5f9;padding:1px 4px;border-radius:3px}</style></head><body>${body}<p class="note">QALA 2050 · ${esc(t('repFooter'))} · ${new Date().toLocaleString(Q.locale())}</p></body></html>`;
+  const doc = (title, body) => `<!DOCTYPE html><html lang="${Q.S.lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><style>body{font:15px/1.5 Inter,system-ui,sans-serif;max-width:900px;margin:32px auto;padding:0 20px;color:#0f172a}h1{font-size:28px;margin:0 0 4px}h2{font-size:19px;margin-top:28px;border-bottom:1px solid #cbd5e1;padding-bottom:4px}table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #e2e8f0;padding:6px 8px;text-align:left}td:not(:first-child),th:not(:first-child){text-align:right}.tag{display:inline-block;font-size:11px;padding:1px 6px;border-radius:4px;background:#e2e8f0;margin-left:6px}.note{color:#475569;font-size:13px}code{background:#f1f5f9;padding:1px 4px;border-radius:3px}</style></head><body>${body}<p class="note">Digi Qala · ${esc(t('repFooter'))} · ${new Date().toLocaleString(Q.locale())}</p></body></html>`;
   const tag = s => `<span class="tag">${esc(t('st_' + s))}</span>`;
   function metricRows(M) {
     return [[t('kPop'), Q.n(M.pop), M.pop === M.popBase ? 'VERIFIED' : 'MODEL'], [t('chi'), Q.n(M.chi, 1), 'MODEL'], [t('kTraffic'), Q.n(M.traffic.index, 3), 'SIM'], [t('iSchoolPress'), Q.pct(M.school.pressure, 1), 'EST'], [t('covSchool'), Q.pct(M.school.cov, 1), 'EST'], [t('covHealth'), Q.pct(M.cov.health.share, 1), 'EST'], [t('covPark'), Q.pct(M.cov.park.share, 1), 'EST'], [t('covTransit'), Q.pct(M.cov.transit.share, 1), 'EST'], [t('kGreen'), Q.n(M.greenPerCap, 2) + ' ' + t('m2'), 'EST'], [t('heatIdx'), Q.n(M.heat.city * 100, 1), 'EST'], [t('co2'), Q.n(M.co2), 'EST'], [t('water'), Q.n(M.waterDemand) + ' ' + t('m3d'), 'EST'], [t('energy'), Q.n(M.energy, 1) + ' ' + t('gwh'), 'EST'], [t('capex'), Q.kzt(M.capexC), 'EST'], [t('jobs'), Q.n(M.jobs), 'EST'], [t('kRisk'), Q.n(M.risk, 1), 'MODEL']];
@@ -4414,7 +4890,7 @@ way["highway"](${N});out body geom qt;
   const R = G.QReports = {
     scenarioReport() {
       const M = Q.M, M0 = Q.M0;
-      const body = `<h1>QALA 2050 — ${esc(t('repScenario'))}</h1><p>${esc(t('city'))}: Kyzylorda · ${esc(t('dsMap'))}: ${esc(Q.mode === 'live' ? 'OpenFreeMap / OpenStreetMap' : t('srcDemo'))} ${tag(Q.mode === 'live' ? 'OPEN' : 'DEMO')} · ${esc(t('dsAnalytics'))}: ${esc(Q.D.mode === 'osm' ? 'Overpass / OpenStreetMap' : t('srcDemo'))} ${tag(Q.D.mode === 'osm' ? 'OPEN' : 'DEMO')}</p>
+      const body = `<h1>Digi Qala — ${esc(t('repScenario'))}</h1><p>${esc(t('city'))}: Kyzylorda · ${esc(t('dsMap'))}: ${esc(Q.mode === 'live' ? 'OpenFreeMap / OpenStreetMap' : t('srcDemo'))} ${tag(Q.mode === 'live' ? 'OPEN' : 'DEMO')} · ${esc(t('dsAnalytics'))}: ${esc(Q.D.mode === 'osm' ? 'Overpass / OpenStreetMap' : t('srcDemo'))} ${tag(Q.D.mode === 'osm' ? 'OPEN' : 'DEMO')}</p>
         <p class="note">${esc(t('repDisclaimer'))}</p>
         <h2>${esc(t('cmpBase'))}</h2><table><thead><tr><th></th><th>${esc(t('baseline'))}</th><th>${esc(t('scenario'))}</th><th></th></tr></thead><tbody>${metricRows(M).map((r, i) => `<tr><td>${esc(r[0])}</td><td>${esc(metricRows(M0)[i][1])}</td><td>${esc(r[1])}</td><td>${tag(r[2])}</td></tr>`).join('')}</tbody></table>
         <h2>${esc(t('sc_transport'))} … ${esc(t('sc_resilience'))}</h2><table><tbody>${Object.keys(E.WEIGHTS).map(k => `<tr><td>${esc(t('sc_' + k))} (${Math.round(E.WEIGHTS[k] * 100)}%)</td><td>${Q.n(M0.scores[k], 1)}</td><td>${Q.n(M.scores[k], 1)}</td></tr>`).join('')}</tbody></table>
@@ -4422,20 +4898,20 @@ way["highway"](${N});out body geom qt;
         ${Q.S.futureYear > 2025 ? `<h2>${esc(t('nav_future'))}: ${Q.S.futureYear} · ${esc(t('str_' + Q.S.strategy))}</h2><p>${esc(t('futNote'))}</p><p>${esc(t('futBudget'))}: ${Q.kzt(M.futureCapex)}</p>` : ''}
         <h2>${esc(t('methodology'))}</h2>${['f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'f7', 'f8', 'f9', 'f10', 'f11'].map(k => `<p><code>${esc(t(k))}</code></p>`).join('')}<p>${esc(t('chiFormula'))}</p><p class="note">${esc(t('chiNotOfficial'))}</p>
         <h2>${esc(t('assumptions'))}</h2><table><tbody>${Object.entries(M.A).filter(([, v]) => typeof v !== 'object').map(([k, v]) => `<tr><td>${esc(t('a_' + k) !== 'a_' + k ? t('a_' + k) : k)}</td><td>${esc(v)}</td></tr>`).join('')}</tbody></table>`;
-      Q.download('QALA2050_scenario_' + stamp() + '.html', doc('QALA 2050 — ' + t('repScenario'), body), 'text/html');
+      Q.download('DigiQala_scenario_' + stamp() + '.html', doc('Digi Qala — ' + t('repScenario'), body), 'text/html');
     },
     budgetCsv() {
       const M = Q.M, rows = [[t('object'), t('iCategory'), 'lat', 'lng', t('pCap'), t('u_' + 'units'), 'GFA_m2', 'capex_KZT', 'opex_KZT_per_year', 'lifetime_years', 'lifecycle_KZT', 'jobs', 'status']];
       for (const p of M.props.filter(x => !x.future)) rows.push([p.name || Q.typeName(p.type), p.type, p.lat, p.lng, Math.round(p.d.cap), t('u_' + p.d.c.capU), Math.round(p.d.gfa), Math.round(p.d.capex), Math.round(p.d.opex), p.d.life, Math.round(p.d.capex + p.d.opex * p.d.life), Math.round(p.d.jobs), p.budget ? 'USER_BUDGET' : 'ESTIMATED']);
       rows.push([], ['budget_KZT', Math.round(M.budget)], ['capex_with_contingency_KZT', Math.round(M.capexC)], ['remaining_KZT', Math.round(M.remaining)], ['note', t('budNote')]);
-      Q.download('QALA2050_budget_' + stamp() + '.csv', csv(rows), 'text/csv');
+      Q.download('DigiQala_budget_' + stamp() + '.csv', csv(rows), 'text/csv');
     },
     citizenCsv() {
       const rows = [['id', 'category', 'status', 'votes', 'date', 'lat_approx', 'lng_approx', 'text']];
       for (const c of Q.S.citizen || []) rows.push([c.id, c.cat, c.status, c.votes || 0, new Date(c.t).toISOString().slice(0, 10), c.lat.toFixed(3), c.lng.toFixed(3), c.text]);
-      Q.download('QALA2050_citizen_anonymised_' + stamp() + '.csv', csv(rows), 'text/csv');
+      Q.download('DigiQala_citizen_anonymised_' + stamp() + '.csv', csv(rows), 'text/csv');
     },
-    exportJson() { Q.download('QALA2050_scenario_' + stamp() + '.json', JSON.stringify(Object.assign(Q.scenarioData(), { exported: new Date().toISOString(), app: 'QALA 2050' }), null, 1), 'application/json'); },
+    exportJson() { Q.download('DigiQala_scenario_' + stamp() + '.json', JSON.stringify(Object.assign(Q.scenarioData(), { exported: new Date().toISOString(), app: 'Digi Qala' }), null, 1), 'application/json'); },
     importJson(file) {
       const fr = new FileReader(); fr.onload = () => {
         try {
@@ -4449,7 +4925,7 @@ way["highway"](${N});out body geom qt;
     screenshot() {
       try {
         const src = Q.map.screenshot(), im = new Image();
-        im.onload = () => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.drawImage(im, 0, 0); const s = Math.max(1, im.width / 1400); x.font = `600 ${Math.round(14 * s)}px Inter, sans-serif`; const label = 'QALA 2050 · Kyzylorda · ' + (Q.mode === 'live' ? '© OpenStreetMap contributors, OpenFreeMap' : t('st_DEMO') + ' — ' + t('srcDemo')); const w = x.measureText(label).width; x.fillStyle = 'rgba(7,15,29,.75)'; x.fillRect(10 * s, im.height - 34 * s, w + 20 * s, 26 * s); x.fillStyle = '#e2e8f0'; x.fillText(label, 20 * s, im.height - 16 * s); c.toBlob(b => Q.download('QALA2050_map_' + stamp() + '.png', b, 'image/png'), 'image/png'); };
+        im.onload = () => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.drawImage(im, 0, 0); const s = Math.max(1, im.width / 1400); x.font = `600 ${Math.round(14 * s)}px Inter, sans-serif`; const label = 'Digi Qala · Kyzylorda · ' + (Q.mode === 'live' ? '© OpenStreetMap contributors, OpenFreeMap' : t('st_DEMO') + ' — ' + t('srcDemo')); const w = x.measureText(label).width; x.fillStyle = 'rgba(7,15,29,.75)'; x.fillRect(10 * s, im.height - 34 * s, w + 20 * s, 26 * s); x.fillStyle = '#e2e8f0'; x.fillText(label, 20 * s, im.height - 16 * s); c.toBlob(b => Q.download('DigiQala_map_' + stamp() + '.png', b, 'image/png'), 'image/png'); };
         im.src = src;
       } catch (e) { Q.notify(t('nShotFail'), 'warn'); }
     },
@@ -4525,7 +5001,7 @@ way["highway"](${N});out body geom qt;
   function draw() {
     const el = $('#pitch'); if (!P) { el.hidden = true; return; }
     el.hidden = false;
-    el.innerHTML = `${P.splash ? `<div class="splash ${P.splash === 'end' ? 'end' : ''}"><div class="logo-xl">${G.QIcons.logo}<span>QALA <b>2050</b></span></div><p class="eyebrow">${esc(t('labName'))} · Kyzylorda</p><p class="slogan">«${esc(t('slogan'))}»</p><p class="slogan2">${esc(t('sloganEn'))}</p>${P.splash === 'end' ? `<p class="final">«${esc(t('finalStatement'))}»</p><p class="muted">${esc(Q.S.presenter)}</p>` : ''}</div>` : ''}
+    el.innerHTML = `${P.splash ? `<div class="splash ${P.splash === 'end' ? 'end' : ''}"><div class="logo-xl">${G.QIcons.logo}<span>Digi <b>Qala</b></span></div><p class="eyebrow">${esc(t('labName'))} · Kyzylorda</p><p class="slogan">«${esc(t('slogan'))}»</p><p class="slogan2">${esc(t('sloganEn'))}</p>${P.splash === 'end' ? `<p class="final">«${esc(t('finalStatement'))}»</p><p class="muted">${esc(Q.S.presenter)}</p>` : ''}</div>` : ''}
       ${P.card ? `<div class="pcard">${P.card}</div>` : ''}
       <div class="pcap"><div class="pstep">${P.k + 1} / ${STEPS}</div><h3>${esc(P.cap.h)}</h3><p>${esc(P.cap.b)}</p><div class="pprog"><i style="width:${(P.k + 1) / STEPS * 100}%"></i></div>
         <div class="pctl"><button class="btn" data-p="prev" title="${esc(t('prev'))}">◀</button><button class="btn pri" data-p="play">${P.auto ? '❚❚ ' + esc(t('pause')) : '▶ ' + esc(t('resume'))}</button><button class="btn" data-p="next" title="${esc(t('next'))}">▶</button><button class="btn" data-p="restart">↺ ${esc(t('restart'))}</button>
@@ -4573,7 +5049,7 @@ way["highway"](${N});out body geom qt;
     },
     results: () => { const r = Q.revenue(), mx = Math.max(...r, 1); return `<section class="card"><h4>${esc(t('revScenario'))} ${Q.badge('DEMO')}</h4>${Q.hb(r.map((v, i) => ({ l: t('yrN', { n: i + 1 }), v, txt: Q.kzt(v) })), mx)}<p class="muted sm">${esc(t('revNote'))}</p></section>
       <section class="card"><h4>${esc(t('gtm'))}</h4><ol class="road">${[1, 2, 3, 4, 5, 6].map(i => `<li>${esc(t('ph' + i))}</li>`).join('')}</ol></section>
-      <section class="card"><h4>${esc(t('competitors'))}</h4><div class="scroll"><table class="tbl stack"><thead><tr><th></th><th>QALA 2050</th><th>Esri ArcGIS Urban</th><th>Helsinki 3D</th></tr></thead><tbody>
+      <section class="card"><h4>${esc(t('competitors'))}</h4><div class="scroll"><table class="tbl stack"><thead><tr><th></th><th>Digi Qala</th><th>Esri ArcGIS Urban</th><th>Helsinki 3D</th></tr></thead><tbody>
         <tr><td>${esc(t('cmpType'))}</td><td>${esc(t('cq_type'))}</td><td>${esc(t('ca_type'))}</td><td>${esc(t('ch_type'))}</td></tr>
         <tr><td>${esc(t('cmpScen'))}</td><td>✓ ${esc(t('cq_scen'))}</td><td>✓ ${esc(t('ca_scen'))}</td><td>${esc(t('ch_scen'))}</td></tr>
         <tr><td>${esc(t('cmpLang'))}</td><td>KK / RU / EN</td><td>${esc(t('ca_lang'))}</td><td>${esc(t('ch_lang'))}</td></tr>
@@ -4640,7 +5116,7 @@ way["highway"](${N});out body geom qt;
   }
   function onboarding() {
     if (Q.S.onboarded) return;
-    Q.modal(`<div class="onb"><div class="logo-xl sm">${G.QIcons.logo}<span>QALA<b>2050</b></span></div><p class="slogan">«${esc(t('slogan'))}»</p><ol>${[1, 2, 3].map(i => `<li><b>${esc(t('onb' + i + 'h'))}</b> ${esc(t('onb' + i))}</li>`).join('')}</ol><p class="muted sm">${esc(t('onbData'))}</p><div class="row end"><button class="btn pri" data-o>${esc(t('onbGo'))}</button></div></div>`, b => { b.querySelector('[data-o]').onclick = () => { Q.S.onboarded = true; Q.save(); Q.closeModal(); }; });
+    Q.modal(`<div class="onb"><div class="logo-xl sm">${G.QIcons.logo}<span>Digi <b>Qala</b></span></div><p class="slogan">«${esc(t('slogan'))}»</p><ol>${[1, 2, 3].map(i => `<li><b>${esc(t('onb' + i + 'h'))}</b> ${esc(t('onb' + i))}</li>`).join('')}</ol><p class="muted sm">${esc(t('onbData'))}</p><div class="row end"><button class="btn pri" data-o>${esc(t('onbGo'))}</button></div></div>`, b => { b.querySelector('[data-o]').onclick = () => { Q.S.onboarded = true; Q.save(); Q.closeModal(); }; });
   }
   async function boot() {
     topbar(); tools(); Q.renderShell(); document.documentElement.dataset.ui = Q.S.uiTheme; Q.setTheme(Q.S.theme); const ub = $('#uiThemeBtn'); if (ub) ub.textContent = Q.S.uiTheme === 'dark' ? '☀' : '☾';

@@ -24,7 +24,7 @@
   Q.levelChip = v => { const l = Q.trafficLevel(v); return `<span class="lvl-chip lv-${l}">${esc(t({ low: 'cLow', mod: 'cMod', high: 'cHigh', crit: 'cCrit' }[l]))}</span>`; };
   V.overview = {
     sub: 'ovSub',
-    form: () => `<section class="hero"><p class="eyebrow">QALA 2050 · ${esc(t('labName'))}</p><h1>${esc(t('ovHead'))}</h1><p class="lead">${esc(t('ovText'))}</p>
+    form: () => `<section class="hero"><p class="eyebrow">Digi Qala · ${esc(t('labName'))}</p><h1>${esc(t('ovHead'))}</h1><p class="lead">${esc(t('ovText'))}</p>
       <div class="acts">
         <button class="act" data-go="build"><span class="act-ic">${G.QIcons.build}</span><b>${esc(t('act1'))}</b><span>${esc(t('act1d'))}</span></button>
         <button class="act" data-go="infra"><span class="act-ic">${G.QIcons.analyse}</span><b>${esc(t('act2'))}</b><span>${esc(t('act2d'))}</span></button>

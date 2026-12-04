@@ -88,6 +88,17 @@ ok('Көлік AI: road closure tool on the live map', t2.closures === 1, 'closu
 await page.screenshot({ path: out + '/02_transport_ai.png' });
 await page.evaluate(() => Q.commit((S) => { S.closures = []; })); await page.selectOption('#tMode', 'morning'); await page.waitForTimeout(500);
 
+/* ---------- 2b. Көлік AI «Тиімді бағыт» on the live map ---------- */
+await page.click('#rtDemo'); await page.waitForTimeout(1500); await idle(page);
+const rt1 = await page.evaluate(() => { const r = Q.R.result(); const src = Q.map.map.getSource('route')._data.features; return { ok: r && r.ok, msg: Q.R.msg, t: r && r.ok && r.fast.time, differs: r && r.differs, kinds: src.map((f) => f.properties.kind), vis: Q.map.map.getLayoutProperty('q-route', 'visibility') || 'visible', cov: (document.querySelector('.rt-cov') || {}).textContent }; });
+ok('Live map: «Демо маршрут» draws the recommended route (and the shortest one when different)', rt1.ok && rt1.kinds.includes('best') && rt1.kinds.includes('a') && rt1.kinds.includes('b') && rt1.vis === 'visible' && (!rt1.differs || rt1.kinds.includes('short')), JSON.stringify({ t: rt1.t && +(rt1.t / 60).toFixed(1), differs: rt1.differs, kinds: rt1.kinds, msg: rt1.msg }));
+await page.screenshot({ path: out + '/02b_route_peak.png' });
+await page.click('[data-rmode="offpeak"]'); await page.waitForTimeout(800);
+const rt2 = await page.evaluate(() => { const r = Q.R.result(); return r && r.ok && r.fast.time; });
+ok('Live map: switching to «Шыңнан тыс» recalculates the route', rt2 && rt2 < rt1.t, `${(rt1.t / 60).toFixed(1)} → ${(rt2 / 60).toFixed(1)} min`);
+await page.click('[data-rmode="morning"]'); await page.waitForTimeout(500);
+await page.click('#rtClear'); await page.waitForTimeout(300);
+
 /* ---------- 3. «Үй салу» inside the map ---------- */
 const traffic0 = await page.evaluate(() => Q.M.traffic.index), pop0 = await page.evaluate(() => Q.M.pop);
 await page.click('#hBar [data-hm="build"]');

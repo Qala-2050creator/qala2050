@@ -51,7 +51,7 @@
   }
   function onboarding() {
     if (Q.S.onboarded) return;
-    Q.modal(`<div class="onb"><div class="logo-xl sm">${G.QIcons.logo}<span>QALA<b>2050</b></span></div><p class="slogan">«${esc(t('slogan'))}»</p><ol>${[1, 2, 3].map(i => `<li><b>${esc(t('onb' + i + 'h'))}</b> ${esc(t('onb' + i))}</li>`).join('')}</ol><p class="muted sm">${esc(t('onbData'))}</p><div class="row end"><button class="btn pri" data-o>${esc(t('onbGo'))}</button></div></div>`, b => { b.querySelector('[data-o]').onclick = () => { Q.S.onboarded = true; Q.save(); Q.closeModal(); }; });
+    Q.modal(`<div class="onb"><div class="logo-xl sm">${G.QIcons.logo}<span>Digi <b>Qala</b></span></div><p class="slogan">«${esc(t('slogan'))}»</p><ol>${[1, 2, 3].map(i => `<li><b>${esc(t('onb' + i + 'h'))}</b> ${esc(t('onb' + i))}</li>`).join('')}</ol><p class="muted sm">${esc(t('onbData'))}</p><div class="row end"><button class="btn pri" data-o>${esc(t('onbGo'))}</button></div></div>`, b => { b.querySelector('[data-o]').onclick = () => { Q.S.onboarded = true; Q.save(); Q.closeModal(); }; });
   }
   async function boot() {
     topbar(); tools(); Q.renderShell(); document.documentElement.dataset.ui = Q.S.uiTheme; Q.setTheme(Q.S.theme); const ub = $('#uiThemeBtn'); if (ub) ub.textContent = Q.S.uiTheme === 'dark' ? '☀' : '☾';

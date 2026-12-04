@@ -151,7 +151,10 @@ way["waterway"="river"](${b});out geom qt;`;
         const parts = []; let cur = [coords[0]], L = 0;
         for (let i = 1; i < coords.length; i++) { L += E.distLL(coords[i - 1], coords[i]); cur.push(coords[i]); if (L > 1000 && i < coords.length - 1) { parts.push(cur); cur = [coords[i]]; L = 0; } }
         parts.push(cur);
-        parts.forEach((c, k) => { if (c.length > 1) roads.push({ id: 'w' + el.id + '-' + k, name: nm(t), cls: t.highway, lanes: +t.lanes || 0, bridge: t.bridge === 'yes', coords: c, osm: el.id }); });
+        // one-way streets (OSM oneway / roundabouts) and posted speed, used by Көлік AI routing
+        const ow = ['yes', '1', 'true'].includes(t.oneway) ? 1 : ['-1', 'reverse'].includes(t.oneway) ? -1 : (t.junction === 'roundabout' || t.junction === 'circular') && t.oneway !== 'no' ? 1 : 0;
+        const ms = parseInt(t.maxspeed, 10) || 0;
+        parts.forEach((c, k) => { if (c.length > 1) roads.push({ id: 'w' + el.id + '-' + k, name: nm(t), cls: t.highway, lanes: +t.lanes || 0, bridge: t.bridge === 'yes', coords: c, osm: el.id, oneway: ow, maxspeed: ms }); });
         continue;
       }
       if (el.type === 'way' && t.waterway === 'river' && el.geometry) { rivers.push({ name: nm(t), ll: el.geometry.map(g => [g.lon, g.lat]) }); continue; }
