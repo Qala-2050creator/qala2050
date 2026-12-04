@@ -189,7 +189,7 @@ way["waterway"="river"](${b});out geom qt;`;
       if (url === 'wait') { await new Promise(r => setTimeout(r, 6000)); continue; }
       try {
         onStatus && onStatus('fetch');
-        const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 45000);
+        const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 80000);
         const res = await fetch(url, { method: 'POST', body: 'data=' + encodeURIComponent(query()), headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, signal: ctl.signal });
         clearTimeout(to);
         if (!res.ok) throw new Error('HTTP ' + res.status);
