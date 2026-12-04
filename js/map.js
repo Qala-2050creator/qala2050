@@ -10,6 +10,7 @@
   const on = (ev, fn) => { handlers[ev] = fn; };
   const emit = (ev, ...a) => handlers[ev] && handlers[ev](...a);
   const tileInfo = { date: null, version: null, attribution: null, ok: null };
+  const sat = { on: false, year: null, state: 'idle' };          // idle | probing | ok | failed
 
   /* ---------- library loading ---------- */
   function loadCSS(href) { return new Promise((res) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; l.onload = res; l.onerror = res; document.head.appendChild(l); }); }
@@ -97,19 +98,19 @@
     map.addLayer({ id: 'q-plots-line', type: 'line', source: 'q-plots', paint: {
       'line-color': ['case', ['boolean', ['feature-state', 'sel'], false], '#111827', ['==', ['get', 'status'], 'vacant'], '#15803d', '#b91c1c'],
       'line-width': ['case', ['boolean', ['feature-state', 'sel'], false], 4, ['any', ['boolean', ['feature-state', 'hover'], false], ['boolean', ['feature-state', 'focus'], false]], 3.2, 1.4] } }, before);
-    map.addLayer({ id: 'q-shed', type: 'line', source: 'q-shed', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': ['match', ['get', 'band'], 0, '#5b2fc9', 1, '#8f6ee3', '#c3b2f1'], 'line-width': ['interpolate', ['linear'], ['zoom'], 13, 1.5, 17, ['match', ['get', 'band'], 0, 5, 1, 4, 3]], 'line-opacity': 0.85 } }, before);
+    map.addLayer({ id: 'q-shed', type: 'line', source: 'q-shed', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': ['match', ['get', 'band'], 0, '#1e3a8a', 1, '#2f6fde', '#9db7f5'], 'line-width': ['interpolate', ['linear'], ['zoom'], 13, 1.5, 17, ['match', ['get', 'band'], 0, 5, 1, 4, 3]], 'line-opacity': 0.85 } }, before);
     map.addLayer({ id: 'q-route-case', type: 'line', source: 'q-route', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': '#fff', 'line-width': 9, 'line-opacity': 0.95 } }, before);
     map.addLayer({ id: 'q-route-net', type: 'line', source: 'q-route', filter: ['==', ['get', 'method'], 'network'], layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': '#1d1b19', 'line-width': 5 } }, before);
     map.addLayer({ id: 'q-route-str', type: 'line', source: 'q-route', filter: ['==', ['get', 'method'], 'straight'], paint: { 'line-color': '#b45309', 'line-width': 3.5, 'line-dasharray': [1.5, 1.5] } }, before);
     map.addLayer({ id: 'q-bld', type: 'fill-extrusion', source: 'q-bld', paint: { 'fill-extrusion-color': bldColor(), 'fill-extrusion-height': ['get', 'h'], 'fill-extrusion-base': ['get', 'base'], 'fill-extrusion-opacity': 0.95 } });
-    map.addLayer({ id: 'q-prop', type: 'fill-extrusion', source: 'q-prop', paint: { 'fill-extrusion-color': ['case', ['boolean', ['feature-state', 'sel'], false], '#5b21b6', '#7c4dff'], 'fill-extrusion-height': ['get', 'h'], 'fill-extrusion-base': 0, 'fill-extrusion-opacity': 0.96 } });
+    map.addLayer({ id: 'q-prop', type: 'fill-extrusion', source: 'q-prop', paint: { 'fill-extrusion-color': ['case', ['boolean', ['feature-state', 'sel'], false], '#1e3a8a', '#2563eb'], 'fill-extrusion-height': ['get', 'h'], 'fill-extrusion-base': 0, 'fill-extrusion-opacity': 0.96 } });
     map.addLayer({ id: 'q-bus', type: 'symbol', source: 'q-bus', minzoom: 13.5, layout: { 'icon-image': 'qbus', 'icon-size': ['interpolate', ['linear'], ['zoom'], 13.5, 0.7, 17, 1.05], 'icon-allow-overlap': true, 'icon-pitch-alignment': 'viewport' } });
     map.addLayer({ id: 'q-poi', type: 'circle', source: 'q-poi', minzoom: 14.8, paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 15, 3, 18, 6], 'circle-color': ['get', 'color'], 'circle-stroke-color': '#fff', 'circle-stroke-width': 1.5, 'circle-pitch-alignment': 'map' } });
     map.addLayer({ id: 'q-near', type: 'circle', source: 'q-near', paint: { 'circle-radius': 9, 'circle-color': ['get', 'color'], 'circle-stroke-color': '#fff', 'circle-stroke-width': 2.5, 'circle-pitch-alignment': 'viewport' } });
     map.addLayer({ id: 'q-near-t', type: 'symbol', source: 'q-near-pt', layout: { 'text-field': ['get', 'n'], 'text-font': F_BOLD, 'text-size': 11, 'text-allow-overlap': true }, paint: { 'text-color': '#fff' } });
-    map.addLayer({ id: 'q-origin', type: 'circle', source: 'q-origin', paint: { 'circle-radius': 7, 'circle-color': '#6d3fd1', 'circle-stroke-color': '#fff', 'circle-stroke-width': 3, 'circle-pitch-alignment': 'viewport' } });
+    map.addLayer({ id: 'q-origin', type: 'circle', source: 'q-origin', paint: { 'circle-radius': 7, 'circle-color': '#1d4ed8', 'circle-stroke-color': '#fff', 'circle-stroke-width': 3, 'circle-pitch-alignment': 'viewport' } });
     map.addLayer({ id: 'q-plots-label', type: 'symbol', source: 'q-plots-pt', minzoom: 15.3, layout: { 'text-field': ['get', 'fid'], 'text-font': F_BOLD, 'text-size': 11.5, 'text-allow-overlap': false }, paint: { 'text-color': ['match', ['get', 'status'], 'vacant', '#14532d', '#7f1d1d'], 'text-halo-color': 'rgba(255,255,255,.9)', 'text-halo-width': 1.4 } });
-    map.addLayer({ id: 'q-district-label', type: 'symbol', source: 'q-district-pt', minzoom: 12.5, maxzoom: 15.2, layout: { 'text-field': ['get', 'label'], 'text-font': F_BOLD, 'text-size': 13, 'symbol-placement': 'point' }, paint: { 'text-color': '#4c1d95', 'text-halo-color': 'rgba(255,255,255,.95)', 'text-halo-width': 2 } });
+    map.addLayer({ id: 'q-district-label', type: 'symbol', source: 'q-district-pt', minzoom: 12.5, maxzoom: 15.2, layout: { 'text-field': ['get', 'label'], 'text-font': F_BOLD, 'text-size': 13, 'symbol-placement': 'point' }, paint: { 'text-color': '#1e3a8a', 'text-halo-color': 'rgba(255,255,255,.95)', 'text-halo-width': 2 } });
     const b = C.district.bbox;
     setData('q-district', { type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: [[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]], [b[0], b[1]]] } }] });
     setData('q-district-pt', { type: 'FeatureCollection', features: [{ type: 'Feature', properties: { label: 'Демо ауданы · ' + C.district.name }, geometry: { type: 'Point', coordinates: [(b[0] + b[2]) / 2, b[3]] } }] });
@@ -123,7 +124,7 @@
       else if (filter === 'rent') col = ['case', ['==', ['get', 'lst'], 'rent'], '#14b8a6', ['==', ['get', 'res'], 0], '#e3e0da', '#efe8dc'];
       else col = ['match', ['get', 'lst'], 'sale', '#f59e0b', 'rent', '#14b8a6', base];
     }
-    return ['case', ['boolean', ['feature-state', 'sel'], false], '#6d3fd1', ['boolean', ['feature-state', 'hover'], false], '#b9a2f0', col];
+    return ['case', ['boolean', ['feature-state', 'sel'], false], '#1d4ed8', ['boolean', ['feature-state', 'hover'], false], '#9cb8f6', col];
   }
   function applyMode() {
     if (!map || !map.getLayer('q-plots-fill')) return;
@@ -211,6 +212,39 @@
     map.fitBounds([[bb[0], bb[1]], [bb[2], bb[3]]], Object.assign({ padding: { top: 90, bottom: 90, left: 90, right: 90 }, maxZoom: 17.2, pitch: map.getPitch() < 30 ? 55 : map.getPitch(), bearing: map.getBearing(), duration: 1300 }, opt || {}));
   }
 
+  /* ---------- optional satellite basemap (EOX Sentinel-2 cloudless) ---------- */
+  const lon2x = (lon, z) => Math.floor((lon + 180) / 360 * 2 ** z);
+  const lat2y = (lat, z) => { const r = lat * Math.PI / 180; return Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * 2 ** z); };
+  const satUrl = (year) => C.satellite.url.replace('{year}', year);
+  function probeTile(year) {
+    return new Promise((res) => {
+      const z = 13, c = C.cityCamera.center, img = new Image(); let done = false;
+      const fin = (v) => { if (!done) { done = true; res(v); } };
+      img.crossOrigin = 'anonymous';                 // WebGL textures need CORS
+      img.onload = () => fin(img.naturalWidth > 0); img.onerror = () => fin(false);
+      setTimeout(() => fin(false), 7000);
+      img.src = satUrl(year).replace('{z}', z).replace('{y}', lat2y(c[1], z)).replace('{x}', lon2x(c[0], z));
+    });
+  }
+  const BASE_FILLS = ['landcover', 'landuse', 'park', 'park-line', 'water', 'waterway'];
+  async function setSatellite(on) {
+    if (!map) return sat;
+    if (on && !sat.year) {
+      sat.state = 'probing';
+      for (const y of C.satellite.years) if (await probeTile(y)) { sat.year = y; break; }
+      if (!sat.year) { sat.state = 'failed'; sat.on = false; return sat; }
+    }
+    if (on && !map.getSource('q-sat')) {
+      map.addSource('q-sat', { type: 'raster', tiles: [satUrl(sat.year)], tileSize: 256, maxzoom: C.satellite.maxzoom, attribution: C.satellite.attribution.replace('{year}', sat.year) });
+      map.addLayer({ id: 'q-sat', type: 'raster', source: 'q-sat', paint: { 'raster-opacity': 1, 'raster-fade-duration': 200, 'raster-saturation': -0.1 } }, 'landcover');
+    }
+    if (map.getLayer('q-sat')) map.setLayoutProperty('q-sat', 'visibility', on ? 'visible' : 'none');
+    BASE_FILLS.forEach((l) => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', on ? 'none' : 'visible'));
+    ['road', 'road-case', 'bridge', 'bridge-case'].forEach((l) => map.getLayer(l) && map.setPaintProperty(l, 'line-opacity', on ? 0.72 : 1));
+    sat.on = on; sat.state = 'ok';
+    return sat;
+  }
+
   /* ---------- tile metadata (dataset date for the data panel) ---------- */
   async function readTileInfo() {
     try {
@@ -261,5 +295,5 @@
     return map;
   }
 
-  G.QMap = { init, on, setMode, setFilter, setBuildings, setPlots, setProposals, setBus, setShed, setRoute, setNear, setOrigin, selectPlot, selectBld, selectProp, focusPlot, reapplyStates, camera, fly, fitTo, tileInfo, readTileInfo, get map() { return map; } };
+  G.QMap = { init, on, setSatellite, sat, setMode, setFilter, setBuildings, setPlots, setProposals, setBus, setShed, setRoute, setNear, setOrigin, selectPlot, selectBld, selectProp, focusPlot, reapplyStates, camera, fly, fitTo, tileInfo, readTileInfo, get map() { return map; } };
 })(window);

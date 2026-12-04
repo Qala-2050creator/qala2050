@@ -44,8 +44,8 @@
   /* ---------- legend ---------- */
   function legend() {
     const L1 = S.mode === 'build'
-      ? `<div class="lg-t">Үй салу</div><div class="lg"><i class="sw-vac"></i>Бос телім — таңдауға болады</div><div class="lg"><i class="sw-bad"></i>Бос емес / қолжетімсіз</div><div class="lg"><i class="sw-prop"></i>Жобаланған үй</div><div class="lg"><i class="sw-bus"></i>Автобус аялдамасы (OSM)</div><div class="lg muted">Телімдер — модельдік (кадастр емес)</div>`
-      : `<div class="lg-t">Үйлерді қарау</div><div class="lg"><i class="sw-sale"></i>Сатылымда (модельдік дерек)</div><div class="lg"><i class="sw-rent"></i>Жалға беріледі (модельдік дерек)</div><div class="lg"><i class="sw-res"></i>Тұрғын үй (OSM)</div><div class="lg"><i class="sw-oth"></i>Басқа ғимарат (OSM)</div><div class="lg"><i class="sw-prop"></i>Жобаланған үй</div>`;
+      ? `<div class="lg-t">Үй салу</div><div class="lg key"><i class="sw-vac"></i>Бос телім — таңдауға болады</div><div class="lg key"><i class="sw-bad"></i>Бос емес / қолжетімсіз</div><div class="lg"><i class="sw-prop"></i>Жобаланған үй</div><div class="lg"><i class="sw-bus"></i>Автобус аялдамасы (OSM)</div><div class="lg muted">Телімдер — модельдік (кадастр емес)</div>`
+      : `<div class="lg-t">Үйлерді қарау</div><div class="lg key"><i class="sw-sale"></i>Сатылымда (модельдік дерек)</div><div class="lg key"><i class="sw-rent"></i>Жалға беріледі (модельдік дерек)</div><div class="lg"><i class="sw-res"></i>Тұрғын үй (OSM)</div><div class="lg"><i class="sw-oth"></i>Басқа ғимарат (OSM)</div><div class="lg"><i class="sw-prop"></i>Жобаланған үй</div>`;
     $('#legend').innerHTML = L1 + (S.acc ? `<div class="lg"><i class="sw-route"></i>Жаяу маршрут (OSM желісі)</div>${S.acc.shed && S.acc.shed.network ? '<div class="lg"><i class="sw-shed"></i>Жаяу 5 · 10 · 15 мин аймағы</div>' : ''}` : '');
   }
 
@@ -147,12 +147,10 @@
     if (!S.D) return;
     if (h.prop) { const pr = S.proposals.find((p) => p.id === h.prop.properties.fid); if (pr) selectProposal(pr); return; }
     if (S.mode === 'build') {
-      if (h.ext) { mapMsg('Бар ғимарат таңдалмайды — жасыл телімді басыңыз'); return; }
-      if (h.plot) {
-        const p = plotById(h.plot.properties.fid);
-        if (p && p.status === 'vacant' && !builtIds().has(p.id)) selectPlot(p, { noFly: true });
-        else mapMsg('Қызыл телім таңдалмайды: ' + (p ? (builtIds().has(p.id) ? 'жобаланған үй бар' : p.reason) : 'қолжетімсіз'), 2600);
-      }
+      // only available green plots respond; red plots, buildings, roads and empty map leave everything unchanged
+      if (h.ext || !h.plot) return;
+      const p = plotById(h.plot.properties.fid);
+      if (p && p.status === 'vacant' && !builtIds().has(p.id)) selectPlot(p, { noFly: true });
       return;
     }
     // view mode
@@ -164,19 +162,27 @@
       if (S.filter !== 'all' && (!lst || lst.type !== S.filter)) { mapMsg('Сүзгі: тек «' + (S.filter === 'sale' ? 'Сатылымда' : 'Жалға беріледі') + '» үйлері'); return; }
       selectHome(b, { noFly: true }); return;
     }
-    if (h.tile) { S.pendingArea = [lngLat.lng, lngLat.lat]; renderAreaOffer(); }
+    if (h.tile) {
+      const ll = [lngLat.lng, lngLat.lat];
+      if (S.D.meta.areas.some((b) => ll[0] >= b[0] && ll[0] <= b[2] && ll[1] >= b[1] && ll[1] <= b[3])) { mapMsg('Бұл ғимарат туралы OSM атрибуттары жоқ'); return; }
+      loadAreaAt(ll);
+    }
   }
+  /* a home outside the loaded area: fetch that neighbourhood from OSM, then open the home (selection unchanged meanwhile) */
   async function loadAreaAt(ll) {
+    if (S.areaLoading) return;
     const dx = 0.0065, dy = 0.0045, bbox = [ll[0] - dx, ll[1] - dy, ll[0] + dx, ll[1] + dy];
-    $('#place').innerHTML = `<div class="eco-wait"><i class="spin"></i>Осы маңайдың OSM деректері жүктелуде…</div>`;
+    S.areaLoading = true; mapMsg('Осы маңайдың OSM деректері жүктелуде…', 60000);
     try {
       const json = await OSM.loadArea(bbox);
       OSM.ingest(S.D, json, bbox); S.D.version++; S.graph = A.buildGraph(S.D.roads.values());
       M.setBuildings(S.D, listing); M.setBus(S.D, CAT_COLORS); chip();
       const p = Geo.toXY(ll); const b = [...S.D.buildings.values()].find((x) => Geo.bboxHit(x.bb, [p[0], p[1], p[0], p[1]], 2) && Geo.pipPoly(p, x.xy));
-      S.pendingArea = null;
-      if (b && b.res) selectHome(b, { noFly: true }); else { renderPlace(); toast(b ? 'Жүктелді. Бұл ғимарат тұрғын үй емес (OSM: building=' + b.kind + ')' : 'Деректер жүктелді — енді тұрғын үйді басыңыз'); }
-    } catch (e) { S.pendingArea = null; renderPlace(); toast('OSM деректерін жүктеу сәтсіз аяқталды. Кейінірек қайталаңыз.'); }
+      $('#mapMsg').hidden = true;
+      if (b && b.res && S.mode === 'view') selectHome(b, { noFly: true });
+      else { if (!S.sel) renderPlace(); mapMsg(b ? 'Бұл тұрғын үй емес (OSM: building=' + b.kind + ')' : 'Осы маң жүктелді — тұрғын үйді басыңыз', 3000); }
+    } catch (e) { mapMsg('OSM деректерін жүктеу сәтсіз аяқталды. Кейінірек қайталаңыз.', 3500); }
+    S.areaLoading = false;
   }
 
   /* ---------- side panel: place ---------- */
@@ -194,15 +200,15 @@
   }
   function accessFooter(acc, cats) {
     const g = acc.green, w = acc.shed;
-    const shed = w && w.network ? `<div class="w15"><div class="w15-h"><b>15 минут жаяу жетуге болатыны</b><span>OSM желісі · картадағы күлгін аймақ</span></div><div class="w15-g">${cats.map((c) => `<span class="${w.counts[c] ? '' : 'zero'}"><i style="background:${OSM.CAT[c].color}"></i>${esc(OSM.CAT[c].label)} <b>${w.counts[c] || 0}</b></span>`).join('')}</div>${cats.some((c) => !w.counts[c]) ? `<p class="note">0 — 15 минуттық жаяу аймақта мұндай нысан жоқ: бұл қала үшін жоспарлау олқылығы.</p>` : ''}</div>` : '';
+    const shed = w && w.network ? `<div class="w15"><div class="w15-h"><b>15 минут жаяу жетуге болатыны</b><span>OSM желісі · картадағы көк аймақ</span></div><div class="w15-g">${cats.map((c) => `<span class="${w.counts[c] ? '' : 'zero'}"><i style="background:${OSM.CAT[c].color}"></i>${esc(OSM.CAT[c].label)} <b>${w.counts[c] || 0}</b></span>`).join('')}</div>${cats.some((c) => !w.counts[c]) ? `<p class="note">0 — 15 минуттық жаяу аймақта мұндай нысан жоқ: бұл қала үшін жоспарлау олқылығы.</p>` : ''}</div>` : '';
     return shed + `<div class="note">${acc.network ? 'Маршрут: OSM жол және жаяу жүргінші желісі, жылдамдық 4,8 км/сағ (модель есебі). Тротуардың бар-жоғы тексерілмеген.' : '<b>Жаяу желі қолжетімсіз:</b> ' + esc(acc.reason) + '. Қашықтықтар түзу сызық бойынша.'}</div>` +
       `<div class="kv"><span>Жасыл аймақ үлесі, 500 м радиус<em>OSM полигондары бойынша есептелді</em></span><b>${g && g.share !== null ? Math.round(g.share * 100) + '% · ' + String(g.areaHa).replace('.', ',') + ' га' : '<span class="na">Дерек жоқ</span>'}</b></div>`;
   }
   function renderPlace() {
     const el = $('#place'); if (!el) return;
+    document.body.classList.toggle('has-sel', !!S.sel);
     if (S.data === 'loading' && !S.D) { el.innerHTML = `<div class="eco-wait"><i class="spin"></i>${esc(S.dataMsg || 'OSM деректері жүктелуде…')}</div><p class="note">Карта мен 3D ғимараттар OpenFreeMap тайлдарынан бірден ашылады; телімдер мен маршруттар үшін OSM көшірмесі жүктелуде (алғашқы рет 10–40 с).</p>`; return; }
     if (S.data === 'error' && !S.D) { el.innerHTML = `<div class="warnbox">OSM деректері (Overpass API) жүктелмеді. 3D карта жұмыс істейді, бірақ телімдер мен қашықтықтар есептелмейді.</div><button class="btn pri full" id="retry">Қайта жүктеу</button>`; $('#retry').onclick = () => loadData(true); return; }
-    if (S.pendingArea && S.mode === 'view') return renderAreaOffer();
     const s = S.sel;
     if (!s) { el.innerHTML = S.mode === 'build' ? buildIntro() : viewIntro(); bindIntro(); return; }
     if (s.kind === 'plot') el.innerHTML = plotCard(s);
@@ -246,13 +252,7 @@
       <div class="tags" style="margin-top:8px"><span class="tag osm"><i></i>Ғимараттар: OSM</span><span class="tag model"><i></i>Хабарландырулар: модельдік дерек</span></div>
       <h4>${S.filter === 'all' ? 'Хабарландырулары бар үйлер' : S.filter === 'sale' ? 'Сатылымдағы үйлер' : 'Жалға берілетін үйлер'} (${shown.length})</h4>
       <div class="list">${shown.slice(0, 40).map((x) => `<button class="li ${x.l.type}" data-home="${esc(x.b.id)}"><span>${esc(x.b.addr || x.b.name || 'Мекенжайсыз үй · ' + x.b.osm)}</span><small>${x.l.type === 'sale' ? 'Сатылымда' : 'Жалға'} · ${x.l.area} м²</small></button>`).join('') || '<p class="note">Хабарландыру жоқ.</p>'}</div>
-      <p class="note">Демо аудан сыртындағы үйді басқанда, сол маңайдың OSM деректерін жүктеуге болады.</p>`;
-  }
-  function renderAreaOffer() {
-    $('#place').innerHTML = `<div class="ph"><div><h2>Деректер жүктелмеген аймақ</h2><p class="lead">Бұл ғимарат OpenFreeMap 3D қабатында көрінеді, бірақ оның OSM атрибуттары (түрі, мекенжайы, қабаты) әлі жүктелмеген.</p></div><button class="x" id="areaX" aria-label="Жабу">×</button></div>
-      <button class="btn pri full" id="areaLoad">Осы маңайды жүктеу (≈ 1 км²)</button><p class="note">Дереккөз: OpenStreetMap, Overpass API.</p>`;
-    $('#areaLoad').onclick = () => loadAreaAt(S.pendingArea);
-    $('#areaX').onclick = () => { S.pendingArea = null; renderPlace(); };
+      <p class="note">Демо аудан сыртындағы үйді басқанда, сол маңайдың OSM деректері автоматты түрде жүктеліп, үй ашылады.</p>`;
   }
   function plotCard(s) {
     const p = s.plot, fl = s.floors;
@@ -295,7 +295,7 @@
   }
   function proposalCard(s) {
     const pr = s.prop;
-    return headerHTML('Жобаланған үй ' + pr.id, `<span class="tag" style="border-color:#7c4dff;color:#4c1d95"><i style="background:#7c4dff"></i>Жоба · модель</span><span class="tag bad"><i></i>Телім ${esc(pr.plotId)} енді бос емес</span>`) +
+    return headerHTML('Жобаланған үй ' + pr.id, `<span class="tag" style="border-color:#2563eb;color:#1e3a8a"><i style="background:#2563eb"></i>Жоба · модель</span><span class="tag bad"><i></i>Телім ${esc(pr.plotId)} енді бос емес</span>`) +
       `<div class="ok-box"><h3>✓ Үй орналастырылды</h3>
         <div class="kv"><span>Қабат саны</span><b>${pr.floors} қабат · ≈ ${pr.height} м</b></div>
         <div class="kv"><span>Іздер</span><b>${pr.L} × ${pr.W} м · ${fmtM2(pr.area)}</b></div>
@@ -372,7 +372,7 @@
   /* ---------- modes, filters, sheet, modal ---------- */
   function setMode(m) {
     if (S.mode === m) return;
-    S.mode = m; S.pendingArea = null; document.body.className = document.body.className.replace(/mode-\w+/, 'mode-' + m);
+    S.mode = m; document.body.className = document.body.className.replace(/mode-\w+/, 'mode-' + m);
     document.querySelectorAll('.modes [data-mode]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.mode === m)));
     clearSel(true); M.setMode(m, S.filter); legend(); renderPlace(); renderEco();
   }
@@ -401,7 +401,7 @@
       <p>Лицензия: ODbL 1.0, © OpenStreetMap contributors. <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">openstreetmap.org/copyright</a></p></div>
       <div class="src"><h3>Модельдік деректер (QALA 2050)</h3><p><b>Модельдік телімдер</b> — Сол жағалау демо ауданында OSM контексі бойынша жасалған; мәртебесі кадастрмен тексерілмеген. <b>Хабарландырулар</b> — үлгі (модельдік дерек). <b>Жаяу уақыт</b> — 4,8 км/сағ болжамы. <b>Пәтер саны</b> — модель бағасы.</p></div>
       <div class="src"><h3>Eco AI</h3><p>Күйі: ${be}. API кілті тек серверде сақталады; браузер тек есептелген деректерді жібереді.</p></div>
-      <div class="src"><h3>Спутник қабаты</h3><p>Лицензиясы мен тұрақтылығы расталған тегін спутник көзі табылмағандықтан, спутник қабаты қосылмаған.</p></div>
+      <div class="src"><h3>Спутник қабаты (қосымша)</h3><p>EOX Sentinel-2 cloudless, 10 м/пиксель, жылдық мозаика (${M.sat.year ? esc(M.sat.year) + ' жыл — жүктелген' : 'ең жаңа жыл: ' + esc(C.satellite.years.join(' / ')) + ', ауыстырғанда тексеріледі'}). Лицензия: CC BY-NC-SA 4.0, тек коммерциялық емес пайдалану, атрибуция міндетті. <a href="https://s2maps.eu" target="_blank" rel="noopener">s2maps.eu</a>. Қала деңгейінде ғимараттар жеке көрінбейді. Қосу батырмасы карта құралдарында.</p></div>
       <button class="btn full" id="reloadData">OSM деректерін қайта жүктеу</button>`;
     $('#modal').hidden = false; $('#modalX').focus();
     $('#reloadData').onclick = () => { $('#modal').hidden = true; clearSel(true); loadData(true); };
@@ -415,7 +415,7 @@
     $('#modalX').onclick = () => { $('#modal').hidden = true; };
     $('#modal').onclick = (e) => { if (e.target.id === 'modal') $('#modal').hidden = true; };
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (!$('#modal').hidden) $('#modal').hidden = true; else if (S.sel) clearSel(); } });
-    document.querySelectorAll('#camTools [data-cam]').forEach((b) => { b.onclick = () => (b.dataset.cam === 'full' ? toggleFull() : M.camera(b.dataset.cam)); });
+    document.querySelectorAll('#camTools [data-cam]').forEach((b) => { b.onclick = () => (b.dataset.cam === 'full' ? toggleFull() : b.dataset.cam === 'sat' ? toggleSat() : M.camera(b.dataset.cam)); });
     document.querySelectorAll('.tabs-m [data-tab]').forEach((b) => { b.onclick = () => setTab(b.dataset.tab); });
     $('#sheetHandle').onclick = () => { const min = document.body.classList.toggle('sheet-min'); $('#sheetHandle').setAttribute('aria-expanded', String(!min)); };
     legend(); renderPlace(); renderEco(); chip();
@@ -435,6 +435,14 @@
     $('#boot').hidden = true;
     M.setMode(S.mode, S.filter);
     loadData(false);
+  }
+  async function toggleSat() {
+    const btn = $('#satBtn'); if (M.sat.state === 'probing') return;
+    btn.disabled = true;
+    const r = await M.setSatellite(!M.sat.on);
+    btn.disabled = false; btn.classList.toggle('on', r.on); btn.setAttribute('aria-pressed', String(r.on));
+    if (r.state === 'failed') toast('Спутник қабаты жүктелмеді — векторлық 3D карта қалды.', 3500);
+    else if (r.on) toast('Спутник: Sentinel-2 cloudless ' + r.year + ' (EOX, 10 м/пиксель) · коммерциялық емес пайдалану', 3500);
   }
   function toggleFull() { const d = document; if (!d.fullscreenElement) (d.documentElement.requestFullscreen || (() => {})).call(d.documentElement); else d.exitFullscreen(); }
 

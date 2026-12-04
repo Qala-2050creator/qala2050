@@ -24,6 +24,14 @@
       { js: 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js', css: 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css' },
       { js: 'https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js', css: 'https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css' }
     ],
+    // Optional satellite basemap: EOX Sentinel-2 cloudless (10 m/pixel). 2018+ releases are CC BY-NC-SA 4.0 —
+    // free for non-commercial use with attribution. The newest year that answers (with CORS) is used.
+    satellite: {
+      years: ['2025', '2024'],
+      url: 'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-{year}_3857/default/g/{z}/{y}/{x}.jpg',
+      maxzoom: 14,
+      attribution: '<a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data {year}) · CC BY-NC-SA 4.0'
+    },
     // Optional pre-fetched OSM snapshot (same JSON as Overpass). Leave null to load live.
     snapshotUrl: null,
     // Eco AI server endpoint. '' = same origin '/api/eco-ai' (node server/server.mjs).

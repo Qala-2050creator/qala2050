@@ -11,6 +11,7 @@ fs.mkdirSync(out, { recursive: true });
 const fixture = fs.readFileSync(new URL('../fixtures/overpass-district.json', import.meta.url));
 const ML = fs.readFileSync(mlPath);
 const ML_CSS = '.maplibregl-map{position:relative;overflow:hidden}.maplibregl-canvas{position:absolute;left:0;top:0}.maplibregl-ctrl-bottom-right{position:absolute;right:0;bottom:0;z-index:2}.maplibregl-ctrl-attrib{background:rgba(255,255,255,.7);padding:0 5px}.maplibregl-ctrl-attrib-button{display:none}';
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 const results = []; const ok = (name, cond, info = '') => { results.push({ name, pass: !!cond, info }); console.log((cond ? 'PASS ' : 'FAIL ') + name + (info ? ' — ' + info : '')); };
 
 const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
@@ -23,6 +24,8 @@ async function newPage(vp, mobile) {
   await page.route(/unpkg\.com|cdn\.jsdelivr\.net/, (r) => r.request().url().endsWith('.css') ? r.fulfill({ body: ML_CSS, contentType: 'text/css' }) : r.fulfill({ body: ML, contentType: 'text/javascript' }));
   await page.route(/overpass|maps\.mail\.ru/, (r) => r.fulfill({ body: fixture, contentType: 'application/json' }));
   await page.route(/tiles\.openfreemap\.org|fonts\.googleapis|fonts\.gstatic/, (r) => r.abort('internetdisconnected'));
+  // satellite: 2025 unavailable, 2024 answers with CORS (tests the year fallback)
+  await page.route(/tiles\.maps\.eox\.at/, (r) => /s2cloudless-2025/.test(r.request().url()) ? r.fulfill({ status: 404, body: '' }) : r.fulfill({ body: PNG, contentType: 'image/png', headers: { 'Access-Control-Allow-Origin': '*' } }));
   return { page, ctx, errs };
 }
 const ready = (page) => page.waitForFunction(() => window.QApp && QApp.S.data === 'ok' && document.getElementById('boot').hidden, null, { timeout: 60000 });
@@ -50,7 +53,9 @@ const red = await page.evaluate(() => { const p = QApp.S.plots.find((x) => x.sta
 await topDown(page, red.c);
 await clickLL(page, red.c);
 let sel = await page.evaluate(() => QApp.S.sel);
+const silent = await page.evaluate(() => document.getElementById('mapMsg').hidden && !document.querySelector('#toasts .toast'));
 ok('2. Click on red plot leaves selection empty', sel === null, red.id + ' (' + red.st + ')');
+ok('2. Red plot gives no response at all (no message, no toast)', silent);
 const occ = await page.evaluate(() => { const p = QApp.S.plots.find((x) => x.status === 'occupied'); return p ? { id: p.id, c: p.cll } : null; });
 if (occ) { await topDown(page, occ.c); await clickLL(page, occ.c); sel = await page.evaluate(() => QApp.S.sel); ok('2. Click on occupied red plot leaves selection empty', sel === null, occ.id); }
 const bld = await page.evaluate(() => { const b = [...QApp.S.D.buildings.values()].find((x) => x.res && x.area > 600); return QGeo.toLL(b.c); });
@@ -127,6 +132,15 @@ await page.waitForFunction(() => QApp.S.eco && QApp.S.eco.status !== 'loading', 
 const stale = await page.evaluate((id) => ({ sel: QApp.S.sel.id, title: QApp.S.eco.title, txt: document.getElementById('ecoBody').innerText, selTitle: QApp.S.sel.title, bus: QEcoAI.fmtDist(QApp.S.acc.items.bus.metres) }), homes[1].id);
 ok('4/5. Stale Eco AI answer discarded after quick re-selection', stale.sel === homes[1].id && stale.title === stale.selTitle && stale.txt.includes(stale.bus), stale.title);
 await page.screenshot({ path: out + '/08_view_second_home.png' });
+
+// optional satellite basemap
+await page.click('#satBtn'); await page.waitForTimeout(1500);
+const satOn = await page.evaluate(() => ({ on: QMap.sat.on, year: QMap.sat.year, vis: QMap.map.getLayer('q-sat') && QMap.map.getLayoutProperty('q-sat', 'visibility'), water: QMap.map.getLayoutProperty('water', 'visibility'), pressed: document.getElementById('satBtn').getAttribute('aria-pressed') }));
+ok('Satellite basemap toggles on (falls back 2025 → 2024)', satOn.on && satOn.year === '2024' && satOn.vis === 'visible' && satOn.water === 'none' && satOn.pressed === 'true', JSON.stringify(satOn));
+await page.screenshot({ path: out + '/08b_satellite.png' });
+await page.click('#satBtn'); await page.waitForTimeout(500);
+const satOff = await page.evaluate(() => ({ on: QMap.sat.on, vis: QMap.map.getLayoutProperty('q-sat', 'visibility'), water: QMap.map.getLayoutProperty('water', 'visibility') }));
+ok('Satellite basemap toggles off', !satOff.on && satOff.vis === 'none' && satOff.water === 'visible', JSON.stringify(satOff));
 
 // 6a. comparison features are gone
 const html = await page.content();
