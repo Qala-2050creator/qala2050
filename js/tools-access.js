@@ -122,8 +122,9 @@
   }
   AX.ensure = async () => {
     if (AX.g && (AX.g.kind === 'demo' ? AX.gD === Q.D : true)) return AX.g;
+    if (!Q.D || !Q.map) return null;   // the map is not up yet (page opened straight into this module); bind() runs again after boot
     if (AX.loading) return AX.loading;
-    AX.loading = (async () => {
+    AX.loading = (async () => { try {
       let g = null;
       if (Q.map && Q.map.kind === 'live' && Q.H && Q.H._t && Q.H._t.ensureData) {
         AX.status = 'loading'; Q.refreshView();
@@ -132,8 +133,8 @@
         if (!g || g.edges.length < 30) { g = null; AX.failed = true; }
       }
       if (!g) { g = fromDemo(); g.pois = Q.D.fac.filter((f) => f.cat === 'hospital' || f.cat === 'clinic').map((f) => ({ name: f.name, xy: f.xy || E.toXY(f.lng, f.lat), ll: [f.lng, f.lat] })); g.homes = (Q.D.homes || []).map((h) => ({ xy: h.xy, ll: E.toLL(h.xy[0], h.xy[1]), name: '' })); AX.gD = Q.D; }
-      AX.g = g; AX.status = 'ok'; AX.loading = null; return g;
-    })();
+      AX.g = g; AX.status = 'ok'; return g;
+    } catch (e) { console.warn('access graph', e); AX.status = 'idle'; return null; } finally { AX.loading = null; } })();
     return AX.loading;
   };
   const snap = (g, xy, maxD) => {
@@ -339,7 +340,7 @@
       $('#axB', el).onclick = () => { AX.picking = 'b'; Q.notify(tr('nPickB'), 'info'); Q.refreshView(true); };
       $('#axDemo', el).onclick = () => AX.runDemo();
       $('#axClear', el).onclick = () => { Object.assign(s, { a: null, b: null, aName: '', bName: '' }); AX.prev = null; AX.sel = null; Q.save(); Q.refreshView(true); };
-      if (!AX.g || (AX.g.kind === 'demo' && AX.gD !== Q.D)) AX.ensure().then((g) => { if (g) restoreDemo(g); if (Q.S.view === 'access') Q.refreshView(true); });
+      if (!AX.g || (AX.g.kind === 'demo' && AX.gD !== Q.D)) Promise.resolve(AX.ensure()).then((g) => { if (!g) return; restoreDemo(g); if (Q.S.view === 'access') Q.refreshView(true); });
     },
     results: () => {
       const s = st(), g = AX.g;

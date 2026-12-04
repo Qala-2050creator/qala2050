@@ -167,6 +167,8 @@ async function centre(page, ll, zoom) { await page.evaluate(([ll, z]) => { if (Q
   ok('Bridges, parks and accessibility improvements persist after reload', per.br === 1 && per.pk === 1 && per.fix === 1 && per.deco > 50, JSON.stringify(per));
   await page.click('#nav [data-v="access"]'); await sleep(1200);
   ok('Accessible city: saved demo staircase and ramp restored after reload', await page.evaluate(() => { const r = Q.AX.res; return !!(r && r.route && Object.keys(Q.S.accessFix).every((id) => Q.AX.g.byId.get(id))); }));
+  for (const k of ['bridge', 'park', 'access']) { await page.evaluate((k) => Q.open(k), k); await sleep(300); await page.reload(); await liteReady(page); await sleep(1500); }
+  ok('Reloading while a tool is open restores it (bridge, park, accessible city)', await page.evaluate(() => Q.S.view === 'access' && !!Q.AX.g && !!(Q.AX.res && Q.AX.res.route) && document.querySelector('#panel h2').textContent === 'Қолжетімді қала'));
   // other modules still work
   await page.click('#nav [data-v="traffic"]'); await sleep(400); await page.click('#rtDemo'); await sleep(900);
   ok('Көлік AI «Демо маршрут» still works with the new bridge in the network', await page.evaluate(() => { const r = Q.R.result(); return r && r.ok && r.fast.time > 0; }));
