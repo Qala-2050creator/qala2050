@@ -1,44 +1,29 @@
-# Test report — QALA 2050
+# Тест есебі — InnoFest нұсқасы (2026-12-04)
 
-Date: 26 Nov 2026 · Environment: Linux sandbox **without internet**, Node 22, Google Chrome (headless, via Playwright 1.63).
+## Логика тесттері — `node --test tests/core.test.cjs` → **8/8**
+- Геометрия ядросы: аудан, нүкте полигон ішінде, ығысу, сыйғызу, қарапайым полигон, проекция, сақиналарды жинау.
+- OSM нормализациясы: биіктік дереккөзі (height / levels / default), landuse бойынша тұрғын үй, нысан санаттары.
+- Модельдік телімдер: бос телім ешқашан ғимаратқа (≥ 3 м) немесе жолға тимейді; мәртебе айқын белгіленеді.
+- Ғимарат іздері 2–16 қабатта телімге 5 м шегініспен сыяды. Орналастыру қайта тексеріледі, бір телімге екінші рет салу қабылданбайды.
+- Жаяу желі: 5 санаттың бәрі табылады, желі бойынша қашықтық ≥ түзу сызық, көпір арқылы өтетін маршрут жұмыс істейді. Желі жоқта бәрі «түзу сызық» деп белгіленеді.
+- Хабарландырулар детерминистік және тек тұрғын үйлерде шығады.
+- Eco AI: фактілер, есептелген қорытынды, сандарды тексеру (дұрыс емес сан қабылданбайды).
+- Сервер ядросы: кілт жауапқа шықпайды, промпт бекітілген, провайдер қателері дұрыс өңделеді.
 
-## What was actually executed
+## Браузер тесті — `tests/browser/demo.mjs` → **29/29**
+Тест ортасы: headless Chrome (WebGL/SwiftShader), MapLibre GL JS 4.7.1, Overpass орнына жасанды тест деректері, OpenFreeMap тайлдары әдейі бұғатталған (желісіз тұрақтылықты тексеру үшін), Eco AI — `server/server.mjs` + жалған Anthropic жоғарғы сервері.
 
-| Check | Command | Result |
-|---|---|---|
-| Engine, data and i18n unit tests | `node --test tests/engine.test.cjs` | **23 / 23 pass** |
-| JavaScript syntax | `node --check` on every `js/*.js` and `pitch/build_deck.js` | pass |
-| TypeScript checkJs (engine, data, i18n) | `tsc --allowJs --checkJs --noEmit --strict false` | **0 errors**, after fixing 2 real findings (an unreachable `stadium` comparison; an array type in the pitch scenario) |
-| TypeScript checkJs (UI modules) | same, on all of `js/` | ~600 type diagnostics, almost all TS2339 "property does not exist on Window" from intentional shared globals (`window.Q`, …). These are not runtime errors. Converting to typed modules is on the roadmap |
-| Browser smoke test: boot and open all 16 modules | `tests/browser/smoke.mjs` | **0 page errors**. Console shows only the expected blocked network requests (fonts, OpenFreeMap) |
-| Browser interaction test | `tests/browser/interact.mjs` | **0 page errors**. See the list below |
-| Pitch Mode, 11 steps | `tests/browser/pitch.mjs` | correct objects at every step; user scenario restored on exit |
-| Road closure on a visible link | `tests/browser/close.mjs` | closure registered; traffic recalculated |
-| Deck | PptxGenJS → `validate.py` → LibreOffice PDF | validation **passed**; PDF has 10 pages; 10 slides each with speaker notes; visual QA done on rendered images |
-
-### Interaction coverage (interact.mjs)
-Placing residential, school and park objects by clicking the map, with screening warnings · selecting an object · editing floors · undo and redo · duplicate · delete · dragging an object · traffic simulation playback · planting virtual trees (green per person updates) · flood slider and all 8 disaster scenarios · budget presets · optimiser and "place plan on map" · citizen report with map location, voting and clustering · Future Mode 2050 (15 hypothetical objects, population 441k) · infrastructure gap finder "place here" · business suitability with 2 candidates · AI Mayor with all 6 Kazakh example questions plus one free question (7 structured answers) · split-map comparison · all 6 downloads (scenario HTML, budget CSV, comparison HTML, anonymised citizen CSV, scenario JSON, map PNG) · KK/RU/EN switching · day/night · distance measurement · clicking a building for its info panel · global search · Pitch Mode · 10-slide web presentation with keyboard navigation · mobile (390×844) and tablet (1024×768) layouts captured.
-
-## What could NOT be tested here (be honest on stage)
-- **Live mode** (MapLibre + OpenFreeMap tiles + Overpass data) could not be loaded, because the sandbox has no internet. The code follows the documented MapLibre GL JS 4.7 and OpenMapTiles schemas, but it has not been seen running. **Open the deployed site once before the competition** and check that the badge shows "OPEN MAP DATA", that buildings extrude at zoom ≥ 14, and that schools and parks appear after "Loading … (Overpass)".
-- **Safari / MacBook**: not tested (Chrome only). The code uses standard APIs (Pointer Events, Canvas 2D, ResizeObserver) supported by current Safari.
-- **Claude-backed AI Mayor** (artifact `sample` capability) and artifact downloads were not exercised from the sandbox.
-- Real-world accuracy of the model was not tested: it is not calibrated against municipal data, and no such data was available.
-
-## Known limitations
-- The offline geometry is schematic. Offline screening conflicts refer to demo buildings, not real ones.
-- Accessibility uses straight-line distance × 1.3, not a routed network.
-- Live building screening needs the site to be on screen at zoom ≥ 14. Otherwise the app says so.
-
-## Redesign "QALA 2050 Urban Lab" — 26 Nov 2026
-Visual redesign only: no formula changed. The only engine edit is colour (project palette and a colour-blind-checked congestion ramp, always paired with a text label).
-
-| Check | Result |
+| InnoFest тексеру қадамы | Нәтиже |
 |---|---|
-| `node --test tests/engine.test.cjs` | 23 / 23 pass |
-| `tests/browser/interact.mjs` (placement, edit, undo/redo, duplicate, delete, drag, closure, trees, flood and all 8 risk tabs, budget optimiser, citizen report and vote, future 2050, gap finder, business comparison, AI Әкім briefings, split compare, 6 exports, languages, measure, building info, search, Pitch Mode) | 0 page errors, all actions verified |
-| `tests/browser/design-review.mjs` (all modules at 1600×900, 3-min Pitch Mode, dark theme, ҚАЗ/РУС/ENG, tablet 1024×768, mobile 390×844) | 0 page errors; automated overflow scan of top bar, navigation, sheet and dock: no overflowing elements |
-| AI Әкім | 6 example questions → 6 briefing notes, 9 numbered sections each, source label shown |
-| Single-file build | `python3 scripts/build_single.py` → `dist/QALA2050.html`, opens from `file://` without errors |
+| 1. 3D карта еңкіш камерамен ашылады, барлық қабаттар бар | ✅ |
+| 2. «Үй салу»: қызыл телім (қолжетімсіз және бос емес) мен бар ғимарат карточка ашпайды | ✅ ✅ ✅ |
+| 3. Жасыл телім таңдалады; 5 нысан қашықтығымен және уақытымен; ауданы; 3D үй телімге сыяды; телім «built» болады; екінші рет салу қабылданбайды; алып тастау телімді қалпына келтіреді | ✅ (7) |
+| 4. Eco AI жауап береді, панельдегі қашықтықты дәл келтіреді, талданған орынды атайды | ✅ ✅ ✅ |
+| 5. «Үйлерді қарау» → «Сатылымда» → үй панелі, «Модельдік дерек», аялдамаға маршрут; басқа үй → қашықтық пен Eco AI жаңарады; ескі AI жауабы еленбейді | ✅ (6) |
+| 6. Салыстыру басқару элементтері жоқ; desktop пен mobile-да бет қателері жоқ; mobile-да жиналмалы Eco AI панелі | ✅ (5) |
+| Жаңа: телімдер ұпай бойынша реттелген, 15 минуттық аймақ сызылған, ұпай көрсетілген | ✅ (3) |
 
-Still not tested here: live OpenFreeMap tiles (no internet in the build sandbox), Safari.
+## Осы ортада тексерілмегендер
+- Нақты OpenFreeMap тайлдары мен Overpass жауабы: құрал ортасында сыртқы желі жабық. GitHub Pages сайтында тексеру керек.
+- Шын Claude моделінің жауабы: сынақта API кілті болмады. Сервер жолы жалған жоғарғы сервермен тексерілді.
+- Safari / iOS құрылғысы.

@@ -1,0 +1,8 @@
+name = "qala-eco-ai"
+main = "eco-ai-worker.mjs"
+compatibility_date = "2026-11-01"
+
+[vars]
+ECO_AI_ALLOWED_ORIGINS = "https://qala-2050creator.github.io"
+# ECO_AI_MODEL = "claude-sonnet-5-5"
+# Secret (never commit):  npx wrangler secret put ANTHROPIC_API_KEY
