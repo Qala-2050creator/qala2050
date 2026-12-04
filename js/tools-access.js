@@ -279,6 +279,7 @@
   const ICON = {
     wheel: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="4" r="1.8"/><path d="M11 7v6h6l2 5"/><path d="M11 9h5"/><path d="M8.5 10.5a5.5 5.5 0 1 0 7.4 7.2"/></svg>',
     hosp: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 6v12M6 12h12"/></svg>',
+    curb: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17h8v-6h10"/></svg>',
     stairs: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h5v-5h5v-5h5V5h3"/></svg>'
   };
   let mk = [];
@@ -289,7 +290,7 @@
     if (s.a) add(s.a, 'start', ICON.wheel, tr('from'));
     if (s.b) add(s.b, 'dest', ICON.hosp, tr('to'));
     const fixes = fixedSet(), req = s.req !== false;
-    for (const b of near) { if (fixes[b.id] || b.kind !== 'stairs' && AX.edgeCost(AX.g.edges[b.edge], s.mode, req, fixes) !== INF) continue; add(E.toLL(b.xy[0], b.xy[1]), 'bar' + (AX.sel === b.id ? ' on' : ''), ICON.stairs, tr('b_' + b.kind), () => { AX.sel = b.id; Q.refreshView(); }); }
+    for (const b of near) { if (fixes[b.id] || b.kind !== 'stairs' && AX.edgeCost(AX.g.edges[b.edge], s.mode, req, fixes) !== INF) continue; add(E.toLL(b.xy[0], b.xy[1]), 'bar' + (AX.sel === b.id ? ' on' : ''), b.kind === 'stairs' ? ICON.stairs : ICON.curb, tr('b_' + b.kind), () => { AX.sel = b.id; Q.refreshView(); }); }
   };
   AX.fit = () => {
     const s = st(); if (!s.a || !s.b || !Q.map) return; const a = K.xy(s.a), b = K.xy(s.b), c = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], d = Math.hypot(a[0] - b[0], a[1] - b[1]);

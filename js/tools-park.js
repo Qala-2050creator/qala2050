@@ -7,7 +7,7 @@
   const Q = G.Q, E = G.QEngine, K = Q.TK, esc = Q.esc, $ = Q.$, $$ = Q.$$;
   const DICT = {
     kk: {
-      sub: 'Саябақ жобалап, оның құнын, суды, көлеңкені және тұрғындарға қолжетімділігін бірден есептеңіз',
+      srcBld: 'OSM ғимараттары бойынша бағалау (аудан × қабат × 0,8 / 28 м²)', sub: 'Саябақ жобалап, оның құнын, суды, көлеңкені және тұрғындарға қолжетімділігін бірден есептеңіз',
       hero: 'Жасыл аймақ конструкторы', live: 'Тірі алдын ала көрініс',
       area: 'Аумағы', trees: 'Ағаштар', benches: 'Орындықтар', paths: 'Жаяу жүргінші жолдары', fountains: 'Субұрқақтар', play: 'Балалар алаңдары', sport: 'Спорт нысандары', lights: 'Шамдар',
       flowers: 'Гүлзарлар', bike: 'Велосипед жолы', sport0: 'жоқ', sport1: 'баскетбол', sport2: 'баскетбол + футбол', sport3: 'баскетбол + футбол + воркаут',
@@ -27,7 +27,7 @@
       lg_path: 'жол', lg_bike: 'веложол', lg_play: 'балалар', lg_sport: 'спорт', lg_water: 'су'
     },
     ru: {
-      sub: 'Спроектируйте парк и сразу получите стоимость, полив, тень и доступность для жителей',
+      srcBld: 'оценка по зданиям OSM (площадь × этажи × 0,8 / 28 м²)', sub: 'Спроектируйте парк и сразу получите стоимость, полив, тень и доступность для жителей',
       hero: 'Конструктор зелёной зоны', live: 'Живой предпросмотр',
       area: 'Площадь', trees: 'Деревья', benches: 'Скамейки', paths: 'Пешеходные дорожки', fountains: 'Фонтаны', play: 'Детские площадки', sport: 'Спортивные объекты', lights: 'Фонари',
       flowers: 'Клумбы', bike: 'Велодорожка', sport0: 'нет', sport1: 'баскетбол', sport2: 'баскетбол + футбол', sport3: 'баскетбол + футбол + воркаут',
@@ -47,7 +47,7 @@
       lg_path: 'дорожка', lg_bike: 'велодорожка', lg_play: 'дети', lg_sport: 'спорт', lg_water: 'вода'
     },
     en: {
-      sub: 'Design a park and instantly see its cost, irrigation, shade and how many residents it serves',
+      srcBld: 'estimate from OSM buildings (area × floors × 0.8 / 28 m²)', sub: 'Design a park and instantly see its cost, irrigation, shade and how many residents it serves',
       hero: 'Green space designer', live: 'Live preview',
       area: 'Area', trees: 'Trees', benches: 'Benches', paths: 'Walking paths', fountains: 'Fountains', play: 'Playgrounds', sport: 'Sports facilities', lights: 'Streetlights',
       flowers: 'Flower beds', bike: 'Bike path', sport0: 'none', sport1: 'basketball', sport2: 'basketball + football', sport3: 'basketball + football + workout',
@@ -154,6 +154,20 @@
     return L;
   };
 
+  /* ---------- residents: OSM buildings of the demo district when loaded (estimate), else the city model's home points ---------- */
+  let bHomes = null, bKey = null;
+  P.homes = (at) => {
+    const HD = Q.H && Q.H.D, C = G.QConfig;
+    if (HD && C && C.district && Q.D && Q.D.mode === 'osm') {
+      const b = C.district.bbox, pad = 0.006;
+      if (at[0] > b[0] - pad && at[0] < b[2] + pad && at[1] > b[1] - pad && at[1] < b[3] + pad) {
+        if (bKey !== HD) { bKey = HD; bHomes = [...HD.buildings.values()].filter((x) => x.res || /^(yes|house|apartments|residential|detached|semidetached_house|terrace|dormitory)$/.test(x.kind)).map((x) => { const ll = G.QGeo.toLL(x.c), lv = x.levels || (x.kind === 'apartments' ? 5 : x.kind === 'house' || x.kind === 'detached' ? 1 : 2); return { xy: E.toXY(ll[0], ll[1]), w: x.area * lv * 0.8 / 28 }; }); }
+        return { list: bHomes, src: 'bld' };
+      }
+    }
+    return Q.D && Q.D.homes ? { list: Q.D.homes, src: 'model' } : null;
+  };
+
   /* ---------- calculations ---------- */
   P.calc = (c, L, at) => {
     L = L || P.layout(c);
@@ -171,17 +185,18 @@
     const maint = capex * 0.035 + L.green * 250 + L.trees.length * 12000 + energy + waterL / 1000 * 180 * 150;   // irrigation season ≈150 days at 180 ₸/m³
     const shade = 1 - Math.exp(-L.trees.length * CANOPY / L.A);
     let acc = null;
-    if (at && Q.D && Q.D.homes) {
+    if (at && Q.D && P.homes(at)) {
       const A0 = E.mergeA(Q.S.assumptions), R = A0.radius.park, det = A0.detour, cx = K.xy(at), r = (c.rot || 0) * Math.PI / 180, cs = Math.cos(r), sn = Math.sin(r);
       const toLocal = (q) => { const dx = q[0] - cx[0], dy = q[1] - cx[1]; return [dx * cs - dy * sn, dx * sn + dy * cs]; };
       const others = Q.D.fac.filter((f) => f.cat === 'park').map((f) => f.xy || E.toXY(f.lng, f.lat)).concat(Q.S.proposals.filter((p) => p.type === 'park' && p.id !== c.edit).map((p) => E.toXY(p.lng, p.lat)));
       let n = 0, nNew = 0;
-      for (const h of Q.D.homes) {
+      const HS = P.homes(at);
+      for (const h of HS.list) {
         const l = toLocal(h.xy), dx = Math.max(0, Math.abs(l[0]) - L.hw), dy = Math.max(0, Math.abs(l[1]) - L.hh), d = Math.hypot(dx, dy) * det;
         if (d > R) continue; n += h.w;
         if (!others.some((o) => Math.hypot(o[0] - h.xy[0], o[1] - h.xy[1]) * det <= R)) nNew += h.w;
       }
-      acc = { n, nNew, R, det };
+      acc = { n, nNew, R, det, src: HS.src };
     }
     return { items, capex, waterM3: waterL / 1000, maint, shade, green: L.green, acc };
   };
@@ -325,7 +340,7 @@
         ${K.stat(tr('maint'), Q.kzt(R.maint), esc(tr('perYear')))}
         ${K.stat(tr('water'), Q.n(R.waterM3, 0) + ' <em>м³</em>', esc(tr('perDay')), 'cool')}
         ${K.stat(tr('green'), Q.n(R.green / 10000, 2) + ' <em>' + esc(tr('ha')) + '</em>', esc(tr('ofArea', { p: Q.pct(R.green / L.A, 0) })), 'good')}
-        ${K.stat(tr('access'), R.acc ? Q.n(R.acc.n) : '—', R.acc ? esc(tr('residents', { r: R.acc.R })) + (R.acc.nNew > 0 ? '<br>' + esc(tr('newRes', { n: Q.n(R.acc.nNew) })) : '') : esc(tr('noSpot')), R.acc && R.acc.n > 0 ? 'good' : '')}
+        ${K.stat(tr('access'), R.acc ? Q.n(R.acc.n) : '—', R.acc ? esc(tr('residents', { r: R.acc.R })) + (R.acc.src === 'bld' ? '<br>' + esc(tr('srcBld')) : '') + (R.acc.nNew > 0 ? '<br>' + esc(tr('newRes', { n: Q.n(R.acc.nNew) })) : '') : esc(tr('noSpot')), R.acc && R.acc.n > 0 ? 'good' : '')}
         ${K.stat(tr('shade'), Q.pct(R.shade, 0), esc(tr('shadeN')), R.shade > 0.3 ? 'good' : '')}
       </div>
       <div class="xt-sub"><h5>${esc(tr('conflicts'))}</h5>${chkH}</div>
@@ -388,6 +403,7 @@
       const dl = $('#pkDelE', el); if (dl) dl.onclick = () => P.del(c.edit);
       $('#pkReset', el).onclick = () => { const keep = { at: c.at, rot: c.rot, edit: c.edit }; Object.assign(c, DEF, keep); Q.save(); Q.refreshView(true); P.draw(); };
       P.draw();
+      if (Q.map && Q.map.kind === 'live' && Q.H && !Q.H.D && Q.H._t && Q.H._t.ensureData) Q.H._t.ensureData().then((ok) => { if (ok && Q.S.view === 'park') P.live(); });
     },
     results: () => {
       const c = st();
