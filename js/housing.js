@@ -155,7 +155,7 @@
         const r = await OSM.loadDistrict(null, force);
         const D = OSM.emptyDataset(); OSM.ingest(D, r.json, C.district.bbox); D.version = 1; D.meta.from = r.from; D.meta.cachedAt = r.cachedAt;
         H.D = D; H.graph = A.buildGraph(D.roads.values());
-        const g = P.generate(D); H.plots = g.plots; H.stats = g;
+        const g = P.generate(D); H.plots = g.plots; H.stats = g; H.center = g.center || C.district.focus;
         for (const p of H.plots) if (p.status === 'vacant') p.score = A.score(A.nearestAll(D, H.graph, p.c, EA.CORE).items, EA.BENCH);
         const best = H.plots.filter((p) => p.status === 'vacant').sort((a, b) => b.score - a.score)[0]; H.best = best ? best.id : null;
         H.status = 'ok'; pushPlots(); pushBuildings(); readTileDate().then(() => renderInfo());
@@ -165,6 +165,8 @@
     })();
     return loadP;
   }
+
+  function flyPlots(d) { const c = C.district.camera; Q.map.flyTo(Object.assign({}, c, { center: Q.pad(H.center, c.zoom), duration: d })); }
 
   /* ---------- accessibility of the current selection ---------- */
   function computeAccess(xy, cats) {
@@ -318,7 +320,7 @@
     renderInfo();
     if (!prev) { const cam = C.district.camera; Q.map.flyTo(Object.assign({}, cam, { center: Q.pad(cam.center, cam.zoom), duration: 2200 })); }
     const ok = await ensureData();
-    if (ok && H.mode) { pushPlots(); pushBuildings(); renderInfo(); }
+    if (ok && H.mode) { pushPlots(); pushBuildings(); renderInfo(); if (H.mode === 'build' && !H.sel && H.center) flyPlots(1600); }
   }
   H.setMode = setMode;
   function setFilter(f) {
@@ -347,7 +349,7 @@
       ${legend}${status}`;
     el.querySelectorAll('[data-hm]').forEach((b) => { b.onclick = () => setMode(b.dataset.hm); });
     el.querySelectorAll('[data-hf]').forEach((b) => { b.onclick = () => setFilter(b.dataset.hf); });
-    const fl = el.querySelector('[data-hfly]'); if (fl) fl.onclick = () => { const c = C.district.camera; Q.map.flyTo(Object.assign({}, c, { center: Q.pad(c.center, c.zoom), duration: 1800 })); };
+    const fl = el.querySelector('[data-hfly]'); if (fl) fl.onclick = () => { if (H.mode === 'build' && H.center) return flyPlots(1800); const c = C.district.camera; Q.map.flyTo(Object.assign({}, c, { center: Q.pad(c.center, c.zoom), duration: 1800 })); };
     const rt = el.querySelector('[data-hretry]'); if (rt) rt.onclick = () => ensureData(true).then((ok) => { if (ok) { pushPlots(); pushBuildings(); renderInfo(); } });
     placeInfo();
   }

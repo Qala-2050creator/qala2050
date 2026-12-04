@@ -6,7 +6,7 @@
   'use strict';
   const E = G.QEngine;
   const BBOX = [44.79, 65.40, 44.90, 65.62];             // S, W, N, E — Kyzylorda urban area (approx.)
-  const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
+  const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
   const CACHE_KEY = 'qala.osm.v2', CACHE_DAYS = 7;
 
   // Landmarks with independently verified coordinates (shown in every mode)
@@ -184,7 +184,9 @@ way["waterway"="river"](${b});out geom qt;`;
   async function loadOSM(popBase, onStatus) {
     try { const c = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); if (c && Date.now() - c.t < CACHE_DAYS * 864e5) return Object.assign(normaliseOSM(c.j, popBase), { cachedAt: c.t }); } catch (e) { /* storage unavailable */ }
     let lastErr;
-    for (const url of OVERPASS) {
+    // a busy Overpass answers 429/502/504 or an HTML page within seconds: try the mirrors twice, with a pause
+    for (const url of OVERPASS.concat(['wait', OVERPASS[0]])) {
+      if (url === 'wait') { await new Promise(r => setTimeout(r, 6000)); continue; }
       try {
         onStatus && onStatus('fetch');
         const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 45000);

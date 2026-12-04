@@ -7,8 +7,9 @@
   'use strict';
   const Geo = G.QGeo, C = G.QConfig;
   const PLOT_W = 60, PLOT_H = 44, GAP = 4, SETBACK = 5;
-  const MAX_GREEN = 18, MAX_RED_OCC = 26, MAX_RED_UNAV = 12;
-  const RULES_VERSION = 'plots-v1';
+  const MAX_GREEN = 18, MAX_RED_OCC = 26, MAX_RED_UNAV = 12, INFILL_M = 120, GROUP_M = 650;
+  const SERV = { bus: 0.25, park: 0.2, school: 0.2, clinic: 0.15, grocery: 0.2 }, BENCH = { bus: 5, park: 10, school: 15, clinic: 20, grocery: 10 };
+  const RULES_VERSION = 'plots-v2';
 
   /* dominant street direction (mod 90°) from motor-road segments in the district */
   function dominantAngle(roads, box) {
@@ -71,10 +72,20 @@
         if (z) { status = 'unavailable'; reason = z.reason; }
         else if (dRiver < 250) { status = 'unavailable'; reason = 'Өзен жағасы: су қорғау аймағы (модельдік шектеу, арнадан 250 м)'; }
       }
-      cells.push({ ring, c, uv: cUV, status, reason, dFocus: Geo.dist(c, center) });
+      cells.push({ ring, c, uv: cUV, status, reason, dFocus: Geo.dist(c, center), infill: bIdx.query(rb, INFILL_M).length > 0 });
     }
     // keep a readable planning area: the vacant plots nearest the district focus, plus red plots around them
-    const vac = cells.filter((x) => x.status === 'vacant').sort((a, b) => a.dFocus - b.dFocus).slice(0, MAX_GREEN);
+    // Choose a coherent group of vacant plots: infill gaps next to mapped homes, ranked by straight-line access to
+    // daily services (bus, park, school, clinic, grocery). The anchor is the best-served gap; the group is taken around it.
+    const amen = [...D.pois.values()].filter((p) => SERV[p.cat]).map((p) => ({ cat: p.cat, xy: p.xy })).concat([...D.parks.values()].map((p) => ({ cat: 'park', xy: p.c })));
+    const proxy = (c) => { let s = 0; for (const [cat, w] of Object.entries(SERV)) { let d = Infinity; for (const a of amen) if (a.cat === cat) { const v = Geo.dist(c, a.xy); if (v < d) d = v; } const m = d * 1.3 / C.walkSpeed, b = BENCH[cat]; s += w * (m <= b ? 1 : Math.max(0, 1 - (m - b) / (2 * b))); } return s; };
+    let cand = cells.filter((x) => x.status === 'vacant' && x.infill);
+    if (cand.length < 6) cand = cells.filter((x) => x.status === 'vacant');
+    cand.forEach((x) => { x.proxy = amen.length ? proxy(x.c) : 1 - x.dFocus / 1e5; });
+    cand.sort((a, b) => b.proxy - a.proxy || a.dFocus - b.dFocus);
+    const anchor = cand[0] ? cand[0].c : center;
+    cells.forEach((x) => { x.dFocus = Geo.dist(x.c, anchor); });
+    const vac = cand.filter((x) => x.dFocus <= GROUP_M).sort((a, b) => b.proxy - a.proxy || a.dFocus - b.dFocus).slice(0, MAX_GREEN);
     const near = (x, m) => vac.some((g) => Geo.dist(g.c, x.c) < m);
     const occ = cells.filter((x) => x.status === 'occupied' && near(x, 160)).sort((a, b) => a.dFocus - b.dFocus).slice(0, MAX_RED_OCC);
     const una = cells.filter((x) => x.status === 'unavailable' && near(x, 260)).sort((a, b) => a.dFocus - b.dFocus).slice(0, MAX_RED_UNAV);
@@ -84,7 +95,8 @@
       xy: x.ring, ll: Geo.close(x.ring).map(Geo.toLL), c: x.c, cll: Geo.toLL(x.c), area: Math.round(Geo.area(x.ring)), theta,
       source: 'Модельдік телім · QALA 2050 (' + RULES_VERSION + ')'
     }));
-    return { plots, theta, stats: { cells: cells.length, vacant: cells.filter((x) => x.status === 'vacant').length, occupied: cells.filter((x) => x.status === 'occupied').length, unavailable: cells.filter((x) => x.status === 'unavailable').length }, rules: RULES_VERSION, osmBase: D.meta.osmBase };
+    const cll = vac.length ? Geo.toLL(Geo.centroid(vac.map((x) => x.c))) : C.district.focus;
+    return { plots, theta, center: cll, stats: { cells: cells.length, vacant: cells.filter((x) => x.status === 'vacant').length, occupied: cells.filter((x) => x.status === 'occupied').length, unavailable: cells.filter((x) => x.status === 'unavailable').length }, rules: RULES_VERSION, osmBase: D.meta.osmBase };
   }
 
   /* largest centred rectangle of the requested proportions inside the plot (with setback) */

@@ -12,9 +12,9 @@
     },
     networkBbox: [65.4400, 44.7990, 65.5260, 44.8600],     // OSM walking network around the district
     cityBbox: [65.3800, 44.7600, 65.6200, 44.9000],        // city-wide amenities
-    overpass: ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'],
+    overpass: ['https://overpass-api.de/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter', 'https://overpass.private.coffee/api/interpreter'],
     tiles: { tilejson: 'https://tiles.openfreemap.org/planet' },   // read once for the tile build date
-    snapshotUrl: null,         // optional pre-fetched Overpass JSON
+    snapshotUrl: null,         // optional bundled Overpass JSON, used only when Overpass does not answer
     // Eco AI server endpoint. '' = same origin '/api/eco-ai' (node server/server.mjs).
     // For GitHub Pages set your deployed worker URL, e.g. 'https://qala-eco-ai.<you>.workers.dev/api/eco-ai'.
     aiEndpoint: '',

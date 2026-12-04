@@ -33,7 +33,9 @@ way["highway"](${N});out body geom qt;
   /* ---------- transport: Overpass with mirrors, IndexedDB cache ---------- */
   async function overpass(q, onStatus, timeoutMs = 120000) {
     let last;
-    for (const url of C.overpass) {
+    // a busy server answers 429/502/504 or an HTML page quickly: two rounds over the mirrors with a pause
+    for (const url of C.overpass.concat(['wait'], C.overpass)) {
+      if (url === 'wait') { await new Promise((r) => setTimeout(r, 6000)); continue; }
       const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), timeoutMs);
       try {
         onStatus && onStatus({ step: 'fetch', host: new URL(url).host });
@@ -58,12 +60,15 @@ way["highway"](${N});out body geom qt;
       const c = await idb.get(CACHE_KEY);
       if (c && c.json && Date.now() - c.t < C.cacheDays * 864e5) { onStatus && onStatus({ step: 'cache' }); return { json: c.json, cachedAt: c.t, from: 'cache' }; }
     }
-    if (C.snapshotUrl) {
-      try { const r = await fetch(C.snapshotUrl); if (r.ok) { const json = await r.json(); return { json, from: 'snapshot' }; } } catch (e) { /* fall through to live */ }
+    try {
+      const json = await overpass(districtQuery(), onStatus);
+      await idb.set(CACHE_KEY, { t: Date.now(), json });
+      return { json, from: 'live', cachedAt: Date.now() };
+    } catch (e) {
+      // Overpass busy or offline: use the OSM snapshot bundled with the site (its date stays visible in the app)
+      if (C.snapshotUrl) { const r = await fetch(C.snapshotUrl); if (r.ok) { onStatus && onStatus({ step: 'snapshot' }); return { json: await r.json(), from: 'snapshot' }; } }
+      throw e;
     }
-    const json = await overpass(districtQuery(), onStatus);
-    await idb.set(CACHE_KEY, { t: Date.now(), json });
-    return { json, from: 'live', cachedAt: Date.now() };
   }
   async function loadArea(b, onStatus) { return overpass(areaQuery(b), onStatus, 90000); }
   const clearCache = () => idb.del(CACHE_KEY);
