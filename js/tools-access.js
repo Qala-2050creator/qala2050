@@ -127,7 +127,7 @@
       let g = null;
       if (Q.map && Q.map.kind === 'live' && Q.H && Q.H._t && Q.H._t.ensureData) {
         AX.status = 'loading'; Q.refreshView();
-        try { const ok = await Q.H._t.ensureData(); if (ok && Q.H.D) { g = fromOSM(Q.H.D); g.pois = [...Q.H.D.pois.values()].filter((p) => p.cat === 'clinic').map((p) => ({ name: p.name, xy: E.toXY(p.ll[0], p.ll[1]), ll: p.ll })); g.homes = [...Q.H.D.buildings.values()].filter((b) => b.res || /^(house|apartments|residential|detached|semidetached_house|terrace|dormitory)$/.test(b.kind)).map((b) => { const ll = G.QGeo.toLL(b.c); return { xy: E.toXY(ll[0], ll[1]), ll, name: b.addr || b.name || '' }; }); } }
+        try { const ok = await Q.H._t.ensureData(); if (ok && Q.H.D) { g = fromOSM(Q.H.D); g.pois = [...Q.H.D.pois.values()].filter((p) => p.cat === 'clinic').map((p) => ({ name: p.name, xy: E.toXY(p.ll[0], p.ll[1]), ll: p.ll })); g.homes = [...Q.H.D.buildings.values()].filter((b) => b.res || /^(yes|house|apartments|residential|detached|semidetached_house|terrace|dormitory)$/.test(b.kind)).map((b) => { const ll = G.QGeo.toLL(b.c); return { xy: E.toXY(ll[0], ll[1]), ll, name: b.addr || b.name || '' }; }); } }
         catch (e) { console.warn('access data', e); }
         if (!g || g.edges.length < 30) { g = null; AX.failed = true; }
       }
@@ -197,28 +197,33 @@
     if (g.demoBar) { g.edges[g.demoBar.edge].bar = g.demoBar.prevBar || null; g.barriers = g.barriers.filter((b) => b !== g.demoBar); g.byId.delete(g.demoBar.id); g.demoBar = null; }
     let cx = 0, cy = 0; g.nodes.forEach((n) => { cx += n.xy[0]; cy += n.xy[1]; }); cx /= g.nodes.length; cy /= g.nodes.length;
     const dests = g.pois.map((p) => Object.assign({ s: snap(g, p.xy, g.kind === 'osm' ? 250 : 700) }, p)).filter((p) => p.s.node >= 0).sort((x, y) => Math.hypot(x.xy[0] - cx, x.xy[1] - cy) - Math.hypot(y.xy[0] - cx, y.xy[1] - cy));
-    for (const d of dests.slice(0, 12)) {
-      // homes 600–1200 m from the clinic, nearest-first after a stable shuffle
+    const cands = [];
+    for (const d of dests.slice(0, 16)) {
+      // homes 450–1300 m from the clinic (straight line), in a stable shuffled order
       const homes = g.homes.map((h) => Object.assign({ d: Math.hypot(h.xy[0] - d.xy[0], h.xy[1] - d.xy[1]) }, h)).filter((h) => h.d > 450 && h.d < (g.kind === 'osm' ? 1300 : 2400)).sort((x, y) => hash(x.ll.join()) - hash(y.ll.join())).slice(0, 60);
       for (const h of homes) {
         const sh = snap(g, h.xy, g.kind === 'osm' ? 120 : 500); if (sh.node < 0 || sh.node === d.s.node) continue;
-        const base = AX.route(g, sh.node, d.s.node, 'wheel', req, fixes); if (!base || base.len < 450 || base.bars.length > 8) continue;
-        const s0 = dijkstra(g, sh.node, d.s.node, (e) => e.len); if (!s0 || base.len > s0.cost * 1.1) continue;   // clean story: the accessible path is (almost) the shortest one
-        // candidate edges in the middle of the accessible path: blocking one must force a detour of +15…120 %
-        const L = base.len; let acc = 0, pick = null;
+        const base = AX.route(g, sh.node, d.s.node, 'wheel', req, fixes); if (!base || base.len < 450 || base.bars.length > 10) continue;
+        const s0 = dijkstra(g, sh.node, d.s.node, (e) => e.len); if (!s0 || base.len > s0.cost * 1.25) continue;   // clean story: the accessible path is close to the shortest one
+        // a link in the middle of that path whose blocking forces a real detour
+        const L = base.len; let acc = 0;
         for (const ei of base.path) {
           const e = g.edges[ei]; acc += e.len; if (acc < L * 0.2 || acc > L * 0.85 || e.len < 12 || e.bar) continue;
           e.bar = { kind: 'stairs', id: 'x' }; const alt = AX.route(g, sh.node, d.s.node, 'wheel', req, fixes); e.bar = null;
-          if (alt && alt.len > L * 1.12 && alt.len < L * (g.kind === 'osm' ? 2.4 : 3.5)) { pick = { ei, alt }; break; }
+          if (alt && alt.len > L + Math.max(60, L * 0.06) && alt.len < L * (g.kind === 'osm' ? 2.4 : 3.5)) { cands.push({ d, h, sh, ei, gain: alt.len / L }); break; }
         }
-        if (!pick) continue;
-        const e = g.edges[pick.ei], m = [(g.nodes[e.a].xy[0] + g.nodes[e.b].xy[0]) / 2, (g.nodes[e.a].xy[1] + g.nodes[e.b].xy[1]) / 2];
-        const bar = { id: 'demo:' + e.key, kind: 'stairs', src: 'demo', edge: pick.ei, xy: m, name: e.name, prevBar: e.bar };
-        e.bar = bar; g.barriers.push(bar); g.byId.set(bar.id, bar); g.demoBar = bar;
-        Object.assign(s, { a: E.toLL(h.xy[0], h.xy[1]), b: d.ll.slice(), aName: tr('home') + (h.name ? ' · ' + h.name : ''), bName: d.name || tr('hospital'), mode: 'wheel', req: true, demo: { bar: bar.id, edge: e.key } });
-        AX.sel = bar.id; AX.prev = null; Q.save(); Q.notify(tr('nDemo'), 'info');
-        Q.refreshView(true); AX.fit(); return true;
+        if (cands.length >= 10) break;
       }
+      if (cands.length >= 10) break;
+    }
+    if (cands.length) {
+      const c = cands.sort((x, y) => Math.min(y.gain, 1.6) - Math.min(x.gain, 1.6) || x.gain - y.gain)[0], d = c.d, h = c.h;
+      const e = g.edges[c.ei], m = [(g.nodes[e.a].xy[0] + g.nodes[e.b].xy[0]) / 2, (g.nodes[e.a].xy[1] + g.nodes[e.b].xy[1]) / 2];
+      const bar = { id: 'demo:' + e.key, kind: 'stairs', src: 'demo', edge: c.ei, xy: m, name: e.name, prevBar: e.bar };
+      e.bar = bar; g.barriers.push(bar); g.byId.set(bar.id, bar); g.demoBar = bar;
+      Object.assign(s, { a: E.toLL(h.xy[0], h.xy[1]), b: d.ll.slice(), aName: tr('home') + (h.name ? ' · ' + h.name : ''), bName: d.name || tr('hospital'), mode: 'wheel', req: true, demo: { bar: bar.id, edge: e.key } });
+      AX.sel = bar.id; AX.prev = null; Q.save(); Q.notify(tr('nDemo'), 'info');
+      Q.refreshView(true); AX.fit(); return true;
     }
     Q.notify(tr('nNoDemo'), 'warn'); return false;
   };
