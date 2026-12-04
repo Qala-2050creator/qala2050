@@ -86,7 +86,7 @@ await page.click('#tClose'); await page.click('#tPlay'); await page.waitForTimeo
 ok('Көлік AI: title, time-of-day mode, bottleneck table', t0.title === 'Көлік AI' && t1.mode === 'evening' && t0.rows > 0 && t1.idx !== t0.idx, `index ${t0.idx.toFixed(3)} → ${t1.idx.toFixed(3)}, ${t0.rows} bottlenecks`);
 ok('Көлік AI: road closure tool on the live map', t2.closures === 1, 'closures ' + t2.closures + ', index ' + t2.idx.toFixed(3));
 await page.screenshot({ path: out + '/02_transport_ai.png' });
-await page.evaluate(() => Q.commit((S) => { S.closures = []; })); await page.selectOption('#tMode', 'morning');
+await page.evaluate(() => Q.commit((S) => { S.closures = []; })); await page.selectOption('#tMode', 'morning'); await page.waitForTimeout(500);
 
 /* ---------- 3. «Үй салу» inside the map ---------- */
 const traffic0 = await page.evaluate(() => Q.M.traffic.index), pop0 = await page.evaluate(() => Q.M.pop);
@@ -118,13 +118,14 @@ const sc = await page.evaluate(() => ({ score: Q.H._t.plotById(Q.H.sel.id).score
 ok('Plot score and distances computed without Eco AI (QAccess)', Number.isFinite(sc.score) && sc.txt.includes(sc.score + '/100') && sc.txt.includes(sc.bus), sc.score + '/100, bus ' + sc.bus);
 await page.screenshot({ path: out + '/04_plot_selected.png' });
 await page.evaluate(() => { const r = document.getElementById('hFlRange'); r.value = 9; r.dispatchEvent(new Event('input')); });
+await page.evaluate(() => { Q.S.layers.proposals = false; Q.changed(); });   // user had hidden the proposals layer
 await page.click('#hPlace'); await page.waitForTimeout(1500); await idle(page);
 const pl = await page.evaluate((id) => {
   const p = Q.S.proposals.find((x) => x.hPlot === id), plot = Q.H._t.plotById(id); if (!p) return null;
   const d = QEngine.derive(p, QEngine.mergeA(Q.S.assumptions));
-  return { type: p.type, floors: p.floors, fits: QGeo.fitsInside(d.ring.slice(0, -1).map(QGeo.toXY), plot.xy, QPlots.SETBACK - 1), drawn: Q.map.map.getSource('proposals')._data.features.some((f) => f.properties.id === p.id), status: (Q.map.map.getSource('qh-plots')._data.features.find((f) => f.properties.fid === id) || {}).properties.status, avail: Q.H._t.available(plot), sel: Q.H.sel && Q.H.sel.kind, traffic: Q.M.traffic.index, pop: Q.M.pop };
+  return { type: p.type, floors: p.floors, fits: QGeo.fitsInside(d.ring.slice(0, -1).map(QGeo.toXY), plot.xy, QPlots.SETBACK - 1), drawn: Q.map.map.getSource('proposals')._data.features.some((f) => f.properties.id === p.id), vis: Q.map.map.getLayoutProperty('q-proposals', 'visibility') || 'visible', status: (Q.map.map.getSource('qh-plots')._data.features.find((f) => f.properties.fid === id) || {}).properties.status, avail: Q.H._t.available(plot), sel: Q.H.sel && Q.H.sel.kind, traffic: Q.M.traffic.index, pop: Q.M.pop };
 }, g.id);
-ok('Proposed home appears in 3D inside the plot', pl && pl.drawn && pl.fits && pl.floors === 9, JSON.stringify(pl && { type: pl.type, fits: pl.fits, drawn: pl.drawn }));
+ok('Proposed home appears in 3D inside the plot (proposals layer switched back on)', pl && pl.drawn && pl.fits && pl.floors === 9 && pl.vis === 'visible', JSON.stringify(pl && { type: pl.type, fits: pl.fits, drawn: pl.drawn }));
 ok('Plot marked occupied; second placement impossible', pl && pl.status === 'built' && pl.avail === false);
 await page.evaluate((id) => Q.H._t.selectPlot(Q.H._t.plotById(id)), g.id);
 ok('Occupied plot cannot be selected for another build', await page.evaluate(() => Q.H.sel && Q.H.sel.kind === 'proposal'));

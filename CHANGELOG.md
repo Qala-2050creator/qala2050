@@ -9,6 +9,7 @@ Removed «Мұрағат» (Archive), «Презентация» (Presentation),
 - **Presentation:** the 10-slide web deck and its button in the «Питч режимі» dialog removed. «Питч режимі» itself is unchanged (11 steps; none referred to a removed module).
 - **Archive:** the page is removed. The bottom-bar «Экспорт» button now opens an export menu with the same exports: scenario report (HTML), budget and citizen CSV, scenario JSON export and import, map PNG, methodology link. Downloads of the app / deck files from the archive page were dropped (the live site and GitHub ZIP remain). Scenario save / load and undo / redo are unchanged.
 - **Eco AI:** the ЭКО AI panel (tree planting, park / solar shortcuts, heat toggle, eco indicator chains), the housing Eco AI card, `js/ecoai.js`, `js/ecoai-prompt.js`, `server/` and `worker/` removed. The heat layer stays in the bottom-bar layer chips. Existing trees in saved scenarios still render; the tree-planting tool and the «Ағаш отырғызушы» achievement went with the module. Housing now takes its service list, walking benchmarks and number formatting from `js/access.js` (`CORE`, `BENCH`, `fmtDist`, `fmtMin`); plot scores are unchanged.
+- **Housing:** placing a home switches the «Ұсынылған» (proposals) layer back on if it was hidden, so the new house is always visible.
 - **Text:** 82 strings per language that only served the removed modules deleted from KK / RU / EN.
 
 ## 2026-12-04 — InnoFest Qyzylorda: housing tools in the original app

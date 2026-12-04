@@ -3967,6 +3967,7 @@ way["highway"](${N});out body geom qt;
     const fp = P.fitFootprint(ringE, fl);
     if (!fp) { Q.notify('Ғимарат іздері телімге сыймайды.', 'warn'); return; }
     const c = Geo.centroid(fp.xy), ll = E.toLL(c[0], c[1]);
+    if (!Q.S.layers.proposals) { Q.S.layers.proposals = true; Q.renderBottom(); }   // a placed home must be visible even if the «Ұсынылған» layer was switched off
     const p = Q.addProposal('apartment', ll, { w: fp.L, l: fp.W, rot: +(-fp.ang * 180 / Math.PI).toFixed(3), floors: fl, name: 'Тұрғын үй · ' + plot.id, hPlot: plot.id });
     if (!p) return;
     const d = E.derive(p, E.mergeA(Q.S.assumptions));
