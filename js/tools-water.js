@@ -6,7 +6,7 @@
   const Q = G.Q, E = G.QEngine, K = Q.TK, U = Q.U, esc = Q.esc, $ = Q.$, $$ = Q.$$;
   const DICT = {
     kk: {
-      title: 'Су AI', hero: 'Су желісінің цифрлық егізі', sub: 'Жерасты су желісі, құбыр апаты, қала бойынша тұтыну және саябақтарды ақылды суару',
+      title: 'Су AI', an: 'Талдау', anUse: 'Тәуліктік су тұтыну', anRes: 'Тұрғындар', anPer: 'Бір тұрғынға', anB: 'Ғимараттар', anParks: 'Саябақтарды суару', anCityF: 'Формула бойынша (тұтыну қойындысы)', anFail: 'Апат аймағында', lpdS: 'л/тәу',  hero: 'Су желісінің цифрлық егізі', sub: 'Жерасты су желісі, құбыр апаты, қала бойынша тұтыну және саябақтарды ақылды суару',
       t_net: 'Желі', t_use: 'Тұтыну', t_irr: 'Суару', t_link: 'Байланыс',
       demoNet: 'Демо желі (синтетикалық)', osmB: 'OSM ғимараттары', demoB: 'Демо ғимараттар', est: 'Бағалау', sim: 'Симуляция',
       vCity: 'Қала көрінісі', vUnder: 'Жерасты желісі', loading: 'Аудан деректері жүктелуде…', noData: 'Аудан деректері жоқ',
@@ -28,7 +28,7 @@
       nFail: 'Құбыр апаты: {n} ғимарат сусыз', nFix: 'Құбыр жөнделді — желі қалпына келді', nPick: 'Картада құбырды басыңыз', nPicked: 'Құбыр таңдалды'
     },
     ru: {
-      title: 'Вода AI', hero: 'Цифровой двойник водопровода', sub: 'Подземная водопроводная сеть, авария трубы, городское водопотребление и умный полив парков',
+      title: 'Вода AI', an: 'Анализ', anUse: 'Суточное водопотребление', anRes: 'Жители', anPer: 'На жителя', anB: 'Здания', anParks: 'Полив парков', anCityF: 'По формуле (вкладка потребления)', anFail: 'В зоне аварии', lpdS: 'л/сут',  hero: 'Цифровой двойник водопровода', sub: 'Подземная водопроводная сеть, авария трубы, городское водопотребление и умный полив парков',
       t_net: 'Сеть', t_use: 'Потребление', t_irr: 'Полив', t_link: 'Связь',
       demoNet: 'Демо-сеть (синтетическая)', osmB: 'Здания OSM', demoB: 'Демо-здания', est: 'Оценка', sim: 'Симуляция',
       vCity: 'Вид города', vUnder: 'Подземная сеть', loading: 'Загрузка данных района…', noData: 'Нет данных района',
@@ -50,7 +50,7 @@
       nFail: 'Авария трубы: {n} зданий без воды', nFix: 'Труба отремонтирована — сеть восстановлена', nPick: 'Нажмите на трубу на карте', nPicked: 'Труба выбрана'
     },
     en: {
-      title: 'Water AI', hero: 'Water network digital twin', sub: 'Underground water network, pipe failure, city water consumption and smart park irrigation',
+      title: 'Water AI', an: 'Analysis', anUse: 'Daily water use', anRes: 'Residents', anPer: 'Per resident', anB: 'Buildings', anParks: 'Park irrigation', anCityF: 'By formula (consumption tab)', anFail: 'In the failure zone', lpdS: 'L/day',  hero: 'Water network digital twin', sub: 'Underground water network, pipe failure, city water consumption and smart park irrigation',
       t_net: 'Network', t_use: 'Consumption', t_irr: 'Irrigation', t_link: 'Link',
       demoNet: 'Demo network (synthetic)', osmB: 'OSM buildings', demoB: 'Demo buildings', est: 'Estimate', sim: 'Simulation',
       vCity: 'City view', vUnder: 'Underground network', loading: 'Loading district data…', noData: 'No district data',
@@ -82,9 +82,14 @@
   const st = () => U.st().water;
 
   /* ---------- failure statistics (deterministic) ---------- */
-  W.autoPipe = () => {   // a mid-level main: the link whose subtree carries closest to a third of the demand
-    const w = U.water(Math.min(st().nb || U.d.blds.length, U.d.blds.length), st().lpcd); let best = null, bd = Infinity;
-    for (const l of w.t.links.values()) { const d = Math.abs(l.load - w.demand / 3); if (d < bd) { bd = d; best = l; } }
+  W.autoPipe = () => {   // the main pipe of the selected district, or a citywide main carrying ≈5 % of demand
+    const s = st(), w = U.water(s.nb, s.lpcd), sc = U.scope(), d = U.d; let best = null, bd = Infinity;
+    if (sc.level !== 'city') {
+      const dist = sc.level === 'district' ? sc.district : (d.byKey.get(sc.bkey) || {}).dist, agg = U.treeAgg(w.t, w.con);
+      for (const l of w.t.links.values()) { const a = agg.get(l.child); if (a && a.dist === dist && (!best || l.load > best.load)) best = l; }
+      if (best) return best.child;
+    }
+    for (const l of w.t.links.values()) { const x = Math.abs(l.load - w.demand * 0.05); if (x < bd) { bd = x; best = l; } }
     return best ? best.child : null;
   };
   W.stats = () => {
@@ -110,74 +115,77 @@
     }
     return out;
   };
+  const RAMP = (v) => { const a = [[8, 47, 73], [14, 165, 233], [165, 243, 252]], t = Math.max(0, Math.min(1, v)) * 2, i = Math.min(1, Math.floor(t)), f = t - i, c = a[i].map((x, k) => Math.round(x + (a[i + 1][k] - x) * f)); return 'rgb(' + c.join(',') + ')'; };
   W.draw = () => {
     if (Q.S.view !== 'water' || !U.d) return;
-    const s = st(), S = W.stats(), d = U.d, g = d.g, f = [], under = !!s.under, w = S.w, aff = S.WS.aff;
-    // buildings: underground view shows ghost footprints, city view colours roofs by supply state
-    for (const b of d.blds) {
-      const con = w.conSet.has(b.key), bad = con && aff.has(b.node), col = !con ? '#334155' : bad ? '#ef4444' : under ? '#0c4a6e' : '#38bdf8';
-      if (under) f.push(K.pg(b.ring.map(K.xy), { color: col, opacity: con ? 0.55 : 0.25, outline: bad ? '#fca5a5' : '#22d3ee' }));
-      else if (con) f.push(K.pt(b.xy, { color: bad ? '#ef4444' : '#22c55e', r: 3.6, stroke: '#04121f', sw: 1, z: b.h + 1 }));
+    const s = st(), S = W.stats(), d = U.d, g = d.g, f = [], under = !!s.under, w = S.w, aff = S.WS.aff, V = U.view(), low = V.zoom < 13.4, sc = U.scope();
+    // far view: districts coloured by water use (citywide choropleth); near view: individual buildings in the viewport
+    if (low) f.push(...U.districtFeats(U.distSum((b) => (w.conSet.has(b.key) ? b.m3 : 0)), RAMP, sc.level === 'district' ? sc.district : null, (x) => U.dName(x)));
+    else {
+      const sel = sc.level === 'building' ? sc.bkey : null, vis = U.bldsInView(V, under ? 4000 : 6000, (b) => (aff.has(b.node) ? 1 : 0) + (b.key === sel ? 2 : 0));
+      for (const b of vis) {
+        const con = w.conSet.has(b.key), bad = con && aff.has(b.node), col = !con ? '#334155' : bad ? '#ef4444' : under ? '#0c4a6e' : '#38bdf8';
+        if (under) f.push(K.pg(b.ringXY, { color: col, opacity: con ? 0.55 : 0.25, outline: bad ? '#fca5a5' : '#22d3ee' }));
+        else if (con) f.push(K.pt(b.xy, { color: bad ? '#ef4444' : b.src === 'new' ? '#facc15' : '#22c55e', r: b.key === sel ? 7 : 3.4, stroke: b.key === sel ? '#ffffff' : '#04121f', sw: b.key === sel ? 2.4 : 1, z: b.h + 1 }));
+        if (under && con && b.svc < 400) f.push(K.ln([b.xy, g.nodes[b.node].xy], { color: bad ? '#f87171' : '#0ea5e9', w: 0.8, opacity: 0.5 }));
+        if (b.key === sel) f.push(K.ln(b.ringXY.concat([b.ringXY[0]]), { color: '#ffffff', w: 2.6 }));
+      }
+      if (sc.level === 'district') { const x = d.distById.get(sc.district); if (x) f.push(K.ln(x.hull.concat([x.hull[0]]), { color: '#a5f3fc', w: 2, dash: 1, opacity: 0.9 })); }
     }
-    if (under) for (const b of w.con) f.push(K.ln([b.xy, g.nodes[b.node].xy], { color: aff.has(b.node) ? '#f87171' : '#0ea5e9', w: 0.8, opacity: 0.55 }));
     // affected area
-    if (S.WS.affB.length > 2) { const hull = hullOf(S.WS.affB.map((b) => b.xy)); if (hull.length > 2) f.push(K.pg(hull, { color: '#ef4444', opacity: 0.16, outline: '#f87171' })); }
-    // pipes
-    for (const l of w.t.links.values()) {
-      const a = g.nodes[l.parent].xy, b = g.nodes[l.child].xy, bad = aff.has(l.child), sel = s.pipe === l.child, wd = 1 + l.dia / 90;
-      f.push(K.ln([a, b], { color: bad ? (sel && S.fail ? '#ef4444' : '#f87171') : l.root === 0 ? '#22d3ee' : '#38bdf8', w: under ? wd * 1.6 : wd, casing: under ? (bad ? 'rgba(239,68,68,0.3)' : 'rgba(34,211,238,0.28)') : undefined, opacity: under ? 1 : 0.85 }));
-      if (sel) f.push(K.ln([a, b], { color: '#fde047', w: wd + 2.5, opacity: 0.55, dash: 1 }));
+    if (S.WS.affB.length > 2) { const h = U.hull(S.WS.affB.map((b) => b.xy), 25); if (h.length > 2) f.push(K.pg(h, { color: '#ef4444', opacity: 0.16, outline: '#f87171' })); }
+    // pipes in view (mains only when far away)
+    const links = U.linksInView(w.t, V, low ? 1500 : 0);
+    for (const l of links) {
+      const a = g.nodes[l.parent].xy, b = g.nodes[l.child].xy, bad = aff.has(l.child), sel = s.pipe === l.child, wd = 0.8 + l.dia / 140;
+      f.push(K.ln([a, b], { color: bad ? (sel && S.fail ? '#ef4444' : '#f87171') : d.wsrc[l.root] && d.wsrc[l.root].kind === 'pump' ? '#22d3ee' : '#38bdf8', w: under ? wd * 1.6 : wd, casing: under ? (bad ? 'rgba(239,68,68,0.3)' : 'rgba(34,211,238,0.28)') : undefined, opacity: under ? 1 : 0.85 }));
     }
-    // pump and tower
-    const pz = g.nodes[d.pump].xy, tz = g.nodes[d.tower].xy, pumpOff = S.WS.pumpOff;
-    f.push(K.ext(K.sq(pz, 9), pumpOff ? '#64748b' : '#0284c7', 7), K.ext(K.sq([pz[0] + 4, pz[1] + 4], 3), '#e0f2fe', 10, 7));
-    f.push(K.ext(K.circle(tz, 2.2, 10), '#94a3b8', 26), K.ext(K.circle(tz, 7.5, 16), S.WS.pumpDry ? '#475569' : '#0ea5e9', 34, 26));
-    f.push(K.pt(pz, { r: 0, label: tr('pumpT') + (pumpOff ? ' ⚠' : ''), dy: 1, lc: pumpOff ? '#fca5a5' : '#a5f3fc', ts: 11, z: 12 }), K.pt(tz, { r: 0, label: tr('towerT'), dy: 1, lc: '#a5f3fc', ts: 11, z: 36 }));
+    const sp = s.pipe != null && w.t.links.get(s.pipe); if (sp) { const a = g.nodes[sp.parent].xy, b = g.nodes[sp.child].xy; f.push(K.ln([a, b], { color: '#fde047', w: 4 + sp.dia / 140, opacity: 0.6, dash: 1 })); }
+    // pumps and towers
+    d.wsrc.forEach((src, i) => {
+      const p = g.nodes[src.node].xy, off = i === d.pumpIdx && S.WS.pumpOff;
+      if (src.kind === 'pump') { f.push(K.ext(K.sq(p, 9), off ? '#64748b' : '#0284c7', 7), K.ext(K.sq([p[0] + 4, p[1] + 4], 3), '#e0f2fe', 10, 7)); f.push(K.pt(p, { r: 0, label: tr('pumpT') + ' ' + src.id + (off ? ' ⚠' : ''), dy: 1, lc: off ? '#fca5a5' : '#a5f3fc', ts: 11, z: 12 })); }
+      else { f.push(K.ext(K.circle(p, 2.2, 10), '#94a3b8', 26), K.ext(K.circle(p, 7.5, 16), '#0ea5e9', 34, 26)); f.push(K.pt(p, { r: 0, label: tr('towerT') + ' ' + src.id, dy: 1, lc: '#a5f3fc', ts: 10, z: 36 })); }
+    });
     K.set('tool', f);
-    // heatmap (consumption tab)
-    K.set('uheat', W.tab === 'use' && s.heat ? heatFeats() : []);
-    const failSet = S.fail ? aff : new Set();
+    const hf = s.heat && (W.tab === 'use' || low) ? heatFeats() : []; K.set('uheat', hf);
+    W.lod = { low, dist: low ? d.districts.length : 0, blds: low ? 0 : f.filter((x) => x.properties && x.properties.z).length, heat: hf.length, links: links.length };
+    const failSet = S.fail ? aff : new Set(), dotLinks = links.length > 220 ? links.filter((l, i) => i % Math.ceil(links.length / 220) === 0) : links;
     const leakAt = S.fail ? [(g.nodes[S.l.parent].xy[0] + g.nodes[S.l.child].xy[0]) / 2, (g.nodes[S.l.parent].xy[1] + g.nodes[S.l.child].xy[1]) / 2] : null;
     K.animate('water', (sec) => {
-      const o = flowDots(w, sec, failSet);
+      const o = [];
+      dotLinks.forEach((l, i) => { if (failSet.has(l.child)) return; const a = g.nodes[l.parent].xy, b = g.nodes[l.child].xy, v = 0.25 + Math.min(1, l.load / 900) * 0.6, fr = (sec * v * 60 / Math.max(30, l.len) + i * 0.173) % 1; o.push(K.pt([a[0] + (b[0] - a[0]) * fr, a[1] + (b[1] - a[1]) * fr], { color: '#a5f3fc', r: 2.2 + Math.min(2.2, l.dia / 200), stroke: 'rgba(34,211,238,0.35)', sw: 3 })); });
       if (leakAt) for (let k = 0; k < 4; k++) { const ph = (sec * 0.7 + k / 4) % 1; o.push(K.pt(leakAt, { color: '#60a5fa', r: 4 + ph * 22, stroke: '#bfdbfe', sw: 1.2, opacity: 1 - ph, blur: 0.3 })); }
       if (leakAt) for (let k = 0; k < 10; k++) { const a = k / 10 * 6.283 + sec, rr = 4 + ((sec * 9 + k * 3) % 18); o.push(K.pt([leakAt[0] + Math.cos(a) * rr, leakAt[1] + Math.sin(a) * rr], { color: '#93c5fd', r: 1.8, sw: 0 })); }
       return o;
     });
   };
-  const hullOf = (pts) => { const p = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]); if (p.length < 3) return p; const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]); const lo = [], hi = []; for (const q of p) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); } for (let i = p.length - 1; i >= 0; i--) { const q = p[i]; while (hi.length >= 2 && cr(hi[hi.length - 2], hi[hi.length - 1], q) <= 0) hi.pop(); hi.push(q); } hi.pop(); lo.pop(); const h = lo.concat(hi); const c = h.reduce((m, q) => [m[0] + q[0] / h.length, m[1] + q[1] / h.length], [0, 0]); return h.map((q) => { const dx = q[0] - c[0], dy = q[1] - c[1], L = Math.hypot(dx, dy) || 1; return [q[0] + dx / L * 25, q[1] + dy / L * 25]; }); };
-  const heatFeats = () => {   // city homes (model) + district buildings, weight = use per point ÷ max
-    const s = st(), k = s.lpcdCity * (1 - s.save / 100) * SEASON[s.season] / 180, pts = [];
-    const homes = (Q.D && Q.D.homes) || []; const mx = Math.max(1, ...homes.map((h) => h.w));
-    for (const h of homes) pts.push(K.pt(h.xy, { w: Math.min(1, Math.sqrt(h.w / mx) * k) }));
-    if (U.d) { const mb = Math.max(1, ...U.d.blds.map((b) => b.pop)); for (const b of U.d.blds) if (b.pop > 0) pts.push(K.pt(b.xy, { w: Math.min(1, Math.sqrt(b.pop / mb) * 0.6 * k) })); }
-    return pts;
+  const heatFeats = () => {   // every building once, aggregated on a 150 m grid, × the calculator's saving and season
+    const s = st(), k = (1 - s.save / 100) * SEASON[s.season]; return U.heat((b) => U.waterOf(b, s.lpcdCity || s.lpcd) * k);
   };
-
   /* ---------- panel pieces ---------- */
-  const diagram = (S) => {   // schematic: river intake → pump → tower → zones (top branches), animated flow, failure in red
-    const d = U.d, w = S.w, g = d.g, red = S.WS.aff, rd = G.matchMedia && G.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    // top-level branches from each source
-    const tops = [...w.t.links.values()].filter((l) => l.parent === d.pump || l.parent === d.tower).sort((a, b) => b.load - a.load).slice(0, 6);
-    const zoneN = (l) => { const sub = w.t.sub(l.child); return w.con.filter((b) => sub.has(b.node)).length; };
-    const zy = (i, n) => 32 + i * (118 / Math.max(1, n - 1 || 1));
+  const diagram = (S) => {   // river intake → pumps → towers → districts (top 6 in scope), animated flow, failure in red
+    const d = U.d, w = S.w, red = S.WS.aff, rd = G.matchMedia && G.matchMedia('(prefers-reduced-motion: reduce)').matches, sc = U.scope();
+    const per = U.distSum((b) => (w.conSet.has(b.key) ? b.m3 : 0)), hit = new Set(S.WS.affB.map((b) => b.dist));
+    let zones = [...per].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([id, v]) => ({ id, v }));
+    if (sc.level !== 'city') { const cur = sc.level === 'district' ? sc.district : d.byKey.get(sc.bkey) && d.byKey.get(sc.bkey).dist; if (cur && !zones.some((z) => z.id === cur)) zones = [{ id: cur, v: per.get(cur) || 0 }].concat(zones.slice(0, 5)); }
+    const nP = d.wsrc.filter((x) => x.kind === 'pump').length, nT = d.wsrc.length - nP, pumpOff = S.WS.pumpOff;
     let z = '';
-    tops.forEach((l, i) => {
-      const y = tops.length === 1 ? 90 : zy(i, tops.length), bad = red.has(l.child) || [...w.t.sub(l.child)].some((n) => red.has(n)), from = l.parent === d.pump ? [140, 112] : [226, 62];
-      z += `<path d="M${from[0]} ${from[1]} C ${from[0] + 40} ${from[1]}, 270 ${y}, 300 ${y}" fill="none" stroke="${bad ? '#ef4444' : '#22d3ee'}" stroke-width="${1.5 + l.dia / 120}" ${rd ? '' : 'stroke-dasharray="5 6" class="wd-flow"'} opacity=".9"/>
-        <g class="wd-z" data-zone="${l.child}" tabindex="0" role="button" aria-label="${esc(tr('zone', { n: i + 1 }))}"><rect x="300" y="${y - 11}" width="54" height="22" rx="6" fill="${bad ? 'rgba(239,68,68,.2)' : 'rgba(34,211,238,.12)'}" stroke="${bad ? '#ef4444' : '#22d3ee'}"/><text x="327" y="${y - 1}" text-anchor="middle" class="wd-t">${esc(tr('zone', { n: i + 1 }))}</text><text x="327" y="${y + 8}" text-anchor="middle" class="wd-s">${zoneN(l)} ${esc(tr('bld'))}</text></g>`;
+    zones.forEach((zz, i) => {
+      const y = zones.length === 1 ? 90 : 26 + i * (126 / Math.max(1, zones.length - 1)), bad = hit.has(zz.id), x = d.distById.get(zz.id), cur = sc.level === 'district' && sc.district === zz.id;
+      z += `<path d="M226 62 C 262 62, 262 ${y}, 288 ${y}" fill="none" stroke="${bad ? '#ef4444' : '#22d3ee'}" stroke-width="${1.2 + Math.min(4, zz.v / 4000)}" ${rd ? '' : 'stroke-dasharray="5 6" class="wd-flow"'} opacity=".9"/>
+        <g class="wd-z" data-zone="${zz.id}" tabindex="0" role="button" aria-label="${esc(U.dName(x))}"><rect x="288" y="${y - 11}" width="68" height="22" rx="6" fill="${bad ? 'rgba(239,68,68,.2)' : cur ? 'rgba(34,211,238,.3)' : 'rgba(34,211,238,.12)'}" stroke="${bad ? '#ef4444' : '#22d3ee'}" stroke-width="${cur ? 2 : 1}"/><text x="322" y="${y - 1}" text-anchor="middle" class="wd-t">${esc(U.dName(x).slice(0, 13))}</text><text x="322" y="${y + 8}" text-anchor="middle" class="wd-s">${Q.n(zz.v)} м³</text></g>`;
     });
-    const pumpOff = S.WS.pumpOff;
     return `<svg class="wd" viewBox="0 0 360 170" role="img" aria-label="${esc(tr('diag'))}">
       <defs><linearGradient id="wdRiv" x1="0" x2="1"><stop offset="0" stop-color="#0c4a6e"/><stop offset="1" stop-color="#0369a1"/></linearGradient></defs>
       <rect x="0" y="0" width="360" height="170" rx="12" fill="#06101f"/>
       <path d="M0 150 Q 60 130 120 150 T 240 150 T 360 150 V170 H0Z" fill="url(#wdRiv)" opacity=".9"/><text x="10" y="164" class="wd-s">${esc(tr('river'))}</text>
       <path d="M60 150 C 70 130, 90 118, 116 112" fill="none" stroke="#22d3ee" stroke-width="3" ${rd ? '' : 'stroke-dasharray="5 6" class="wd-flow"'}/>
-      <g class="wd-n" data-go="pump" tabindex="0" role="button" aria-label="${esc(tr('pumpT'))}"><rect x="112" y="98" width="30" height="28" rx="5" fill="${pumpOff ? '#334155' : '#0284c7'}" stroke="#7dd3fc"/><circle cx="127" cy="112" r="7" fill="none" stroke="#e0f2fe" stroke-width="1.5"><animateTransform attributeName="transform" type="rotate" from="0 127 112" to="360 127 112" dur="${pumpOff ? 0 : 2}s" repeatCount="${pumpOff ? 0 : 'indefinite'}"/></circle><text x="127" y="138" text-anchor="middle" class="wd-s">${esc(tr('pumpT'))}</text></g>
+      <g class="wd-n" data-go="pump" tabindex="0" role="button" aria-label="${esc(tr('pumpT'))}"><rect x="112" y="98" width="30" height="28" rx="5" fill="${pumpOff ? '#334155' : '#0284c7'}" stroke="#7dd3fc"/><circle cx="127" cy="112" r="7" fill="none" stroke="#e0f2fe" stroke-width="1.5">${pumpOff || rd ? '' : '<animateTransform attributeName="transform" type="rotate" from="0 127 112" to="360 127 112" dur="2s" repeatCount="indefinite"/>'}</circle><text x="127" y="138" text-anchor="middle" class="wd-s">${esc(tr('pumpT'))} ×${nP}</text></g>
       <path d="M142 112 C 175 112, 190 70, 214 64" fill="none" stroke="${pumpOff ? '#64748b' : '#22d3ee'}" stroke-width="3" ${rd || pumpOff ? '' : 'stroke-dasharray="5 6" class="wd-flow"'}/>
-      <g class="wd-n" data-go="tower" tabindex="0" role="button" aria-label="${esc(tr('towerT'))}"><rect x="222" y="62" width="8" height="40" fill="#64748b"/><rect x="212" y="40" width="28" height="22" rx="8" fill="${S.WS.pumpDry ? '#334155' : '#0ea5e9'}" stroke="#7dd3fc"/><rect x="214" y="${42 + (S.WS.pumpOff ? 12 : 4)}" width="24" height="${S.WS.pumpOff ? 8 : 16}" rx="5" fill="#bae6fd" opacity=".55"/><text x="226" y="114" text-anchor="middle" class="wd-s">${esc(tr('towerT'))}</text></g>
+      <g class="wd-n" data-go="tower" tabindex="0" role="button" aria-label="${esc(tr('towerT'))}"><rect x="222" y="62" width="8" height="40" fill="#64748b"/><rect x="212" y="40" width="28" height="22" rx="8" fill="${S.WS.pumpDry ? '#334155' : '#0ea5e9'}" stroke="#7dd3fc"/><rect x="214" y="${42 + (pumpOff ? 12 : 4)}" width="24" height="${pumpOff ? 8 : 16}" rx="5" fill="#bae6fd" opacity=".55"/><text x="226" y="114" text-anchor="middle" class="wd-s">${esc(tr('towerT'))} ×${nT}</text></g>
       ${z}
-      ${S.fail ? `<g><circle cx="300" cy="150" r="5" fill="#ef4444"><animate attributeName="r" values="4;9;4" dur="1.2s" repeatCount="indefinite"/></circle><text x="292" y="140" text-anchor="end" class="wd-s" fill="#fca5a5">${esc(tr('failed'))}</text></g>` : ''}
+      ${S.fail ? `<g><circle cx="270" cy="150" r="5" fill="#ef4444">${rd ? '' : '<animate attributeName="r" values="4;9;4" dur="1.2s" repeatCount="indefinite"/>'}</circle><text x="262" y="140" text-anchor="end" class="wd-s" fill="#fca5a5">${esc(tr('failed'))}</text></g>` : ''}
     </svg>`;
   };
   const tabs = () => `<div class="xt-tabs" role="tablist">${['net', 'use', 'irr', 'link'].map((k) => `<button role="tab" data-wt="${k}" class="${W.tab === k ? 'on' : ''}" aria-selected="${W.tab === k}">${esc(tr('t_' + k))}</button>`).join('')}</div>`;
@@ -191,15 +199,16 @@
   };
   /* ---------- irrigation (linked to the park designer) ---------- */
   W.parks = () => {
-    const out = (Q.S.proposals || []).filter((p) => p.type === 'park' && p.park).map((p) => ({ name: p.name, cfg: p.park, built: true }));
-    const dr = Q.S.parkT; if (dr && dr.at && !dr.edit) out.push({ name: tr('draft'), cfg: dr, built: false });
+    const out = (Q.S.proposals || []).filter((p) => p.type === 'park' && p.park).map((p) => ({ name: p.name, cfg: p.park, built: true, ll: [p.lng, p.lat] }));
+    const dr = Q.S.parkT; if (dr && dr.at && !dr.edit) out.push({ name: tr('draft'), cfg: dr, built: false, ll: dr.at });
     return out;
   };
   W.irr = () => {
     const s = st(), k = IRR_SEASON[s.irrSeason], rows = W.parks().map((p) => {
       const L = Q.PK ? Q.PK.layout(p.cfg) : null, trees = L ? L.trees.length : p.cfg.trees, lawn = L ? L.green : p.cfg.ha * 6500;
       const need = (lawn * 2.6 + trees * s.perTree) * k;   // L/day at 100 % efficiency
-      return { name: p.name, ha: p.cfg.ha, trees, lawn, need, spr: need / EFF.spr / 1000, drip: need / EFF.drip / 1000, built: p.built };
+      const xy = p.ll ? K.xy(p.ll) : null, x = xy && U.d ? U.districtAt(xy) : null;
+      return { name: p.name, ha: p.cfg.ha, trees, lawn, need, spr: need / EFF.spr / 1000, drip: need / EFF.drip / 1000, built: p.built, dist: x && x.id };
     });
     const tot = rows.reduce((t, r) => ({ spr: t.spr + r.spr, drip: t.drip + r.drip }), { spr: 0, drip: 0 });
     return { rows, tot, use: s.method === 'drip' ? tot.drip : tot.spr, save: tot.spr - tot.drip };
@@ -211,9 +220,9 @@
     sub: null,
     form: () => {
       const s = st(), d = U.d;
-      const head = `<section class="xt-hero"><div class="xt-hero-t"><span class="xt-eye xt-eye-w">${esc(tr('hero'))}</span><p>${esc(tr('sub'))}</p></div><div class="xt-tags">${K.tag('demo', tr('demoNet'))}${d ? K.tag(d.kind === 'osm' ? 'ver' : 'demo', d.kind === 'osm' ? tr('osmB') : tr('demoB')) : ''}</div></section>${tabs()}`;
-      if (!d) return `<div class="xt xt-w">${head}<p class="xt-sm">${esc(U.status === 'loading' ? tr('loading') : tr('loading'))}</p></div>`;
-      const maxB = d.blds.length, nb = Math.min(s.nb || maxB, maxB);
+      const head = `<section class="xt-hero"><div class="xt-hero-t"><span class="xt-eye xt-eye-w">${esc(tr('hero'))}</span><p>${esc(tr('sub'))}</p></div><div class="xt-tags">${K.tag('demo', tr('demoNet'))}${d ? K.tag(d.kind === 'osm' ? 'ver' : 'demo', d.kind === 'osm' ? tr('osmB') : tr('demoB')) : ''}</div></section>${tabs()}${U.d && W.tab !== 'link' ? U.scopeBar() : ''}`;
+      if (!d) return `<div class="xt xt-w">${head}<p class="xt-sm">${esc(U.tr('loadingC'))}… <b id="uProg">${U.prog ? U.prog[0] + ' / ' + U.prog[1] : ''}</b></p></div>`;
+      const maxB = d.all.length, nb = s.nb && s.nb < maxB ? s.nb : maxB;
       if (W.tab === 'net') return `<div class="xt xt-w">${head}
         <div class="xt-diag" id="wDiag"></div>
         <div class="xt-seg2"><button id="wCity" class="${s.under ? '' : 'on'}">${esc(tr('vCity'))}</button><button id="wUnder" class="${s.under ? 'on' : ''}">${esc(tr('vUnder'))}</button></div>
@@ -250,11 +259,12 @@
       const s = st();
       if (Q.map && Q.map.setTheme) Q.map.setTheme('night');   // dark map while the module is open
       $$('[data-wt]', el).forEach((b) => b.onclick = () => { W.tab = b.dataset.wt; W.picking = false; Q.refreshView(true); });
-      if (!U.d) { Promise.resolve(U.ensure()).then((d) => { if (!d) return; W.init(); if (Q.S.view === 'water') { Q.refreshView(true); U.fit(15.1, 55, -20); } }); return; }
-      W.init();
+      if (!U.d) { Promise.resolve(U.ensure()).then((d) => { if (!d) return; W.init(); if (Q.S.view === 'water') { Q.refreshView(true); U.fitScope(); } }); return; }
+      W.init(); U.bindScope(el, () => { const ss = st(); if (!ss.failOn) ss.pipe = W.autoPipe(); Q.save(); });
+      U.onMove(() => { if (Q.S.view === 'water') W.draw(); });
       const sl = (id, key, fmt, live) => { const i = $('#' + id, el); if (!i) return; i.oninput = () => { s[key] = +i.value; K.sliderFill(i); $('#' + id + 'O', el).innerHTML = fmt(+i.value); if (live) W.live(); }; i.onchange = () => { Q.save(); Q.refreshView(); }; };
       sl('wHours', 'hours', (v) => v + ' ' + tr('h'), true); sl('wLeak', 'leak', (v) => v + ' ' + tr('ls'), true);
-      sl('wNb', 'nb', (v) => Q.n(v)); sl('wLpcd', 'lpcd', (v) => v + ' ' + tr('lpd'));
+      sl('wNb', 'nb', (v) => Q.n(v)); const nbI = $('#wNb', el); if (nbI) nbI.addEventListener('change', () => { if (+nbI.value >= U.d.all.length) s.nb = 0; Q.save(); }); sl('wLpcd', 'lpcd', (v) => v + ' ' + tr('lpd'));
       sl('wPop', 'pop', (v) => Q.n(v), true); sl('wLc', 'lpcdCity', (v) => v + ' ' + tr('lpd'), true); sl('wSave', 'save', (v) => v + '%', true);
       sl('wGrow', 'growth', (v) => Q.n(v, 1) + ' ' + tr('perYr'), true); sl('wYears', 'years', (v) => v + ' ' + tr('yr'), true); sl('wTar', 'tariff', (v) => v + ' ₸/м³', true);
       sl('wTree', 'perTree', (v) => v + ' л/тәу', true);
@@ -273,9 +283,10 @@
     results: () => {
       if (!U.d) return '';
       const s = st(), S = W.stats(); setTimeout(() => { W.draw(); const dg = $('#wDiag'); if (dg) dg.innerHTML = diagram(S); W.bindDiag(); const sel = $('#wSel'); if (sel) sel.textContent = S.l ? tr('selPipe', { n: S.l.name || '—', d: S.l.dia, l: Q.m(S.l.len) }) : tr('noPipe'); }, 0);
+      const AN = W.tab === 'link' ? '' : W.analysis(S);
       if (W.tab === 'net') {
         const pz = S.WS.pumpZone, pumpN = S.w.con.filter((b) => pz.has(b.node)).length;
-        return `<div class="xt xt-w"><section class="xt-card xt-res"><h4>${esc(S.fail || S.WS.cause ? tr('failed') : tr('ok'))} ${K.tag('sim', tr('sim'))}</h4>
+        return `<div class="xt xt-w">${AN}<section class="xt-card xt-res"><h4>${esc(S.fail || S.WS.cause ? tr('failed') : tr('ok'))} ${K.tag('sim', tr('sim'))}</h4>
           <div class="xt-stats">
             ${K.stat(tr('lostM3'), Q.n(S.lostM3, 0) + ' <em>м³</em>', esc(tr('lostL')) + ': ' + Q.n(S.lostM3 * 1000), S.lostM3 ? 'bad' : 'good')}
             ${K.stat(tr('affB'), Q.n(S.WS.affB.length), '/ ' + Q.n(S.w.con.length), S.WS.affB.length ? 'bad' : 'good')}
@@ -293,7 +304,7 @@
       }
       if (W.tab === 'use') {
         const C = W.calc();
-        return `<div class="xt xt-w"><section class="xt-card xt-res"><h4>${esc(tr('daily'))} ${K.tag('sim', tr('sim'))}</h4>
+        return `<div class="xt xt-w">${AN}<section class="xt-card xt-res"><h4>${esc(tr('daily'))} ${K.tag('sim', tr('sim'))}</h4>
           <div class="xt-stats">
             ${K.stat(tr('daily'), Q.n(C.daily) + ' <em>м³</em>', Q.n(C.daily / 1000, 1) + ' мың м³', 'cool')}
             ${K.stat(tr('monthly'), Q.n(C.monthly / 1e6, 2) + ' <em>млн м³</em>', '')}
@@ -308,9 +319,9 @@
       }
       if (W.tab === 'irr') {
         const I = W.irr();
-        if (!I.rows.length) return `<div class="xt xt-w"><section class="xt-card"><h4>${esc(tr('parks'))}</h4><p class="xt-sm">${esc(tr('noParks'))}</p></section></div>`;
+        if (!I.rows.length) return `<div class="xt xt-w">${AN}<section class="xt-card"><h4>${esc(tr('parks'))}</h4><p class="xt-sm">${esc(tr('noParks'))}</p></section></div>`;
         const mx = Math.max(I.tot.spr, 0.001);
-        return `<div class="xt xt-w"><section class="xt-card xt-res"><h4>${esc(tr('parks'))} ${K.tag('est', tr('est'))}</h4>
+        return `<div class="xt xt-w">${AN}<section class="xt-card xt-res"><h4>${esc(tr('parks'))} ${K.tag('est', tr('est'))}</h4>
           ${I.rows.map((r) => `<div class="xt-item"><span class="xt-dot" style="background:#22c55e;color:#22c55e"></span><span class="xt-item-t"><b>${esc(r.name)}</b><small>${Q.n(r.ha, 1)} ${esc(tr('ha'))} · ${Q.n(r.trees)} ${esc(tr('trees'))} · ${esc(tr('conv'))} ${Q.n(r.spr, 1)} м³ · ${esc(tr('drip'))} ${Q.n(r.drip, 1)} м³</small></span></div>`).join('')}
           <div class="xt-stats">
             ${K.stat(tr('irrD'), Q.n(I.use, 1) + ' <em>м³</em>', esc(tr(st().method === 'drip' ? 'm_drip' : 'm_spr')), 'cool')}
@@ -321,31 +332,51 @@
       }
       return `<div class="xt xt-w" id="uLinkRes">${U.linkHtml ? U.linkHtml('water') : ''}</div>`;
     },
-    bindResults: (el) => { if (W.tab === 'link' && U.linkBind) U.linkBind(el, 'water'); },
+    bindResults: (el) => { if (W.tab === 'link' && U.linkBind) U.linkBind(el, 'water'); U.bindTop(el); },
     onMapClick: (e) => {
-      if (!U.d) return false; const s = st(), xy = K.xy(e.lngLat), w = U.water(Math.min(s.nb || U.d.blds.length, U.d.blds.length), s.lpcd), g = U.d.g;
-      if (W.picking || W.tab === 'net') {
-        const mpp = Q.map && Q.map.mpp ? Q.map.mpp() : 2; let best = null, bd = (W.picking ? 30 : 14) * mpp;
-        for (const l of w.t.links.values()) { const d = U.distSeg(xy, g.nodes[l.parent].xy, g.nodes[l.child].xy); if (d < bd) { bd = d; best = l; } }
-        if (best) { if (s.failOn) s.failOn = false; s.pipe = best.child; W.picking = false; Q.save(); Q.notify(tr('nPicked'), 'info'); Q.refreshView(true); return true; }
-        if (W.picking) return true;
+      if (!U.d) return false; const s = st(), xy = K.xy(e.lngLat), w = U.water(s.nb, s.lpcd), g = U.d.g;
+      if (W.picking) {
+        const mpp = Q.map && Q.map.mpp ? Q.map.mpp() : 2; let best = null, bd = 30 * mpp;
+        for (const l of w.t.li.near(xy, Math.max(300, bd))) { const dd = U.distSeg(xy, g.nodes[l.parent].xy, g.nodes[l.child].xy); if (dd < bd) { bd = dd; best = l; } }
+        if (best) { if (s.failOn) s.failOn = false; s.pipe = best.child; W.picking = false; Q.save(); Q.notify(tr('nPicked'), 'info'); Q.refreshView(true); }
+        return true;
       }
+      if (U.pickScope(xy)) { if (!s.failOn) s.pipe = W.autoPipe(); Q.save(); Q.refreshView(true); return true; }
       return false;
     },
     leave: () => { W.picking = false; K.stop('water'); K.set('tool', []); K.set('uheat', []); U.hideBuildings(false); if (Q.map && Q.map.setTheme) Q.map.setTheme(Q.S.theme); }
   };
-  W.init = () => { const s = st(), d = U.d; if (!s.nb || s.nb > d.blds.length) s.nb = d.blds.length; if (!s.pop) s.pop = Math.max(100000, Math.min(600000, Math.round((Q.M && Q.M.pop ? Q.M.pop : 320000) / 5000) * 5000)); if (!s.lpcdCity) s.lpcdCity = E.mergeA(Q.S.assumptions).waterLpcd; if (s.pipe == null || !U.water(Math.min(s.nb, d.blds.length), s.lpcd).t.links.has(s.pipe)) s.pipe = W.autoPipe(); };
+  W.init = () => { const s = st(), d = U.d; if (s.nb && s.nb >= d.all.length) s.nb = 0; if (!s.pop) s.pop = Math.max(100000, Math.min(600000, Math.round((Q.M && Q.M.pop ? Q.M.pop : 320000) / 5000) * 5000)); if (!s.lpcdCity) s.lpcdCity = E.mergeA(Q.S.assumptions).waterLpcd; if (s.pipe == null || !U.water(s.nb, s.lpcd).t.links.has(s.pipe)) s.pipe = W.autoPipe(); };
+  W.analysis = (S) => {   // building · district · city — sums over the same per-building values, each building once
+    const s = st(), sc = U.scope(), list = U.scoped(sc), w = S.w, d = U.d;
+    const val = (b) => (w.conSet.has(b.key) ? U.waterOf(b, s.lpcd) : 0), use = list.reduce((t, b) => t + val(b), 0), pop = list.reduce((t, b) => t + b.pop, 0);
+    const I = W.irr(), parks = I.rows.filter((r) => sc.level === 'city' || (sc.level === 'district' && r.dist === sc.district)).reduce((t, r) => t + (s.method === 'drip' ? r.drip : r.spr), 0);
+    const affIn = S.WS.affB.filter((b) => list.includes(b)).length, newN = list.filter((b) => b.src === 'new').length;
+    let body;
+    if (sc.level === 'building') {
+      const b = list[0]; if (!b) return `<section class="xt-card"><p class="xt-sm">${esc(U.tr('noBld'))}</p></section>`;
+      body = U.bldCard(b, `<div class="xt-kv"><span>${esc(tr('anUse'))}</span><b>${Q.n(val(b), 2)} м³ · ${Q.n(val(b) * 1000)} ${esc(tr('lpdS'))}</b></div><div class="xt-kv"><span>${esc(tr('pumpT'))} / ${esc(tr('towerT'))}</span><b>${esc((d.wsrc[w.t.root[b.node]] || {}).id || '—')} · ${Q.m(b.svc)}</b></div>${S.WS.aff.has(b.node) ? `<div class="xt-msg bad">${esc(tr('failed'))}</div>` : ''}`);
+    } else {
+      body = `<div class="xt-stats">${K.stat(tr('anUse'), Q.n(use + parks) + ' <em>м³</em>', Q.n((use + parks) * 30.4 / 1000, 1) + ' мың м³ / ай', 'cool')}${K.stat(tr('anRes'), Q.n(pop), esc(U.tr('est')))}
+        ${K.stat(tr('anPer'), pop ? Q.n(use * 1000 / pop) + ' <em>' + esc(tr('lpdS')) + '</em>' : '—', '')}${K.stat(tr('anB'), Q.n(list.length), newN ? esc(U.tr('newB', { n: newN })) : '', newN ? 'good' : '')}
+        ${parks ? K.stat(tr('anParks'), Q.n(parks, 1) + ' <em>м³</em>', esc(tr(s.method === 'drip' ? 'm_drip' : 'm_spr')), 'good') : ''}${affIn ? K.stat(tr('anFail'), Q.n(affIn), '', 'bad') : ''}</div>
+        <div class="xt-sub"><h5>${esc(U.tr('byCat'))}</h5>${U.catBars(list, val, (v) => Q.n(v) + ' м³')}</div>
+        ${sc.level === 'city' ? `<div class="xt-sub"><h5>${esc(U.tr('byBank'))}</h5>${U.bankRows(list, val, (v) => Q.n(v) + ' м³')}</div><div class="xt-sub"><h5>${esc(U.tr('topD'))}</h5>${U.topDistricts(val, (v) => Q.n(v) + ' м³')}</div><p class="xt-sm">${esc(U.tr('checkSum'))} · ${esc(U.tr('calib', { k: Q.n(d.calib, 2) }))}</p>` : ''}`;
+    }
+    const title = sc.level === 'building' ? U.tr('lv_building') : sc.level === 'district' ? U.dName(d.distById.get(sc.district)) : U.tr('lv_city');
+    return `<section class="xt-card xt-res"><h4>${esc(tr('an'))}: ${esc(title)} ${K.tag('est', U.tr('est'))}</h4>${body}</section>`;
+  };
   W.live = () => { const r = $('#vres'); if (r && Q.views.water) { r.innerHTML = Q.views.water.results(); Q.views.water.bindResults(r); } };
-  W.view = (under) => { const s = st(); s.under = under; Q.save(); U.hideBuildings(under); Q.refreshView(true); if (U.d) U.fit(under ? 15.6 : 15.1, under ? 68 : 55, under ? 10 : -20); };
+  W.view = (under) => { const s = st(); s.under = under; Q.save(); U.hideBuildings(under); Q.refreshView(true); if (U.d && Q.map) { const v = Q.map.getView(); Q.map.flyTo({ center: v.center, zoom: Math.max(v.zoom, under ? 14.6 : 13.6), pitch: under ? 68 : 52, bearing: under ? 10 : -15, duration: 1200 }); } };
   W.fail = () => {
     const s = st(); if (s.pipe == null) s.pipe = W.autoPipe(); s.failOn = true; Q.save();
     const S = W.stats(); Q.notify(tr('nFail', { n: S.WS.affB.length }), 'warn'); Q.refreshView(true);
-    if (S.l && Q.map) { const g = U.d.g, m = [(g.nodes[S.l.parent].xy[0] + g.nodes[S.l.child].xy[0]) / 2, (g.nodes[S.l.parent].xy[1] + g.nodes[S.l.child].xy[1]) / 2]; Q.map.flyTo({ center: Q.pad(K.ll(m), 15.6), zoom: 15.6, pitch: s.under ? 68 : 55, duration: 1200 }); }
+    if (S.l && Q.map) { const g = U.d.g, m = [(g.nodes[S.l.parent].xy[0] + g.nodes[S.l.child].xy[0]) / 2, (g.nodes[S.l.parent].xy[1] + g.nodes[S.l.child].xy[1]) / 2]; Q.map.flyTo({ center: Q.pad(K.ll(m), 15.2), zoom: 15.2, pitch: s.under ? 68 : 55, duration: 1200 }); }
   };
   W.fix = () => { const s = st(); s.failOn = false; Q.save(); Q.notify(tr('nFix'), 'ok'); Q.refreshView(true); };
   W.bindDiag = () => {
     const dg = $('#wDiag'); if (!dg) return; const g = U.d.g;
-    $$('[data-go]', dg).forEach((n) => n.onclick = () => { const x = g.nodes[n.dataset.go === 'pump' ? U.d.pump : U.d.tower].xy; Q.map.flyTo({ center: Q.pad(K.ll(x), 16), zoom: 16, duration: 1000 }); });
-    $$('[data-zone]', dg).forEach((n) => n.onclick = () => { const s = st(); s.pipe = +n.dataset.zone; s.failOn = false; Q.save(); Q.notify(tr('nPicked'), 'info'); Q.refreshView(true); });
+    $$('[data-go]', dg).forEach((n) => n.onclick = () => { const x = g.nodes[n.dataset.go === 'pump' ? U.d.pump : U.d.tower].xy; Q.map.flyTo({ center: Q.pad(K.ll(x), 15.5), zoom: 15.5, duration: 1000 }); });
+    $$('[data-zone]', dg).forEach((n) => n.onclick = () => { const s = st(); U.setScope('district', n.dataset.zone); s.failOn = false; s.pipe = W.autoPipe(); Q.save(); Q.notify(tr('nPicked'), 'info'); Q.refreshView(true); U.fitScope(); });
   };
 })(window);

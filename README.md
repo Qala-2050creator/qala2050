@@ -18,6 +18,8 @@ Every page load starts with the Digi Qala intro (≈6 s, full screen, no clicks)
 
 ## Су AI and Энергия AI (Dec 2026)
 
+Both modules cover **the whole city on both banks**: every building in the map's vector tiles (or all demo buildings offline) is placed on a bank and in a district, with analysis per building, per district and for the city. The water and power networks are synthetic and labelled as such.
+
 - **Су шығыны (Water AI):** synthetic underground water network on the district (labelled demo) with pump, tower and animated flow; pipe failure simulator with leak animation, affected buildings and losses; city consumption calculator with a heatmap; drip vs sprinkler irrigation for parks from the Park designer.
 - **Энергия (Energy AI):** synthetic grid with transformers and lit buildings at night; blackout simulator with restoration; rooftop solar on real footprints; smart street lighting fed by Көлік AI traffic; water–energy link (pump on a transformer, backup generator).
 
@@ -80,7 +82,8 @@ node tests/browser/route.mjs                         # routing on the offline ne
 node tests/browser/intro.mjs                         # intro overlay: first paint, timing, background loading, replay rules
 node tests/browser/housing-live.mjs <url> <out> <maplibre.js>   # modules, removed-module routing, Transport AI, housing, save/load, Pitch Mode on the live map (36 checks); serve the repo first, e.g. python3 -m http.server 8765
 node tests/browser/tools.mjs <url> <out> <maplibre.js>          # bridge, park and accessible-city tools: offline desktop + mobile and live map (46 checks)
-node tests/browser/utility.mjs <url> <out> <maplibre.js>        # Water AI and Energy AI (42 checks)
+node tests/browser/utility.mjs <url> <out> <maplibre.js>        # Water AI and Energy AI, citywide (71 checks)
+DENS=8 node tests/browser/utility-scale.mjs <url>              # citywide model at ~59 000 buildings (timing)
 ```
 Browser smoke and interaction tests used during development are described in `docs/TEST_REPORT.md`.
 
@@ -115,6 +118,7 @@ js/tools-bridge.js  «Көпір салу» bridge simulator
 js/tools-park.js    «Саябақ жобалау» park designer
 js/tools-access.js  «Қолжетімді қала» barrier-free routing
 js/tools-utility.js shared district + synthetic water/power networks
+js/city-data.js    citywide buildings/streets/places from the map's vector tiles (MVT decoder)
 js/tools-water.js   «Су шығыны» Water AI
 js/tools-energy.js  «Энергия» Energy AI
 js/config.js        housing config: demo district, Overpass mirrors

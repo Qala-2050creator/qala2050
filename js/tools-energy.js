@@ -7,7 +7,7 @@
   const Q = G.Q, E = G.QEngine, K = Q.TK, U = Q.U, esc = Q.esc, $ = Q.$, $$ = Q.$$;
   const DICT = {
     kk: {
-      hero: 'Ақылды энергия желісі', sub: 'Электр желісі, апат симуляторы, шатырдағы күн панельдері және ақылды көше жарығы',
+      an: 'Талдау', anKw: 'Кешкі ең жоғары жүктеме', anKwh: 'Тәуліктік тұтыну', anSolar: 'Күн өндірісі', anNet: 'Желіден алынатын', anSave: 'Болжамды үнем', anB: 'Ғимараттар', anLights: 'Көше шамдары (бағалау)', anLightsN: '{n} шам · ақылды режимде {p} үнем', anHint: 'Шатырға күн панелін орнату үшін «Күн панелі» қойындысын ашыңыз', cityL: 'Қала бойынша ақылды жарық', streetL: 'Таңдалған көше: {s}', unsuitable: 'Бұл шатыр күн панеліне жарамайды (кемінде 5 панель сыюы керек)', mw: 'МВт', hero: 'Ақылды энергия желісі', sub: 'Электр желісі, апат симуляторы, шатырдағы күн панельдері және ақылды көше жарығы',
       t_grid: 'Желі', t_sun: 'Күн панелі', t_light: 'Жарықтандыру', t_link: 'Байланыс',
       demoNet: 'Демо желі (синтетикалық)', osmB: 'OSM ғимараттары', demoB: 'Демо ғимараттар', est: 'Бағалау', sim: 'Симуляция', loading: 'Аудан деректері жүктелуде…',
       repair: 'Жөндеу уақыты (базалық)', crew: 'Бригада жылдамдығы', h: 'сағ', kmh: 'км/сағ',
@@ -32,7 +32,7 @@
       nFail: 'Электр апаты: {n} ғимарат жарықсыз', nRestore: 'Электр жүйесі қалпына келді', nPick: 'Картада желіні немесе трансформаторды басыңыз'
     },
     ru: {
-      hero: 'Умная энергосеть', sub: 'Электросеть, симулятор аварий, солнечные панели на крышах и умное уличное освещение',
+      an: 'Анализ', anKw: 'Вечерний пик нагрузки', anKwh: 'Суточное потребление', anSolar: 'Солнечная выработка', anNet: 'Из сети', anSave: 'Оценка экономии', anB: 'Здания', anLights: 'Уличные фонари (оценка)', anLightsN: '{n} фонарей · экономия {p} в умном режиме', anHint: 'Чтобы поставить панели на крышу, откройте вкладку «Солнечные панели»', cityL: 'Умное освещение по городу', streetL: 'Выбранная улица: {s}', unsuitable: 'Эта крыша не подходит для панелей (нужно не меньше 5 панелей)', mw: 'МВт', hero: 'Умная энергосеть', sub: 'Электросеть, симулятор аварий, солнечные панели на крышах и умное уличное освещение',
       t_grid: 'Сеть', t_sun: 'Солнечные панели', t_light: 'Освещение', t_link: 'Связь',
       demoNet: 'Демо-сеть (синтетическая)', osmB: 'Здания OSM', demoB: 'Демо-здания', est: 'Оценка', sim: 'Симуляция', loading: 'Загрузка данных района…',
       repair: 'Время ремонта (базовое)', crew: 'Скорость бригады', h: 'ч', kmh: 'км/ч',
@@ -57,7 +57,7 @@
       nFail: 'Авария электросети: {n} зданий без света', nRestore: 'Электроснабжение восстановлено', nPick: 'Нажмите на линию или трансформатор'
     },
     en: {
-      hero: 'Smart energy grid', sub: 'Power grid, blackout simulator, rooftop solar and smart street lighting',
+      an: 'Analysis', anKw: 'Evening peak load', anKwh: 'Daily consumption', anSolar: 'Solar production', anNet: 'From the grid', anSave: 'Estimated savings', anB: 'Buildings', anLights: 'Streetlights (estimate)', anLightsN: '{n} lamps · {p} saved in smart mode', anHint: 'Open the «Solar» tab to put panels on a roof', cityL: 'Smart lighting citywide', streetL: 'Selected street: {s}', unsuitable: 'This roof is not suitable for panels (at least 5 must fit)', mw: 'MW', hero: 'Smart energy grid', sub: 'Power grid, blackout simulator, rooftop solar and smart street lighting',
       t_grid: 'Grid', t_sun: 'Solar', t_light: 'Lighting', t_link: 'Link',
       demoNet: 'Demo network (synthetic)', osmB: 'OSM buildings', demoB: 'Demo buildings', est: 'Estimate', sim: 'Simulation', loading: 'Loading district data…',
       repair: 'Repair time (base)', crew: 'Crew speed', h: 'h', kmh: 'km/h',
@@ -89,45 +89,57 @@
   const draftOf = () => { const s = st(); if (!s.draft || typeof s.draft !== 'object') s.draft = Object.assign({ bid: null }, SUN); for (const k in SUN) if (s.draft[k] === undefined) s.draft[k] = SUN[k]; return s.draft; };
 
   /* ---------- grid / blackout ---------- */
-  P.autoFail = () => { const d = U.d; let best = null, bd = Infinity; const tot = d.tf.reduce((t, x) => t + x.kw, 0); for (const l of d.power.links.values()) { const x = Math.abs(l.load - tot / 3); if (x < bd) { bd = x; best = l; } } return best ? { kind: 'link', node: best.child } : { kind: 'tf', id: d.tf[0].id }; };
+  P.autoFail = () => {   // highest feeder section that only cuts the selected district; citywide: a section with ≈8 % of the load
+    const d = U.d, sc = U.scope(); U.refreshNew();
+    if (sc.level !== 'city') {
+      const dist = sc.level === 'district' ? sc.district : (d.byKey.get(sc.bkey) || {}).dist, agg = U.treeAgg(d.power, d.tf.map((t) => ({ node: t.node, dist: t.dist })));
+      let best = null; for (const l of d.power.links.values()) { const a = agg.get(l.child); if (a && a.dist === dist && (!best || l.load > best.load)) best = l; }
+      if (best) return { kind: 'link', node: best.child };
+      const t = d.tf.find((x) => x.dist === dist); if (t) return { kind: 'tf', id: t.id };
+    }
+    let best = null, bd = Infinity; const tot = d.tf.reduce((t, x) => t + x.kw, 0); for (const l of d.power.links.values()) { const x = Math.abs(l.load - tot * 0.08); if (x < bd) { bd = x; best = l; } }
+    return best ? { kind: 'link', node: best.child } : { kind: 'tf', id: d.tf[0].id };
+  };
   P.stats = () => {
     const d = U.d, s = st(), PS = U.powerState(), dead = PS.dead;
-    const darkB = d.blds.filter((b) => dead.has(b.tf)), kwCut = d.tf.filter((t) => dead.has(t.id)).reduce((x, t) => x + t.kw, 0);
+    U.refreshNew(); const darkB = d.all.filter((b) => dead.has(b.tf)), kwCut = d.tf.filter((t) => dead.has(t.id)).reduce((x, t) => x + t.kw, 0);
     const hrs = U.outageHours(); let km = 0; for (const l of d.power.links.values()) km += l.len;
-    return { PS, darkB, kwCut, hrs, ens: kwCut * hrs, served: 1 - darkB.length / d.blds.length, pop: darkB.reduce((x, b) => x + b.pop, 0), km: km / 1000, peak: d.tf.reduce((x, t) => x + t.kw, 0) };
+    return { PS, darkB, kwCut, hrs, ens: kwCut * hrs, served: 1 - darkB.length / d.all.length, pop: darkB.reduce((x, b) => x + b.pop, 0), km: km / 1000, peak: d.all.reduce((x, b) => x + b.kw, 0) };
   };
   let restoreT = 0;
+  const RAMP = (v) => { const a = [[66, 32, 6], [245, 158, 11], [254, 240, 138]], t = Math.max(0, Math.min(1, v)) * 2, i = Math.min(1, Math.floor(t)), f = t - i, c = a[i].map((x, k) => Math.round(x + (a[i + 1][k] - x) * f)); return 'rgb(' + c.join(',') + ')'; };
   P.draw = () => {
     if (Q.S.view !== 'energy' || !U.d) return;
-    const d = U.d, g = d.g, s = st(), S = P.stats(), dead = S.PS.dead, f = [], now = performance.now(), sub = g.nodes[d.sub].xy;
-    const rest = restoreT && now - restoreT < 2600 ? (now - restoreT) / 2600 : 1;
-    const maxD = Math.max(1, ...d.blds.map((b) => Math.hypot(b.xy[0] - sub[0], b.xy[1] - sub[1])));
-    const solarB = new Set((s.solar || []).map((x) => x.bid));
-    for (const b of d.blds) {
-      const lit = !dead.has(b.tf) && (rest >= 1 || Math.hypot(b.xy[0] - sub[0], b.xy[1] - sub[1]) / maxD < rest), sel = P.tab === 'sun' && draftOf().bid === b.key;
-      const col = sel ? '#1e293b' : !lit ? '#111827' : solarB.has(b.key) ? '#93c5fd' : b.res ? ['#fbbf24', '#f59e0b', '#fcd34d'][Math.floor(U.hash(b.key) * 3)] : '#fde68a';
-      f.push(U.bldFeat(b, col));
+    const d = U.d, g = d.g, s = st(), S = P.stats(), dead = S.PS.dead, f = [], now = performance.now(), V = U.view(), low = V.zoom < 13.4, sc = U.scope();
+    const rest = restoreT && now - restoreT < 2600 ? (now - restoreT) / 2600 : 1, solarB = new Set((s.solar || []).map((x) => x.bid));
+    const subOf = (b) => { const t = d.tfById.get(b.tf); return t && d.subs[t.sub] ? d.subs[t.sub].xy : [0, 0]; };
+    if (low) f.push(...U.districtFeats(U.distSum((b) => (dead.has(b.tf) ? 0 : b.kw)), RAMP, sc.level === 'district' ? sc.district : null, (x) => U.dName(x)));
+    else {
+      const sel = sc.level === 'building' ? sc.bkey : null, vis = U.bldsInView(V, 5000, (b) => (dead.has(b.tf) ? 1 : 0) + (b.key === sel ? 2 : 0));
+      for (const b of vis) {
+        const p0 = subOf(b), lit = !dead.has(b.tf) && (rest >= 1 || Math.hypot(b.xy[0] - p0[0], b.xy[1] - p0[1]) / 4000 < rest), isSel = (P.tab === 'sun' && draftOf().bid === b.key) || b.key === sel;
+        const col = isSel ? '#1e293b' : !lit ? '#111827' : solarB.has(b.key) ? '#93c5fd' : b.src === 'new' ? '#a7f3d0' : U.RES.has(b.cat) ? ['#fbbf24', '#f59e0b', '#fcd34d'][Math.floor(U.hash(b.key) * 3)] : b.cat === 'industrial' ? '#fb923c' : '#fde68a';
+        f.push(U.bldFeat(b, col));
+        if (b.key === sel) f.push(K.ln(b.ringXY.concat([b.ringXY[0]]), { color: '#22d3ee', w: 2.6 }));
+      }
+      if (sc.level === 'district') { const x = d.distById.get(sc.district); if (x) f.push(K.ln(x.hull.concat([x.hull[0]]), { color: '#fde68a', w: 2, dash: 1, opacity: 0.9 })); }
+      for (const t of d.tfi.box(V.box[0], V.box[1], V.box[2], V.box[3])) { const off = dead.has(t.id), sl = s.fail && s.fail.kind === 'tf' && s.fail.id === t.id; f.push(K.ext(K.sq(t.xy, 3.2), off ? '#7f1d1d' : sl ? '#22d3ee' : '#06b6d4', 3.4)); if (V.zoom > 14.6) { f.push(K.pt(t.xy, { r: 0, label: t.id + (t.id === d.pumpTf ? ' ⛲' : ''), dy: 1, lc: off ? '#fca5a5' : '#a5f3fc', ts: 10, z: 4 })); for (const b of t.blds) if (Math.hypot(b.xy[0] - t.xy[0], b.xy[1] - t.xy[1]) < 400) f.push(K.ln([t.xy, b.xy], { color: off ? '#7f1d1d' : '#22d3ee', w: 0.6, opacity: 0.3 })); } }
     }
-    // feeders
-    for (const l of d.power.links.values()) {
-      const a = g.nodes[l.parent].xy, b = g.nodes[l.child].xy, off = S.PS.deadNodes.has(l.child), sel = s.fail && s.fail.kind === 'link' && s.fail.node === l.child, wd = 1.4 + Math.min(3, l.load / 600);
-      f.push(K.ln([a, b], { color: off ? '#ef4444' : '#facc15', w: wd, casing: off ? 'rgba(239,68,68,0.25)' : 'rgba(250,204,21,0.25)', opacity: 0.95 }));
-      if (sel && !s.failOn) f.push(K.ln([a, b], { color: '#22d3ee', w: wd + 3, dash: 1, opacity: 0.8 }));
+    const links = U.linksInView(d.power, V, low ? 2500 : 0);
+    for (const l of links) {
+      const a = g.nodes[l.parent].xy, b = g.nodes[l.child].xy, off = S.PS.deadNodes.has(l.child), wd = 1.2 + Math.min(3.5, l.load / 2500);
+      f.push(K.ln([a, b], { color: off ? '#ef4444' : '#facc15', w: wd, casing: off ? 'rgba(239,68,68,0.25)' : 'rgba(250,204,21,0.22)', opacity: 0.95 }));
     }
-    // service drops to transformers
-    for (const t of d.tf) for (const b of t.blds) if (Math.hypot(b.xy[0] - t.xy[0], b.xy[1] - t.xy[1]) < 600) f.push(K.ln([t.xy, b.xy], { color: dead.has(t.id) ? '#7f1d1d' : '#22d3ee', w: 0.6, opacity: 0.35 }));
-    for (const t of d.tf) { const off = dead.has(t.id), sel = s.fail && s.fail.kind === 'tf' && s.fail.id === t.id; f.push(K.ext(K.sq(t.xy, 3.2), off ? '#7f1d1d' : sel ? '#22d3ee' : '#06b6d4', 3.4)); f.push(K.pt(t.xy, { r: 0, label: t.id + (t.id === d.pumpTf ? ' ⛲' : ''), dy: 1, lc: off ? '#fca5a5' : '#a5f3fc', ts: 10, z: 4 })); }
-    f.push(K.ext(K.sq(sub, 14), '#0e7490', 6), K.ext(K.sq([sub[0] - 6, sub[1] - 6], 2), '#e2e8f0', 13, 6), K.ext(K.sq([sub[0] + 6, sub[1] + 6], 2), '#e2e8f0', 13, 6), K.pt(sub, { r: 0, label: tr('subst'), dy: 1, lc: '#fde68a', ts: 11, z: 14 }));
-    // solar draft footprint
-    if (P.tab === 'sun') f.push(...P.solarFeats());
-    else f.push(...P.solarFeats(true));
+    if (s.fail && s.fail.kind === 'link' && !s.failOn) { const l = d.power.links.get(s.fail.node); if (l) f.push(K.ln([g.nodes[l.parent].xy, g.nodes[l.child].xy], { color: '#22d3ee', w: 6, dash: 1, opacity: 0.85 })); }
+    for (const sb of d.subs) { const off = s.failOn && s.fail && s.fail.kind === 'sub' && s.fail.id === sb.id; f.push(K.ext(K.sq(sb.xy, 14), off ? '#7f1d1d' : '#0e7490', 6), K.ext(K.sq([sb.xy[0] - 6, sb.xy[1] - 6], 2), '#e2e8f0', 13, 6), K.ext(K.sq([sb.xy[0] + 6, sb.xy[1] + 6], 2), '#e2e8f0', 13, 6), K.pt(sb.xy, { r: 0, label: tr('subst') + ' ' + sb.id, dy: 1, lc: off ? '#fca5a5' : '#fde68a', ts: 11, z: 14 })); }
+    f.push(...P.solarFeats(P.tab !== 'sun'));
     K.set('tool', f);
-    if (rest < 1) setTimeout(P.draw, 120);
-    // energy flow + lighting animation
-    const links = [...d.power.links.values()];
+    K.set('uheatE', s.heat && low ? U.heat((b) => (dead.has(b.tf) ? 0 : b.kw)) : []);
+    if (rest < 1) setTimeout(P.draw, 150);
+    const dl = links.length > 200 ? links.filter((l, i) => i % Math.ceil(links.length / 200) === 0) : links;
     K.animate('energy', (sec) => {
       const o = [];
-      for (let i = 0; i < links.length; i += Math.max(1, Math.floor(links.length / 140))) { const l = links[i]; if (S.PS.deadNodes.has(l.child)) continue; const a = g.nodes[l.parent].xy, b = g.nodes[l.child].xy, fr = (sec * 0.9 * 60 / Math.max(25, l.len) + i * 0.29) % 1; o.push(K.pt([a[0] + (b[0] - a[0]) * fr, a[1] + (b[1] - a[1]) * fr], { color: '#fef08a', r: 2.6, stroke: 'rgba(250,204,21,0.4)', sw: 3, z: 1 })); }
+      dl.forEach((l, i) => { if (S.PS.deadNodes.has(l.child)) return; const a = g.nodes[l.parent].xy, b = g.nodes[l.child].xy, fr = (sec * 0.9 * 60 / Math.max(25, l.len) + i * 0.29) % 1; o.push(K.pt([a[0] + (b[0] - a[0]) * fr, a[1] + (b[1] - a[1]) * fr], { color: '#fef08a', r: 2.4, stroke: 'rgba(250,204,21,0.4)', sw: 3, z: 1 })); });
       if (P.tab === 'light') o.push(...P.lightFeats(sec));
       return o;
     });
@@ -154,7 +166,7 @@
     const sav = month * (x.sc / 100 * x.tariff + (1 - x.sc / 100) * x.exp), capex = kW * 1000 * x.cost;
     return { kW, day, month, year, sav, capex, payback: sav > 0 ? capex / (sav * 12) : Infinity };
   };
-  P.bld = (key) => U.d && U.d.blds.find((b) => b.key === key);
+  P.bld = (key) => U.d && (U.refreshNew(), U.d.byKey.get(key));
   P.solarFeats = (installedOnly) => {
     const out = [], s = st(), list = (s.solar || []).slice();
     const dr = draftOf(); if (!installedOnly && dr.bid && !list.some((x) => x.bid === dr.bid && x.editing)) list.push(Object.assign({ draft: true }, dr));
@@ -190,13 +202,22 @@
   };
 
   /* ---------- smart lighting ---------- */
-  P.street = () => {   // the busiest-looking street through the district: longest run of edges with one name near the centre
-    if (P._st && P._st.d === U.d) return P._st.s; const d = U.d, g = d.g, by = new Map();
-    g.edges.forEach((e, i) => { if (!e.name) return; const m = [(g.nodes[e.a].xy[0] + g.nodes[e.b].xy[0]) / 2, (g.nodes[e.a].xy[1] + g.nodes[e.b].xy[1]) / 2]; if (Math.hypot(m[0] - d.c[0], m[1] - d.c[1]) > 900) return; const x = by.get(e.name) || by.set(e.name, { len: 0, ed: [] }).get(e.name); x.len += e.len; x.ed.push(i); });
-    let best = null; for (const [n, x] of by) if (!best || x.len > best.len) best = Object.assign({ name: n }, x);
-    if (!best) { const e = g.edges.slice().sort((a, b) => b.len - a.len)[0]; best = { name: '', len: e.len, ed: [g.edges.indexOf(e)] }; }
+  P.street = () => {   // the longest named street in the selected district (citywide: near the centre)
+    const d = U.d, sc = U.scope(), g = d.g, dist = sc.level === 'district' ? sc.district : sc.level === 'building' ? (d.byKey.get(sc.bkey) || {}).dist : null, key = (dist || 'city') + ':' + d._pk;
+    if (P._st && P._st.key === key && P._st.d === d) return P._st.s;
+    const x = dist && d.distById.get(dist), c = x ? x.c : [0, 0], R = x ? 1200 : 900, by = new Map();
+    g.edges.forEach((e, i) => { if (!e.name) return; const m = [(g.nodes[e.a].xy[0] + g.nodes[e.b].xy[0]) / 2, (g.nodes[e.a].xy[1] + g.nodes[e.b].xy[1]) / 2]; if (Math.hypot(m[0] - c[0], m[1] - c[1]) > R) return; const o = by.get(e.name) || by.set(e.name, { len: 0, ed: [] }).get(e.name); o.len += e.len; o.ed.push(i); });
+    let best = null; for (const [n, o] of by) if (!best || o.len > best.len) best = Object.assign({ name: n }, o);
+    if (!best) { let bi = 0, bl = Infinity; g.edges.forEach((e, i) => { const m = g.nodes[e.a].xy, dd = Math.hypot(m[0] - c[0], m[1] - c[1]); if (dd < bl) { bl = dd; bi = i; } }); best = { name: '', len: g.edges[bi].len, ed: [bi] }; }
     const segs = best.ed.map((i) => [g.nodes[g.edges[i].a].xy, g.nodes[g.edges[i].b].xy]);
-    const s = { name: best.name, len: best.len, segs }; P._st = { d: U.d, s }; return s;
+    const out = { name: best.name, len: best.len, segs }; P._st = { key, d, s: out }; P._lamps = null; return out;
+  };
+  P.cityLights = () => {   // citywide estimate: one lamp per 35 m of street, main roads at Traffic AI night flow, local streets 15 veh/h
+    const d = U.d, L = st().light; if (P._cl && P._cl.d === d) return P._cl.v(L);
+    let main = 0, local = 0; for (const e of d.g.edges) { if (/^(trunk|primary|secondary|motorway)/.test(e.cls || '')) main += e.len; else if (e.cls !== 'service') local += e.len; }
+    const M = Q.M, segs = M ? M.traffic.segs : [], night = segs.length ? segs.reduce((t, x) => t + x.load, 0) / segs.length * (Q.S.trafficMode === 'offpeak' ? 1 : 0.62) * 0.1 : 60;
+    const v = (L2) => { const occ = (a) => 1 - Math.exp(-a * 12 / 3600), nM = main / 35, nL = local / 35, conv = (nM + nL) * L2.w * L2.hours / 1000, smart = (nM * (L2.dim / 100 + (1 - L2.dim / 100) * occ(night)) + nL * (L2.dim / 100 + (1 - L2.dim / 100) * occ(15))) * L2.w * L2.hours / 1000; return { n: Math.round(nM + nL), conv, smart, saved: conv - smart, red: conv ? (conv - smart) / conv : 0, money: (conv - smart) * 30.4 * L2.tariff, night: Math.round(night) }; };
+    P._cl = { d, v }; return v(L);
   };
   P.trafficNight = () => {   // Traffic AI: off-peak load on the nearest modelled road segment × 0.25
     const s = P.street(), M = Q.M; if (!M || !s.segs.length) return null; const m = s.segs[Math.floor(s.segs.length / 2)][0];
@@ -286,28 +307,32 @@
   };
 
   /* ---------- panel ---------- */
-  const diagram = (S) => {   // substation → transformers ring; click a transformer to select it
-    const d = U.d, s = st(), n = d.tf.length, rd = G.matchMedia && G.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const diagram = (S) => {   // city: ring of substations; district/building: ring of its transformers around their substation
+    const d = U.d, s = st(), sc = U.scope(), rd = G.matchMedia && G.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const dist = sc.level === 'district' ? sc.district : sc.level === 'building' ? (d.byKey.get(sc.bkey) || {}).dist : null;
+    const nodes = dist ? d.tf.filter((t) => t.dist === dist).sort((a, b) => b.kw - a.kw).slice(0, 16).map((t) => ({ id: t.id, kind: 'tf', kw: t.kw, off: S.PS.dead.has(t.id), sel: s.fail && s.fail.kind === 'tf' && s.fail.id === t.id, pump: t.id === d.pumpTf }))
+      : d.subs.map((x, i) => { const tfs = d.tf.filter((t) => t.sub === i); return { id: x.id, kind: 'sub', kw: tfs.reduce((a, t) => a + t.kw, 0), off: tfs.length && tfs.every((t) => S.PS.dead.has(t.id)), part: tfs.some((t) => S.PS.dead.has(t.id)), sel: s.fail && s.fail.kind === 'sub' && s.fail.id === x.id }; });
+    const n = nodes.length || 1, mx = Math.max(1, ...nodes.map((x) => x.kw));
     let g = '';
-    d.tf.forEach((t, i) => {
-      const a = -Math.PI / 2 + (i / n) * Math.PI * 2, x = 220 + Math.cos(a) * 105, y = 85 + Math.sin(a) * 62, off = S.PS.dead.has(t.id), sel = s.fail && s.fail.kind === 'tf' && s.fail.id === t.id;
-      g += `<path d="M120 85 Q ${(120 + x) / 2} ${(85 + y) / 2 - 18} ${x} ${y}" fill="none" stroke="${off ? '#ef4444' : '#facc15'}" stroke-width="${1 + t.kw / 400}" ${off || rd ? '' : 'stroke-dasharray="4 7" class="wd-flow"'} opacity=".85"/>
-        <g class="wd-n" data-tf="${t.id}" tabindex="0" role="button" aria-label="${t.id}"><circle cx="${x}" cy="${y}" r="13" fill="${off ? '#450a0a' : sel ? '#155e75' : '#0b2a3a'}" stroke="${off ? '#ef4444' : sel ? '#22d3ee' : '#38bdf8'}" stroke-width="${sel ? 2.4 : 1.4}"/><text x="${x}" y="${y + 3}" text-anchor="middle" class="wd-t">${t.id}</text>${t.id === d.pumpTf ? `<text x="${x}" y="${y + 24}" text-anchor="middle" class="wd-s">⛲</text>` : ''}</g>`;
+    nodes.forEach((t, i) => {
+      const a = -Math.PI / 2 + (i / n) * Math.PI * 2, x = 220 + Math.cos(a) * 105, y = 85 + Math.sin(a) * 62, col = t.off ? '#ef4444' : t.part ? '#f97316' : '#facc15';
+      g += `<path d="M120 85 Q ${(120 + x) / 2} ${(85 + y) / 2 - 18} ${x} ${y}" fill="none" stroke="${col}" stroke-width="${1 + 3 * t.kw / mx}" ${t.off || rd ? '' : 'stroke-dasharray="4 7" class="wd-flow"'} opacity=".85"/>
+        <g class="wd-n" data-tf="${t.id}" data-kind="${t.kind}" tabindex="0" role="button" aria-label="${t.id}"><circle cx="${x}" cy="${y}" r="13" fill="${t.off ? '#450a0a' : t.sel ? '#155e75' : '#0b2a3a'}" stroke="${t.off ? '#ef4444' : t.sel ? '#22d3ee' : '#38bdf8'}" stroke-width="${t.sel ? 2.4 : 1.4}"/><text x="${x}" y="${y + 3}" text-anchor="middle" class="wd-t">${t.id}</text>${t.pump ? `<text x="${x}" y="${y + 24}" text-anchor="middle" class="wd-s">⛲</text>` : ''}</g>`;
     });
     return `<svg class="wd" viewBox="0 0 360 170" role="img" aria-label="${esc(tr('diag'))}"><rect width="360" height="170" rx="12" fill="#06101f"/>
       <g class="wd-n" data-tf="sub" tabindex="0" role="button" aria-label="${esc(tr('subst'))}"><rect x="76" y="66" width="44" height="38" rx="7" fill="#0e7490" stroke="#67e8f9"/><path d="M98 72 l-6 12 h8 l-6 12" stroke="#fef08a" stroke-width="2.2" fill="none"/></g>
-      <text x="98" y="118" text-anchor="middle" class="wd-s">${esc(tr('subst'))}</text>${g}
-      <text x="12" y="160" class="wd-s">${S.darkB.length ? '⚠ ' + Q.n(S.darkB.length) + ' / ' + Q.n(d.blds.length) : '✓ ' + Q.n(d.blds.length)}</text></svg>`;
+      <text x="98" y="118" text-anchor="middle" class="wd-s">${esc(dist ? U.dName(d.distById.get(dist)).slice(0, 16) : tr('subst') + ' ×' + d.subs.length)}</text>${g}
+      <text x="12" y="160" class="wd-s">${S.darkB.length ? '⚠ ' + Q.n(S.darkB.length) + ' / ' + Q.n(d.all.length) : '✓ ' + Q.n(d.all.length)}</text></svg>`;
   };
   const tabs = () => `<div class="xt-tabs" role="tablist">${['grid', 'sun', 'light', 'link'].map((k) => `<button role="tab" data-et="${k}" class="${P.tab === k ? 'on' : ''}" aria-selected="${P.tab === k}">${esc(tr('t_' + k))}</button>`).join('')}</div>`;
-  const selTxt = () => { const s = st(); if (!s.fail) return tr('noSel'); if (s.fail.kind === 'tf') return tr('selT', { id: s.fail.id }); const l = U.d.power.links.get(s.fail.node); return tr('selL', { n: (l && l.name) || '—' }); };
+  const selTxt = () => { const s = st(); if (!s.fail) return tr('noSel'); if (s.fail.kind === 'tf' || s.fail.kind === 'sub') return tr('selT', { id: s.fail.id }); const l = U.d.power.links.get(s.fail.node); return tr('selL', { n: (l && l.name) || '—' }); };
 
   Q.views.energy = {
     sub: null,
     form: () => {
       const s = st(), d = U.d;
-      const head = `<section class="xt-hero"><div class="xt-hero-t"><span class="xt-eye xt-eye-e">${esc(tr('hero'))}</span><p>${esc(tr('sub'))}</p></div><div class="xt-tags">${K.tag('demo', tr('demoNet'))}${d ? K.tag(d.kind === 'osm' ? 'ver' : 'demo', d.kind === 'osm' ? tr('osmB') : tr('demoB')) : ''}</div></section>${tabs()}`;
-      if (!d) return `<div class="xt xt-e">${head}<p class="xt-sm">${esc(tr('loading'))}</p></div>`;
+      const head = `<section class="xt-hero"><div class="xt-hero-t"><span class="xt-eye xt-eye-e">${esc(tr('hero'))}</span><p>${esc(tr('sub'))}</p></div><div class="xt-tags">${K.tag('demo', tr('demoNet'))}${d ? K.tag(d.kind === 'osm' ? 'ver' : 'demo', d.kind === 'osm' ? tr('osmB') : tr('demoB')) : ''}</div></section>${tabs()}${U.d && P.tab !== 'link' ? U.scopeBar() : ''}`;
+      if (!d) return `<div class="xt xt-e">${head}<p class="xt-sm">${esc(U.tr('loadingC'))}… <b id="uProg">${U.prog ? U.prog[0] + ' / ' + U.prog[1] : ''}</b></p></div>`;
       if (P.tab === 'grid') return `<div class="xt xt-e">${head}<div class="xt-diag" id="eDiag"></div>
         <section class="xt-card">
           ${K.slider('eRep', tr('repair'), s.repair, 1, 24, 1, s.repair + ' ' + tr('h'))}
@@ -355,9 +380,11 @@
       const s = st();
       if (Q.map && Q.map.setTheme && s.night) Q.map.setTheme('night');   // cinematic night while the module is open
       $$('[data-et]', el).forEach((b) => b.onclick = () => { P.tab = b.dataset.et; P.picking = false; P.sunPick = false; Q.refreshView(true); });
-      if (!U.d) { Promise.resolve(U.ensure()).then((d) => { if (!d) return; if (Q.S.view === 'energy') { Q.refreshView(true); U.fit(15.0, 58, -25); } }); return; }
+      if (!U.d) { Promise.resolve(U.ensure()).then((d) => { if (!d) return; if (Q.S.view === 'energy') { Q.refreshView(true); U.fitScope(); } }); return; }
       U.hideBuildings(true);
       if (!s.fail) s.fail = P.autoFail();
+      U.bindScope(el, () => { if (!s.failOn) s.fail = P.autoFail(); Q.save(); });
+      U.onMove(() => { if (Q.S.view === 'energy') P.draw(); });
       const sl = (id, obj, key, fmt, live) => { const i = $('#' + id, el); if (!i) return; i.oninput = () => { obj[key] = +i.value; K.sliderFill(i); $('#' + id + 'O', el).innerHTML = fmt(+i.value); if (live) P.live(); }; i.onchange = () => { Q.save(); Q.refreshView(P.tab === 'sun'); }; };
       sl('eRep', s, 'repair', (v) => v + ' ' + tr('h'), true); sl('eCrew', s, 'crew', (v) => v + ' ' + tr('kmh'), true);
       const x = draftOf(), b = x.bid && P.bld(x.bid), R = b ? P.roof(b) : null;
@@ -377,11 +404,11 @@
     },
     results: () => {
       if (!U.d) return '';
-      const s = st(), S = P.stats();
+      const s = st(), S = P.stats(), AN = P.tab === 'link' ? '' : P.analysis(S);
       setTimeout(() => { P.draw(); const dg = $('#eDiag'); if (dg) { dg.innerHTML = diagram(S); P.bindDiag(); } const sl = $('#eSel'); if (sl) sl.textContent = selTxt(); P.list(); }, 0);
-      if (P.tab === 'grid') return `<div class="xt xt-e"><section class="xt-card xt-res"><h4>${esc(s.failOn ? tr('failed') : tr('ok'))} ${K.tag('sim', tr('sim'))}</h4>
+      if (P.tab === 'grid') return `<div class="xt xt-e">${AN}<section class="xt-card xt-res"><h4>${esc(s.failOn ? tr('failed') : tr('ok'))} ${K.tag('sim', tr('sim'))}</h4>
         <div class="xt-stats">
-          ${K.stat(tr('noPow'), Q.n(S.darkB.length), '/ ' + Q.n(U.d.blds.length), S.darkB.length ? 'bad' : 'good')}
+          ${K.stat(tr('noPow'), Q.n(S.darkB.length), '/ ' + Q.n(U.d.all.length), S.darkB.length ? 'bad' : 'good')}
           ${K.stat(tr('served'), Q.pct(S.served, 1), '', S.served < 0.999 ? 'bad' : 'good')}
           ${K.stat(tr('affR'), Q.n(S.pop), esc(tr('est')), S.pop ? 'warm' : 'good')}
           ${K.stat(tr('ens'), Q.n(S.ens) + ' <em>' + esc(tr('kwh')) + '</em>', Q.n(S.kwCut) + ' ' + esc(tr('kw')), S.ens ? 'warm' : '')}
@@ -391,9 +418,9 @@
         <section class="xt-card"><h4>${esc(tr('gridStats'))} ${K.tag('demo', tr('demoNet'))}</h4>
           <div class="xt-kv"><span>${esc(tr('tfs'))}</span><b>${U.d.tf.length}</b></div><div class="xt-kv"><span>${esc(tr('feeders'))}</span><b>${Q.n(S.km, 1)} км</b></div></section></div>`;
       if (P.tab === 'sun') {
-        const x = draftOf(), b = x.bid && P.bld(x.bid); if (!b) return '';
+        const x = draftOf(), b = x.bid && P.bld(x.bid); if (!b) return `<div class="xt xt-e">${AN}</div>`;
         const R = P.roof(b), C = P.calc(Object.assign({}, x, { n: Math.min(x.n, R.max) }));
-        return `<div class="xt xt-e"><section class="xt-card xt-res"><h4>${esc(tr('kWp'))} ${K.tag('est', tr('est'))}</h4><div class="xt-stats">
+        return `<div class="xt xt-e">${AN}<section class="xt-card xt-res"><h4>${esc(tr('kWp'))} ${K.tag('est', tr('est'))}</h4><div class="xt-stats">
           ${K.stat(tr('kWp'), Q.n(C.kW, 1) + ' <em>kWp</em>', Math.min(x.n, R.max) + ' × ' + x.pw + ' W', 'cool')}
           ${K.stat(tr('day'), Q.n(C.day, 1) + ' <em>' + esc(tr('kwh')) + '</em>', '', 'warm')}
           ${K.stat(tr('month'), Q.n(C.month) + ' <em>' + esc(tr('kwh')) + '</em>', Q.n(C.year) + ' ' + esc(tr('kwh')) + ' / ' + esc(tr('year').toLowerCase()))}
@@ -405,39 +432,64 @@
       if (P.tab === 'light') {
         const C = P.lightCalc(), mx = Math.max(C.conv, 0.001);
         setTimeout(P.animSvg, 0);
-        return `<div class="xt xt-e"><section class="xt-card xt-res"><h4>${esc(tr('smart'))} ${K.tag('sim', tr('sim'))}</h4><div class="xt-stats">
+        const CL = P.cityLights();
+        return `<div class="xt xt-e">${AN}<section class="xt-card xt-res"><h4>${esc(tr('smart'))} ${K.tag('sim', tr('sim'))}</h4><p class="xt-sm">${esc(tr('streetL', { s: P.street().name || '—' }))}</p><div class="xt-stats">
           ${K.stat(tr('conv'), Q.n(C.conv, 1) + ' <em>' + esc(tr('perNight')) + '</em>', '', 'warm')}
           ${K.stat(tr('smart'), Q.n(C.smart, 1) + ' <em>' + esc(tr('perNight')) + '</em>', esc(tr('occ', { p: Q.pct(C.occ, 0) })), 'cool')}
           ${K.stat(tr('saved'), Q.n(C.saved * 30.4) + ' <em>' + esc(tr('kwh')) + '</em>', '/ ай', 'good')}
           ${K.stat(tr('savM2'), Q.kzt(C.money), esc(tr('est')), 'good')}
           ${K.stat(tr('red'), Q.pct(C.red, 0), Q.n(C.act) + ' ' + esc(tr('perH')), 'good')}
-        </div><div class="xt-hb"><div><span>${esc(tr('conv'))}</span><i><b style="width:100%;background:linear-gradient(90deg,#f59e0b,#f97316)"></b></i><em>${Q.n(C.conv, 0)}</em></div><div class="on"><span>${esc(tr('smart'))}</span><i><b style="width:${(C.smart / mx * 100).toFixed(1)}%"></b></i><em>${Q.n(C.smart, 0)}</em></div></div></section></div>`;
+        </div><div class="xt-hb"><div><span>${esc(tr('conv'))}</span><i><b style="width:100%;background:linear-gradient(90deg,#f59e0b,#f97316)"></b></i><em>${Q.n(C.conv, 0)}</em></div><div class="on"><span>${esc(tr('smart'))}</span><i><b style="width:${(C.smart / mx * 100).toFixed(1)}%"></b></i><em>${Q.n(C.smart, 0)}</em></div></div></section>
+          <section class="xt-card"><h4>${esc(tr('cityL'))} ${K.tag('est', tr('est'))}</h4><div class="xt-stats">
+            ${K.stat(tr('ln'), Q.n(CL.n), Q.n(CL.night) + ' ' + esc(tr('perH')), 'cool')}${K.stat(tr('conv'), Q.n(CL.conv) + ' <em>' + esc(tr('perNight')) + '</em>', '', 'warm')}
+            ${K.stat(tr('smart'), Q.n(CL.smart) + ' <em>' + esc(tr('perNight')) + '</em>', Q.pct(CL.red, 0), 'good')}${K.stat(tr('savM2'), Q.kzt(CL.money), esc(tr('est')), 'good')}</div></section></div>`;
       }
       return `<div class="xt xt-e">${U.linkHtml('energy')}</div>`;
     },
-    bindResults: (el) => { if (P.tab === 'link') U.linkBind(el, 'energy'); },
+    bindResults: (el) => { if (P.tab === 'link') U.linkBind(el, 'energy'); U.bindTop(el); },
     onMapClick: (e) => {
       if (!U.d) return false; const s = st(), xy = K.xy(e.lngLat), g = U.d.g;
-      if (P.tab === 'sun') {
-        const b = U.d.blds.find((x) => E.pip(xy, x.ring.map(K.xy))); if (!b) return P.sunPick;
+      if (P.tab === 'sun' && !P.picking) {
+        const b = U.bldAt(xy); if (!b) return P.sunPick;
+        if (P.roof(b).max < 5) { Q.notify(tr('unsuitable'), 'warn'); return true; }
         const x = draftOf(); if (x.edit) { const inst = s.solar.find((q) => q.id === x.edit); if (!inst || inst.bid !== b.key) x.edit = null; }
-        x.bid = b.key; P.sunPick = false; Q.save(); Q.refreshView(true); return true;
+        x.bid = b.key; U.setScope('building', b.key); P.sunPick = false; Q.save(); Q.refreshView(true); return true;
       }
-      if (P.tab === 'grid') {
-        const t = U.near(xy, U.d.tf, (q) => q.xy, 16); if (t) { s.fail = { kind: 'tf', id: t.id }; s.failOn = false; P.picking = false; Q.save(); Q.refreshView(true); return true; }
-        const mpp = Q.map && Q.map.mpp ? Q.map.mpp() : 2; let best = null, bd = (P.picking ? 30 : 12) * mpp;
-        for (const l of U.d.power.links.values()) { const d = U.distSeg(xy, g.nodes[l.parent].xy, g.nodes[l.child].xy); if (d < bd) { bd = d; best = l; } }
-        if (best) { s.fail = { kind: 'link', node: best.child }; s.failOn = false; P.picking = false; Q.save(); Q.refreshView(true); return true; }
-        return P.picking;
+      if (P.picking) {
+        const t = U.near(xy, U.d.tfi.near(xy, 600), (q) => q.xy, 16); if (t) { s.fail = { kind: 'tf', id: t.id }; s.failOn = false; P.picking = false; Q.save(); Q.refreshView(true); return true; }
+        const mpp = Q.map && Q.map.mpp ? Q.map.mpp() : 2; let best = null, bd = 30 * mpp;
+        for (const l of U.d.power.li.near(xy, Math.max(300, bd))) { const dd = U.distSeg(xy, g.nodes[l.parent].xy, g.nodes[l.child].xy); if (dd < bd) { bd = dd; best = l; } }
+        if (best) { s.fail = { kind: 'link', node: best.child }; s.failOn = false; P.picking = false; Q.save(); Q.refreshView(true); }
+        return true;
       }
+      if (U.pickScope(xy)) { if (!s.failOn) s.fail = P.autoFail(); Q.save(); Q.refreshView(true); return true; }
       return false;
     },
-    leave: () => { P.picking = false; P.sunPick = false; cancelAnimationFrame(slRaf); K.stop('energy'); K.set('tool', []); U.hideBuildings(false); if (Q.map && Q.map.setTheme) Q.map.setTheme(Q.S.theme); }
+    leave: () => { P.picking = false; P.sunPick = false; cancelAnimationFrame(slRaf); K.stop('energy'); K.set('tool', []); K.set('uheatE', []); U.hideBuildings(false); if (Q.map && Q.map.setTheme) Q.map.setTheme(Q.S.theme); }
+  };
+  P.analysis = (S) => {   // building · district · city: demand, solar and savings from the same per-building values
+    const s = st(), sc = U.scope(), list = U.scoped(sc), d = U.d, set = new Set(list.map((b) => b.key));
+    const kw = list.reduce((t, b) => t + b.kw, 0), kwh = list.reduce((t, b) => t + U.kwhOf(b), 0), dark = list.filter((b) => S.PS.dead.has(b.tf)).length, newN = list.filter((b) => b.src === 'new').length;
+    const sol = (s.solar || []).filter((x) => set.has(x.bid)).reduce((t, x) => { const b = P.bld(x.bid), n = b ? Math.min(x.n, P.roof(b).max) : x.n, C = P.calc(Object.assign({}, x, { n })); return { day: t.day + C.day, sav: t.sav + C.sav }; }, { day: 0, sav: 0 });
+    const CL = P.cityLights(), lightSave = sc.level === 'city' ? CL.saved : 0;
+    let body;
+    if (sc.level === 'building') {
+      const b = list[0]; if (!b) return `<section class="xt-card"><p class="xt-sm">${esc(U.tr('noBld'))}</p></section>`;
+      body = U.bldCard(b, `<div class="xt-kv"><span>${esc(tr('anKw'))}</span><b>${Q.n(b.kw, 1)} ${esc(tr('kw'))} · ${Q.n(U.kwhOf(b))} ${esc(tr('kwh'))}/тәу</b></div><div class="xt-kv"><span>${esc(tr('tfs'))}</span><b>${esc(b.tf)} · ${esc((d.subs[(d.tfById.get(b.tf) || {}).sub] || {}).id || '')}</b></div>${sol.day ? `<div class="xt-kv"><span>${esc(tr('anSolar'))}</span><b>${Q.n(sol.day, 1)} ${esc(tr('kwh'))}/тәу</b></div>` : `<p class="xt-sm">${esc(tr('anHint'))}</p>`}${S.PS.dead.has(b.tf) ? `<div class="xt-msg bad">${esc(tr('failed'))}</div>` : ''}`);
+    } else {
+      body = `<div class="xt-stats">${K.stat(tr('anKw'), kw > 5000 ? Q.n(kw / 1000, 1) + ' <em>' + esc(tr('mw')) + '</em>' : Q.n(kw) + ' <em>' + esc(tr('kw')) + '</em>', esc(U.tr('est')), 'warm')}${K.stat(tr('anKwh'), Q.n(kwh / 1000, 1) + ' <em>МВт·сағ</em>', Q.n(kwh * 30.4 / 1e6, 2) + ' ГВт·сағ / ай', 'cool')}
+        ${K.stat(tr('anSolar'), Q.n(sol.day, 1) + ' <em>' + esc(tr('kwh')) + '</em>', (s.solar || []).filter((x) => set.has(x.bid)).length + ' / тәу', sol.day ? 'good' : '')}${K.stat(tr('anNet'), Q.n(Math.max(0, kwh - sol.day) / 1000, 1) + ' <em>МВт·сағ</em>', '')}
+        ${K.stat(tr('anSave'), Q.kzt(sol.sav + (sc.level === 'city' ? CL.money : 0)), sc.level === 'city' ? esc(tr('cityL')) : '', 'good')}${K.stat(tr('anB'), Q.n(list.length), (dark ? '⚠ ' + Q.n(dark) + ' · ' : '') + (newN ? esc(U.tr('newB', { n: newN })) : ''), dark ? 'bad' : newN ? 'good' : '')}</div>
+        <div class="xt-sub"><h5>${esc(U.tr('byCat'))}</h5>${U.catBars(list, (b) => b.kw, (v) => Q.n(v) + ' ' + tr('kw'))}</div>
+        ${sc.level === 'city' ? `<div class="xt-sub"><h5>${esc(U.tr('byBank'))}</h5>${U.bankRows(list, (b) => b.kw, (v) => Q.n(v / 1000, 1) + ' ' + tr('mw'))}</div><div class="xt-sub"><h5>${esc(U.tr('topD'))}</h5>${U.topDistricts((b) => b.kw, (v) => Q.n(v / 1000, 1) + ' ' + tr('mw'))}</div><p class="xt-sm">${esc(tr('anLightsN', { n: Q.n(CL.n), p: Q.pct(CL.red, 0) }))} · ${esc(U.tr('checkSum'))}</p>` : ''}`;
+    }
+    const title = sc.level === 'building' ? U.tr('lv_building') : sc.level === 'district' ? U.dName(d.distById.get(sc.district)) : U.tr('lv_city');
+    return `<section class="xt-card xt-res"><h4>${esc(tr('an'))}: ${esc(title)} ${K.tag('est', U.tr('est'))}</h4>${body}</section>`;
   };
   P.live = () => { const r = $('#vres'); if (r) { r.innerHTML = Q.views.energy.results(); Q.views.energy.bindResults(r); } if (P.tab === 'sun') { const x = draftOf(), b = x.bid && P.bld(x.bid), rf = $('#eRoof'); if (b && rf) rf.innerHTML = P.svgRoof(b, x); } if (P.tab === 'light') { const h = $('#enLight'); if (h) { h.innerHTML = P.svgLight(); P.animSvg(); } } };
   P.fail = () => { const s = st(); if (!s.fail) s.fail = P.autoFail(); s.failOn = true; restoreT = 0; Q.save(); Q.notify(tr('nFail', { n: P.stats().darkB.length }), 'warn'); Q.refreshView(true); };
   P.restore = () => { const s = st(); s.failOn = false; restoreT = performance.now(); Q.save(); Q.notify(tr('nRestore'), 'ok'); Q.refreshView(true); };
-  P.bindDiag = () => { const dg = $('#eDiag'); if (!dg) return; $$('[data-tf]', dg).forEach((n) => n.onclick = () => { const s = st(); if (n.dataset.tf === 'sub') { const x = U.d.g.nodes[U.d.sub].xy; Q.map.flyTo({ center: Q.pad(K.ll(x), 16), zoom: 16, duration: 900 }); return; } s.fail = { kind: 'tf', id: n.dataset.tf }; s.failOn = false; Q.save(); Q.refreshView(true); }); };
+  P.bindDiag = () => { const dg = $('#eDiag'); if (!dg) return; $$('[data-tf]', dg).forEach((n) => n.onclick = () => { const s = st(); if (n.dataset.tf === 'sub' && !n.dataset.kind) { const x = U.d.subs[0].xy; Q.map.flyTo({ center: Q.pad(K.ll(x), 16), zoom: 16, duration: 900 }); return; } s.fail = { kind: n.dataset.kind === 'sub' ? 'sub' : 'tf', id: n.dataset.tf }; s.failOn = false; Q.save(); Q.refreshView(true); }); };
   P.list = () => {
     const h = $('#sList'); if (!h) return; const s = st();
     h.innerHTML = s.solar.length ? s.solar.map((q) => { const b = P.bld(q.bid), n = b ? Math.min(q.n, P.roof(b).max) : q.n, C = P.calc(Object.assign({}, q, { n })); return `<div class="xt-item${draftOf().edit === q.id ? ' on' : ''}"><span class="xt-dot" style="background:#3b82f6;color:#3b82f6"></span><span class="xt-item-t"><b>${esc((b && b.name) || q.bid)}</b><small>${n} × ${q.pw} W · ${Q.n(C.kW, 1)} kWp · ${Q.n(C.month)} kWh/ай · ${Q.kzt(C.sav)}/ай</small></span><button class="xt-btn sm" data-se="${esc(q.id)}">${esc(tr('edit'))}</button><button class="xt-btn sm dng" data-sd="${esc(q.id)}">${esc(tr('del'))}</button></div>`; }).join('') : `<p class="xt-sm">${esc(tr('none'))}</p>`;
@@ -449,7 +501,7 @@
     s.solar = s.solar.filter((q) => q.bid !== b.key).concat([{ id, bid: b.key, n, pw: x.pw, psh: x.psh, tariff: x.tariff, eff: x.eff, cost: x.cost, sc: x.sc, exp: x.exp }]);
     x.bid = null; Q.save(); Q.notify(tr('nInst', { n }), 'ok'); Q.refreshView(true);
   };
-  P.editSun = (id) => { const s = st(), q = s.solar.find((v) => v.id === id); if (!q) return; s.draft = Object.assign({}, q, { edit: id }); P.tab = 'sun'; Q.save(); Q.refreshView(true); const b = P.bld(q.bid); if (b && Q.map) Q.map.flyTo({ center: Q.pad(b.cll, 17.3), zoom: 17.3, pitch: 55, duration: 1000 }); };
+  P.editSun = (id) => { const s = st(), q = s.solar.find((v) => v.id === id); if (!q) return; s.draft = Object.assign({}, q, { edit: id }); P.tab = 'sun'; Q.save(); Q.refreshView(true); const b = P.bld(q.bid); if (b && Q.map) Q.map.flyTo({ center: Q.pad(E.toLL(b.xy[0], b.xy[1]), 17.3), zoom: 17.3, pitch: 55, duration: 1000 }); };
   P.saveSun = () => {
     const s = st(), x = draftOf();
     if (!x.edit) { Q.save(); Q.notify(tr('nSaved'), 'ok'); return; }

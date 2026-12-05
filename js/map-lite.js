@@ -176,9 +176,9 @@
     _ccw(r) { if (r._ccw !== undefined) return r._ccw; let a = 0; for (let i = 0; i < r.length - 1; i++) a += (r[i + 1][0] - r[i][0]) * (r[i + 1][1] + r[i][1]); return (r._ccw = a < 0); }
     _toolW(w) { return (w || 3) * Math.max(0.45, Math.min(2.2, Math.pow(2, this.v.zoom - 15))); }
     _drawToolFills(c) {   // flat polygons of the construction tools, under 3D objects
-      if (this.visible('uheat')) for (const f of this.data.uheat || []) if (f.t === 'pt') {   // consumption heatmap: radial blue blobs
+      for (const [hid, rgb, mid] of [['uheat', '103,232,249', '14,165,233'], ['uheatE', '253,230,138', '245,158,11']]) if (this.visible(hid)) for (const f of this.data[hid] || []) if (f.t === 'pt') {   // consumption heatmaps: radial blobs
         const p = this.proj(f.xy[0], f.xy[1], 0), r = Math.max(10, 90 * Math.pow(2, this.v.zoom - 15)) * (0.6 + 0.6 * (f.P.w || 0.5)), g = c.createRadialGradient(p[0], p[1], 0, p[0], p[1], r);
-        g.addColorStop(0, 'rgba(103,232,249,' + (0.25 + 0.45 * (f.P.w || 0.5)).toFixed(2) + ')'); g.addColorStop(0.5, 'rgba(14,165,233,0.22)'); g.addColorStop(1, 'rgba(8,47,73,0)');
+        g.addColorStop(0, 'rgba(' + rgb + ',' + (0.25 + 0.45 * (f.P.w || 0.5)).toFixed(2) + ')'); g.addColorStop(0.5, 'rgba(' + mid + ',0.22)'); g.addColorStop(1, 'rgba(8,20,40,0)');
         c.fillStyle = g; c.beginPath(); c.arc(p[0], p[1], r, 0, 7); c.fill();
       }
       for (const id of TOOLSETS) if (this.visible(id)) for (const f of this.data[id] || []) if (f.t === 'pg' && f.P.kind !== 'ext') {

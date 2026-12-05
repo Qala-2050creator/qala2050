@@ -5,6 +5,7 @@
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
 import fs from 'node:fs';
+import { tile as mvtTile } from '../fixtures/mvt-city.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require(execSync('npm root -g').toString().trim() + '/playwright');
 const [base = 'http://127.0.0.1:8765/', out = '/tmp/qala-utility', mlPath = '/home/claude/testlib/maplibre-gl-4.7.1-test.js'] = process.argv.slice(2);
@@ -24,19 +25,20 @@ async function idle(page) { await page.evaluate(() => new Promise((r) => { const
 async function livePage(vp, mobile) {
   const ctx = await browser.newContext({ viewport: vp, isMobile: !!mobile, hasTouch: !!mobile, reducedMotion: 'reduce' });
   const page = await ctx.newPage(); const errs = [];
-  page.on('pageerror', (e) => errs.push('PAGEERROR ' + e.message));
+  page.on('pageerror', (e) => { errs.push('PAGEERROR ' + e.message); if (process.env.DBG) console.log('STACK', e.stack); });
   page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource|ERR_|fonts\.g|AJAXError/i.test(m.text())) errs.push('CONSOLE ' + m.text()); });
   page.on('dialog', (d) => { errs.push('DIALOG ' + d.message()); d.dismiss(); });
   await page.route(/cdnjs\.cloudflare\.com|unpkg\.com|cdn\.jsdelivr\.net/, (r) => r.request().url().endsWith('.css') ? r.fulfill({ body: ML_CSS, contentType: 'text/css' }) : r.fulfill({ body: ML, contentType: 'text/javascript' }));
   await page.route(/tiles\.openfreemap\.org/, (r) => { const u = r.request().url(); if (/\/styles\//.test(u)) return r.fulfill({ body: STYLE, contentType: 'application/json' }); if (/\/planet$/.test(u)) return r.fulfill({ body: TILEJSON, contentType: 'application/json' }); return r.fulfill({ status: 200, body: Buffer.alloc(0), contentType: 'application/x-protobuf' }); });
   await page.route(/overpass|maps\.mail\.ru/, (r) => r.fulfill({ body: fixture, contentType: 'application/json' }));
   await page.route(/fonts\.googleapis|fonts\.gstatic|nominatim/, (r) => r.abort());
+  await page.route(/tiles\.openfreemap\.org\/planet\/[^/]+\/\d+\/\d+\/\d+\.pbf/, (r) => { const m = r.request().url().match(/(\d+)\/(\d+)\/(\d+)\.pbf/); return r.fulfill({ status: 200, body: mvtTile(+m[1], +m[2], +m[3]), contentType: 'application/x-protobuf' }); });
   return { page, errs };
 }
 async function litePage(vp, mobile) {
   const ctx = await browser.newContext({ viewport: vp, isMobile: !!mobile, hasTouch: !!mobile });
   const page = await ctx.newPage(); const errs = [];
-  page.on('pageerror', (e) => errs.push('PAGEERROR ' + e.message));
+  page.on('pageerror', (e) => { errs.push('PAGEERROR ' + e.message); if (process.env.DBG) console.log('STACK', e.stack); });
   page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource|ERR_/i.test(m.text())) errs.push('CONSOLE ' + m.text()); });
   page.on('dialog', (d) => { errs.push('DIALOG ' + d.message()); d.dismiss(); });
   await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
@@ -102,8 +104,9 @@ async function centre(page, ll, zoom) { await page.evaluate(([ll, z]) => { if (Q
 
   /* ---------- Energy AI ---------- */
   await page.click('#nav [data-v="energy"]'); await sleep(1500);
-  const e0 = await page.evaluate(() => ({ tf: Q.U.d.tf.length, feeders: Q.U.d.power.links.size, lit: (Q.map.data.tool || []).filter((f) => f.t === 'pg' && f.P.kind === 'ext' && /^#f/.test(f.P.color)).length, night: !Q.map.th || Q.map.th === Q.map.th, diag: document.querySelectorAll('#eDiag [data-tf]').length }));
-  ok('Energy: substation, transformers, feeders and illuminated buildings (night)', e0.tf >= 4 && e0.feeders > 3 && e0.lit > 20 && e0.diag === e0.tf + 1, JSON.stringify(e0));
+  await page.evaluate(() => Q.map.setView({ center: QEngine.toLL(0, 0), zoom: 15, pitch: 50, bearing: 0 })); await sleep(900);
+  const e0 = await page.evaluate(() => ({ tf: Q.U.d.tf.length, subs: Q.U.d.subs.length, feeders: Q.U.d.power.links.size, lit: (Q.map.data.tool || []).filter((f) => f.t === 'pg' && f.P.kind === 'ext' && /^#f/.test(f.P.color)).length, diag: document.querySelectorAll('#eDiag [data-tf]').length }));
+  ok('Energy: substations, transformers, feeders and illuminated buildings (night)', e0.tf >= 4 && e0.subs >= 2 && e0.feeders > 3 && e0.lit > 20 && e0.diag === e0.subs + 1, JSON.stringify(e0));
   await page.click('#eFail'); await sleep(900);
   const e1 = await page.evaluate(() => { const S = Q.EN.stats(); return { dark: S.darkB.length, served: S.served, pop: S.pop, ens: S.ens, hrs: S.hrs, darkF: (Q.map.data.tool || []).filter((f) => f.t === 'pg' && f.P.color === '#111827').length, red: (Q.map.data.tool || []).some((f) => f.t === 'ln' && f.P.color === '#ef4444'), kw: S.kwCut }; });
   ok('Energy: «Электр апатын модельдеу» — buildings go dark, lines turn red, stats update', e1.dark > 0 && e1.darkF === e1.dark && e1.red && e1.served < 1 && e1.pop > 0 && Math.abs(e1.ens - e1.kw * e1.hrs) < 1e-6, `${e1.dark} dark, ${(e1.served * 100).toFixed(1)}% served, ${Math.round(e1.ens)} kWh unserved, ${e1.hrs.toFixed(1)} h`);
@@ -112,12 +115,15 @@ async function centre(page, ll, zoom) { await page.evaluate(([ll, z]) => { if (Q
   await page.click('#eRestore'); await sleep(3200);
   ok('Energy: «Электр жүйесін қалпына келтіру» brings the light back', await page.evaluate(() => Q.EN.stats().darkB.length === 0 && !(Q.map.data.tool || []).some((f) => f.t === 'pg' && f.P.color === '#111827')));
   // transformer pick from the diagram
-  await page.click('#eDiag [data-tf="T2"]'); await sleep(400); await page.click('#eFail'); await sleep(600);
-  ok('Energy: a transformer picked in the diagram fails only its own buildings', await page.evaluate(() => { const S = Q.EN.stats(); const t = Q.U.d.tfById.get('T2'); return S.darkB.length === t.blds.length && S.darkB.every((b) => b.tf === 'T2'); }));
+  await page.evaluate(() => { Q.U.setScope('district', Q.U.d.districts[0].id); Q.refreshView(true); }); await sleep(700);
+  const tId = await page.evaluate(() => document.querySelector('#eDiag [data-kind="tf"]').dataset.tf);
+  await page.click(`#eDiag [data-tf="${tId}"]`); await sleep(400); await page.click('#eFail'); await sleep(600);
+  ok('Energy: a transformer picked in the district diagram fails only its own buildings', await page.evaluate((id) => { const S = Q.EN.stats(); const t = Q.U.d.tfById.get(id); return S.darkB.length === t.blds.length && S.darkB.every((b) => b.tf === id); }, tId), tId);
+  await page.evaluate(() => { Q.U.setScope('city'); Q.refreshView(true); }); await sleep(400);
   await page.click('#eRestore'); await sleep(500);
   // solar
   await page.click('[data-et="sun"]'); await sleep(500);
-  const bl = await page.evaluate(() => { const b = Q.U.d.blds.slice().sort((a, c) => c.area - a.area)[2]; return { ll: b.cll, key: b.key }; });
+  const bl = await page.evaluate(() => { const b = Q.U.d.blds.slice().sort((a, c) => c.area - a.area)[2]; return { ll: QEngine.toLL(b.xy[0], b.xy[1]), key: b.key }; });
   await centre(page, bl.ll, 17); await clickLL(page, bl.ll); await sleep(700);
   const s0 = await page.evaluate(() => ({ bid: Q.S.util.energy.draft.bid, max: Q.EN.roof(Q.EN.bld(Q.S.util.energy.draft.bid)).max, svg: document.querySelectorAll('#eRoof svg path[fill="url(#sPv)"]').length }));
   ok('Energy: building picked on the map → isometric roof preview with blue PV panels', s0.bid === bl.key && s0.svg === Math.min(24, s0.max), JSON.stringify(s0));
@@ -166,6 +172,74 @@ async function centre(page, ll, zoom) { await page.evaluate(([ll, z]) => { if (Q
   ok('No page errors (offline, desktop)', !errs.length, errs.slice(0, 3).join(' | '));
   await page.context().close();
 }
+
+/* ---------- citywide coverage (offline demo city: both banks) ---------- */
+async function citywide(page, tag) {
+  const info = await page.evaluate(() => { const d = Q.U.d; const byD = new Map(); d.all.forEach((b) => byD.set(b.dist, (byD.get(b.dist) || 0) + 1)); return { n: d.all.length, R: d.all.filter((b) => b.bank === 'R').length, L: d.all.filter((b) => b.bank === 'L').length, districts: d.districts.length, distR: d.districts.filter((x) => x.bank === 'R').length, distL: d.districts.filter((x) => x.bank === 'L').length, oneEach: [...byD.values()].reduce((a, b) => a + b, 0) === d.all.length, allSnapped: d.all.every((b) => b.node >= 0 && b.tf && d.tfById.has(b.tf)) }; });
+  ok(tag + ': every building on both banks is in the model, in exactly one district and on one transformer', info.R > 0 && info.L > 0 && info.distR > 0 && info.distL > 0 && info.oneEach && info.allSnapped, JSON.stringify(info));
+  // totals: city = Σ districts = Σ banks (no double counting)
+  const sums = await page.evaluate(() => { const d = Q.U.d, lp = Q.S.util.water.lpcd, w = Q.U.water(0, lp); const city = d.all.reduce((t, b) => t + Q.U.waterOf(b, lp), 0), dist = [...Q.U.distSum((b) => Q.U.waterOf(b, lp)).values()].reduce((a, b) => a + b, 0), kw = d.all.reduce((t, b) => t + b.kw, 0), kwD = [...Q.U.distSum((b) => b.kw).values()].reduce((a, b) => a + b, 0), tfKw = d.tf.reduce((t, x) => t + x.blds.reduce((a, b) => a + b.kw, 0), 0); return { city, dist, kw, kwD, tfKw, wDem: w.demand }; });
+  ok(tag + ': citywide water and power = sum of districts = sum over transformers', Math.abs(sums.city - sums.dist) < 1e-6 && Math.abs(sums.kw - sums.kwD) < 1e-6 && Math.abs(sums.kw - sums.tfKw) < 1e-6 && Math.abs(sums.city - sums.wDem) < 1e-6, `${Math.round(sums.city)} m³/day, ${Math.round(sums.kw)} kW`);
+  // three analysis levels in Water AI, left bank / right bank / centre
+  await page.evaluate(() => { Q.open('water'); Q.WT.tab = 'net'; Q.refreshView(true); }); await sleep(800);
+  for (const bank of ['L', 'R']) {
+    const id = await page.evaluate((bank) => { const x = Q.U.d.districts.filter((z) => z.bank === bank).sort((a, b) => b.blds.length - a.blds.length)[0]; return x.id; }, bank);
+    await page.click('#uLv [data-lv="district"]'); await sleep(400); await page.selectOption('#uDist', id); await sleep(1200);
+    const a = await page.evaluate((id) => { const txt = document.getElementById('vres').innerText, list = Q.U.scoped(), lp = Q.S.util.water.lpcd; return { txt: txt.slice(0, 90), ok: list.length > 0 && list.every((b) => b.dist === id), use: list.reduce((t, b) => t + Q.U.waterOf(b, lp), 0) }; }, id);
+    ok(`${tag}: Water AI district level on the ${bank === 'L' ? 'left' : 'right'} bank`, a.ok && a.use > 0 && /Талдау/.test(a.txt), `${a.txt.split('\n')[0]} · ${Math.round(a.use)} m³/day`);
+    await page.click('#wFail'); await sleep(1000);
+    const f = await page.evaluate((id) => { const S = Q.WT.stats(), s = Q.S.util.water, w = S.w, a = Q.U.treeAgg(w.t, w.con).get(s.pipe), by = {}; S.WS.affB.forEach((b) => { by[b.dist] = (by[b.dist] || 0) + 1; }); return { n: S.WS.affB.length, inD: S.WS.affB.every((b) => b.dist === id), lost: S.lostM3, pipe: s.pipe, agg: a, by, sc: Q.U.scope().district }; }, id);
+    ok(`${tag}: pipe failure inside the ${bank === 'L' ? 'left' : 'right'}-bank district only affects that district`, f.n > 0 && f.inD && f.lost > 0, JSON.stringify(f));
+    await page.click('#wFix'); await sleep(500);
+  }
+  // building level by clicking a building on each bank and in the centre
+  for (const [label, pick] of [['left bank', 'L'], ['right bank', 'R'], ['centre', 'C']]) {
+    const b = await page.evaluate((pick) => { const d = Q.U.d; const list = pick === 'C' ? d.all.slice().sort((a, c) => Math.hypot(a.xy[0], a.xy[1]) - Math.hypot(c.xy[0], c.xy[1])) : d.all.filter((x) => x.bank === pick && x.area > 150); const b = list[Math.floor(list.length / 3)]; return { key: b.key, ll: b.cll || QEngine.toLL(b.xy[0], b.xy[1]), cat: b.cat }; }, pick);
+    await page.evaluate((ll) => (Q.map.kind === 'live' ? Q.map.map.jumpTo({ center: ll, zoom: 17, pitch: 0, bearing: 0 }) : Q.map.setView({ center: ll, zoom: 17, pitch: 0, bearing: 0 })), b.ll); await sleep(700);
+    await clickLL(page, b.ll); await sleep(900);
+    const r = await page.evaluate(() => ({ sc: Q.U.scope(), txt: document.getElementById('vres').innerText.slice(0, 260) }));
+    ok(`${tag}: click a building (${label}) → building-level water use`, r.sc.level === 'building' && r.sc.bkey === b.key && /м³/.test(r.txt), r.txt.split('\n').slice(0, 3).join(' · '));
+  }
+  // camera-driven level of detail
+  // the camera is moved like a user would (move events), the module redraws what is in view
+  const lod = await page.evaluate(async () => { const set = (z, c) => Q.map.flyTo({ center: c, zoom: z, pitch: 0, bearing: 0, duration: 0 }); const d = Q.U.d; const L = d.all.filter((b) => b.bank === 'L'), R = d.all.filter((b) => b.bank === 'R'); const mid = (a) => a[Math.floor(a.length / 2)];
+    const wait = () => new Promise((r) => setTimeout(r, 900)); const snap = () => Object.assign({}, Q.WT.lod);
+    set(11.8, QEngine.toLL(0, 0)); await wait(); const far = snap();
+    const l = mid(L), r = mid(R); set(15.6, QEngine.toLL(l.xy[0], l.xy[1])); await wait(); const nearL = snap();
+    set(15.6, QEngine.toLL(r.xy[0], r.xy[1])); await wait(); const nearR = snap();
+    return { far, nearL, nearR }; });
+  ok(`${tag}: zooming out shows district choropleth + citywide heatmap; panning to either bank redraws its buildings`, lod.far.low && lod.far.dist >= 2 && lod.far.heat > 10 && !lod.nearL.low && lod.nearL.blds > 0 && lod.nearR.blds > 0, JSON.stringify(lod));
+  // Energy AI: blackout in a left-bank district, solar on a left-bank roof, lighting street of that district
+  await page.evaluate(() => { Q.open('energy'); Q.EN.tab = 'grid'; Q.refreshView(true); }); await sleep(900);
+  const idL = await page.evaluate(() => Q.U.d.districts.filter((z) => z.bank === 'L').sort((a, b) => b.blds.length - a.blds.length)[0].id);
+  await page.click('#uLv [data-lv="district"]'); await sleep(400); await page.selectOption('#uDist', idL); await sleep(1000);
+  await page.click('#eFail'); await sleep(900);
+  const bo = await page.evaluate((id) => { const S = Q.EN.stats(); return { n: S.darkB.length, inD: S.darkB.every((b) => b.dist === id), served: S.served }; }, idL);
+  ok(`${tag}: blackout in a left-bank district only darkens that district`, bo.n > 0 && bo.inD && bo.served < 1, JSON.stringify(bo));
+  await page.click('#eRestore'); await sleep(500);
+  await page.click('[data-et="sun"]'); await sleep(500);
+  const roof = await page.evaluate((id) => { const b = Q.U.d.all.filter((x) => x.dist === id && x.area > 250).sort((a, c) => c.area - a.area)[0]; return { key: b.key, ll: b.cll || QEngine.toLL(b.xy[0], b.xy[1]) }; }, idL);
+  await page.evaluate((ll) => (Q.map.kind === 'live' ? Q.map.map.jumpTo({ center: ll, zoom: 17.3, pitch: 0, bearing: 0 }) : Q.map.setView({ center: ll, zoom: 17.3, pitch: 0, bearing: 0 })), roof.ll); await sleep(700);
+  await clickLL(page, roof.ll); await sleep(800); await page.click('#sInst'); await sleep(700);
+  const so = await page.evaluate((key) => { const s = Q.S.util.energy; Q.U.setScope('city'); const html = Q.EN.analysis(Q.EN.stats()); return { inst: s.solar.some((x) => x.bid === key), html: /Күн өндірісі/.test(html), day: s.solar.filter((x) => x.bid === key).length }; }, roof.key);
+  ok(`${tag}: rooftop solar on a left-bank building is counted in the citywide solar production`, so.inst && so.html, JSON.stringify(so));
+  await page.evaluate((id) => { Q.U.setScope('district', id); Q.EN.tab = 'light'; Q.refreshView(true); }, idL); await sleep(900);
+  const li = await page.evaluate((id) => { const st = Q.EN.street(), d = Q.U.d, c = d.distById.get(id).c, m = st.segs[0][0]; return { name: st.name, near: Math.hypot(m[0] - c[0], m[1] - c[1]) < 2500, city: Q.EN.cityLights().n }; }, idL);
+  ok(`${tag}: smart lighting uses a street of the selected district and gives citywide totals`, li.near && li.city > 10, JSON.stringify(li));
+  // new construction is included automatically
+  const nb = await page.evaluate(() => { const before = Q.U.d.all.length, kw0 = Q.U.d.all.reduce((t, b) => t + b.kw, 0); const L = Q.U.d.all.find((b) => b.bank === 'L'); const ll = QEngine.toLL(L.xy[0] + 30, L.xy[1] + 30); Q.addProposal('apartment', ll); Q.U.refreshNew(); const b = Q.U.d.all.find((x) => x.src === 'new'); return { added: Q.U.d.all.length - before, bank: b && b.bank, pop: b && Math.round(b.pop), dkw: Q.U.d.all.reduce((t, x) => t + x.kw, 0) - kw0, water: b && Q.U.waterOf(b, 160) }; });
+  ok(`${tag}: a newly built apartment block joins water and energy totals on its bank`, nb.added === 1 && nb.bank === 'L' && nb.pop > 0 && nb.dkw > 0 && nb.water > 0, JSON.stringify(nb));
+  await page.evaluate(() => { Q.S.proposals = Q.S.proposals.filter((p) => p.type !== 'apartment'); Q.changed(true); Q.U.setScope('city'); Q.EN.tab = 'grid'; Q.save(); });
+}
+{
+  const { page, errs } = await litePage({ width: 1440, height: 900 });
+  await page.goto(base + '?intro=0'); await liteReady(page); await page.click('[data-o]').catch(() => {}); await sleep(400);
+  await page.evaluate(() => { Q.S.util = null; Q.open('water'); }); await sleep(2500);
+  await citywide(page, 'Offline city');
+  await page.screenshot({ path: out + '/citywide_offline.png' });
+  ok('No page errors (citywide offline)', !errs.length, errs.slice(0, 3).join(' | '));
+  await page.context().close();
+}
 /* ---------- mobile ---------- */
 {
   const { page, errs } = await litePage({ width: 390, height: 844 }, true);
@@ -186,9 +260,11 @@ async function centre(page, ll, zoom) { await page.evaluate(([ll, z]) => { if (Q
   await page.goto(base + '?intro=0'); await ready(page); await page.click('[data-o]').catch(() => {}); await sleep(1500); await idle(page);
   await page.evaluate(() => { Q.S.util = null; Q.save(); });
   await page.click('#nav [data-v="water"]'); await sleep(4000);
-  const d = await page.evaluate(() => Q.U.d && { kind: Q.U.d.kind, n: Q.U.d.blds.length, e: Q.U.d.g.edges.length });
-  ok('Live map: utility district built (OSM buildings when the fixture has enough, else demo)', d && d.n > 10 && d.e > 5, JSON.stringify(d));
+  const d = await page.evaluate(() => Q.U.d && { kind: Q.U.d.kind, cover: Q.U.d.cover, n: Q.U.d.base.length, e: Q.U.d.g.edges.length, R: Q.U.d.base.filter((b) => b.bank === 'R').length, L: Q.U.d.base.filter((b) => b.bank === 'L').length, dist: Q.U.d.districts.map((x) => x.name).join(','), cats: [...new Set(Q.U.d.base.map((b) => b.cat))].join(',') });
+  ok('Live map: the whole city is read from the map\'s vector tiles (both banks, named districts, categories)', d && d.cover === 'city' && d.n > 1500 && d.R > 300 && d.L > 300 && /Орталық/.test(d.dist) && /Сол жағалау/.test(d.dist) && /school/.test(d.cats) && /health/.test(d.cats), JSON.stringify(d));
   ok('Live map: heatmap layer and tool layers exist', await page.evaluate(() => !!Q.map.map.getLayer('q-uheat') && !!Q.map.map.getLayer('q-tool-ext')));
+  await citywide(page, 'Live city');
+  await page.evaluate(() => { Q.open('water'); Q.U.setScope('city'); Q.refreshView(true); }); await sleep(800);
   await page.click('#wFail'); await sleep(800); await page.click('#wUnder'); await sleep(2000); await idle(page);
   ok('Live map: underground view hides 3D buildings', await page.evaluate(() => Q.map.map.getLayoutProperty('q-3d', 'visibility') === 'none'));
   await page.screenshot({ path: out + '/water_live.png' });
