@@ -82,7 +82,7 @@ node tests/browser/route.mjs                         # routing on the offline ne
 node tests/browser/intro.mjs                         # intro overlay: first paint, timing, background loading, replay rules
 node tests/browser/housing-live.mjs <url> <out> <maplibre.js>   # modules, removed-module routing, Transport AI, housing, save/load, Pitch Mode on the live map (36 checks); serve the repo first, e.g. python3 -m http.server 8765
 node tests/browser/tools.mjs <url> <out> <maplibre.js>          # bridge, park and accessible-city tools: offline desktop + mobile and live map (46 checks)
-node tests/browser/utility.mjs <url> <out> <maplibre.js>        # Water AI and Energy AI, citywide (71 checks)
+node tests/browser/utility.mjs <url> <out> <maplibre.js>        # Water AI and Energy AI, citywide (72 checks)
 DENS=8 node tests/browser/utility-scale.mjs <url>              # citywide model at ~59 000 buildings (timing)
 ```
 Browser smoke and interaction tests used during development are described in `docs/TEST_REPORT.md`.

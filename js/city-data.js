@@ -49,10 +49,10 @@
     if (src.url) { try { const j = await (await fetch(src.url)).json(); return j.tiles && j.tiles[0]; } catch (e) { return null; } }
     return null;
   };
-  const WANT = new Set(['building', 'transportation', 'landuse', 'poi', 'place']);
+  const WANT = new Set(['building', 'transportation', 'landuse', 'poi', 'place', 'waterway']);
   const ROADS = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'minor', 'service']);
   C.load = async (template, bbox, onProgress) => {
-    const z = 14, tiles = C.tileList(bbox, z), raw = { blds: [], lines: [], landuse: [], poi: [], place: [] };
+    const z = 14, tiles = C.tileList(bbox, z), raw = { blds: [], lines: [], landuse: [], poi: [], place: [], river: [] };
     let done = 0, failed = 0;
     const one = async ([tz, tx, ty]) => {
       const url = template.replace('{z}', tz).replace('{x}', tx).replace('{y}', ty);
@@ -71,6 +71,8 @@
             for (const r of f.geom) if (r.length > 3 && areaOf(r) > 0) raw.landuse.push({ ring: r.map(ll), cls: f.props.class });
           } else if (name === 'poi' && f.type === 1) {
             for (const r of f.geom) if (inside(r[0])) raw.poi.push({ ll: ll(r[0]), cls: f.props.class, sub: f.props.subclass, name: f.props.name || '' });
+          } else if (name === 'waterway' && f.type === 2 && f.props.class === 'river') {   // river centre-lines, digitised in the direction of flow
+            for (const l of f.geom) for (let i = 1; i < l.length; i++) if (inside(l[i - 1]) || inside(l[i])) raw.river.push({ a: ll(l[i - 1]), b: ll(l[i]), name: f.props['name:kk'] || f.props.name || '' });
           } else if (name === 'place' && f.type === 1) {
             for (const r of f.geom) if (inside(r[0])) raw.place.push({ ll: ll(r[0]), cls: f.props.class, name: f.props['name:kk'] || f.props.name || f.props['name:latin'] || '' });
           }
@@ -114,6 +116,10 @@
       blds.push(o);
     }
     const places = raw.place.filter((p) => /suburb|quarter|neighbourhood|village|hamlet/.test(p.cls || '') && p.name).map((p) => ({ name: p.name, xy: E.toXY(p.ll[0], p.ll[1]), cls: p.cls }));
-    return { blds, lines: raw.lines, places };
+    // the main river = the named river with the longest mapped length (side channels and other rivers ignored)
+    const len = new Map(); (raw.river || []).forEach((s) => { if (!s.name) return; const a = E.toXY(s.a[0], s.a[1]), b = E.toXY(s.b[0], s.b[1]); s.xy = [a, b]; len.set(s.name, (len.get(s.name) || 0) + Math.hypot(b[0] - a[0], b[1] - a[1])); });
+    const main = [...len.entries()].sort((x, y) => y[1] - x[1])[0];
+    const riverSegs = main && main[1] > 3000 ? raw.river.filter((s) => s.name === main[0]).map((s) => s.xy) : [];
+    return { blds, lines: raw.lines, places, riverSegs, riverName: main ? main[0] : '' };
   };
 })(window);

@@ -35,7 +35,9 @@ export function tile(z, tx, ty, dens = 1) {   // dens > 1 packs dens² times mor
       if (k % 23 === 0) POI.push({ type: 1, props: { class: k % 2 ? 'school' : 'hospital', subclass: k % 2 ? 'school' : 'hospital', name: (k % 2 ? 'Мектеп ' : 'Емхана ') + k }, geom: [[[ (r[0][0] + r[2][0]) >> 1, (r[0][1] + r[2][1]) >> 1 ]]] });
     }
   });
+  // the river centre-line (waterway layer, digitised downstream = east → west), split into short pieces so every tile gets its part
+  const WW = []; for (let lon = 65.62; lon > 65.38; lon -= 0.004) { const a = P(lon, 44.8395 + 0.0015 * Math.sin(lon * 40)), b = P(lon - 0.004, 44.8395 + 0.0015 * Math.sin((lon - 0.004) * 40)); if (inT(a) || inT(b)) WW.push({ type: 2, props: { class: 'river', name: 'Сырдария' }, geom: [[a, b]] }); }
   const o = [];
-  for (const [name, feats] of [['building', B], ['transportation', T], ['landuse', L], ['poi', POI], ['place', PL]]) if (feats.length) enc.bytes(o, 3, layer(name, feats));
+  for (const [name, feats] of [['building', B], ['transportation', T], ['landuse', L], ['poi', POI], ['place', PL], ['waterway', WW]]) if (feats.length) enc.bytes(o, 3, layer(name, feats));
   return Buffer.from(o);
 }

@@ -6469,10 +6469,10 @@ way["highway"](${N});out body geom qt;
     if (src.url) { try { const j = await (await fetch(src.url)).json(); return j.tiles && j.tiles[0]; } catch (e) { return null; } }
     return null;
   };
-  const WANT = new Set(['building', 'transportation', 'landuse', 'poi', 'place']);
+  const WANT = new Set(['building', 'transportation', 'landuse', 'poi', 'place', 'waterway']);
   const ROADS = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'minor', 'service']);
   C.load = async (template, bbox, onProgress) => {
-    const z = 14, tiles = C.tileList(bbox, z), raw = { blds: [], lines: [], landuse: [], poi: [], place: [] };
+    const z = 14, tiles = C.tileList(bbox, z), raw = { blds: [], lines: [], landuse: [], poi: [], place: [], river: [] };
     let done = 0, failed = 0;
     const one = async ([tz, tx, ty]) => {
       const url = template.replace('{z}', tz).replace('{x}', tx).replace('{y}', ty);
@@ -6491,6 +6491,8 @@ way["highway"](${N});out body geom qt;
             for (const r of f.geom) if (r.length > 3 && areaOf(r) > 0) raw.landuse.push({ ring: r.map(ll), cls: f.props.class });
           } else if (name === 'poi' && f.type === 1) {
             for (const r of f.geom) if (inside(r[0])) raw.poi.push({ ll: ll(r[0]), cls: f.props.class, sub: f.props.subclass, name: f.props.name || '' });
+          } else if (name === 'waterway' && f.type === 2 && f.props.class === 'river') {   // river centre-lines, digitised in the direction of flow
+            for (const l of f.geom) for (let i = 1; i < l.length; i++) if (inside(l[i - 1]) || inside(l[i])) raw.river.push({ a: ll(l[i - 1]), b: ll(l[i]), name: f.props['name:kk'] || f.props.name || '' });
           } else if (name === 'place' && f.type === 1) {
             for (const r of f.geom) if (inside(r[0])) raw.place.push({ ll: ll(r[0]), cls: f.props.class, name: f.props['name:kk'] || f.props.name || f.props['name:latin'] || '' });
           }
@@ -6534,7 +6536,11 @@ way["highway"](${N});out body geom qt;
       blds.push(o);
     }
     const places = raw.place.filter((p) => /suburb|quarter|neighbourhood|village|hamlet/.test(p.cls || '') && p.name).map((p) => ({ name: p.name, xy: E.toXY(p.ll[0], p.ll[1]), cls: p.cls }));
-    return { blds, lines: raw.lines, places };
+    // the main river = the named river with the longest mapped length (side channels and other rivers ignored)
+    const len = new Map(); (raw.river || []).forEach((s) => { if (!s.name) return; const a = E.toXY(s.a[0], s.a[1]), b = E.toXY(s.b[0], s.b[1]); s.xy = [a, b]; len.set(s.name, (len.get(s.name) || 0) + Math.hypot(b[0] - a[0], b[1] - a[1])); });
+    const main = [...len.entries()].sort((x, y) => y[1] - x[1])[0];
+    const riverSegs = main && main[1] > 3000 ? raw.river.filter((s) => s.name === main[0]).map((s) => s.xy) : [];
+    return { blds, lines: raw.lines, places, riverSegs, riverName: main ? main[0] : '' };
   };
 })(window);
 
@@ -6711,7 +6717,20 @@ way["highway"](${N});out body geom qt;
     const rivers = (Q.D && Q.D.riverXY) || [], lenXY = (l) => l.reduce((t, q, i) => (i ? t + Math.hypot(q[0] - l[i - 1][0], q[1] - l[i - 1][1]) : 0), 0);
     d.river = rivers.length ? rivers.reduce((m, l) => (lenXY(l) > lenXY(m) ? l : m), rivers[0]) : null;
     const side = (p) => { if (!d.river) return 1; let bd = Infinity, s = 1; for (let i = 1; i < d.river.length; i++) { const a = d.river[i - 1], b = d.river[i], dd = U.distSeg(p, a, b); if (dd < bd) { bd = dd; s = Math.sign((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])) || 1; } } return s; };
-    const right = side([0, 0]); d.bankOf = (p) => (side(p) === right ? 'R' : 'L');
+    // with the river centre-line from the tiles (OSM waterways run downstream), the side of the nearest segment decides;
+    // at a vertex the summed normals of the segments meeting there decide (correct on both sides of a bend)
+    const segs = (raw.riverSegs || []).filter((s) => Math.hypot(s[1][0] - s[0][0], s[1][1] - s[0][1]) > 0.5);
+    const sideSegs = (p) => {
+      let bd = Infinity, bi = -1, bt = 0;
+      for (let i = 0; i < segs.length; i++) { const [a, b] = segs[i], vx = b[0] - a[0], vy = b[1] - a[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * vx + (p[1] - a[1]) * vy) / (vx * vx + vy * vy))), dd = Math.hypot(a[0] + vx * t - p[0], a[1] + vy * t - p[1]); if (dd < bd) { bd = dd; bi = i; bt = t; } }
+      const [a, b] = segs[bi], nrm = (s) => { const L = Math.hypot(s[1][0] - s[0][0], s[1][1] - s[0][1]); return [-(s[1][1] - s[0][1]) / L, (s[1][0] - s[0][0]) / L]; };
+      if (bt > 1e-6 && bt < 1 - 1e-6) return Math.sign((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])) || 1;
+      const v = bt <= 1e-6 ? a : b; let nx = 0, ny = 0; for (const s of segs) if (Math.hypot(s[0][0] - v[0], s[0][1] - v[1]) < 1 || Math.hypot(s[1][0] - v[0], s[1][1] - v[1]) < 1) { const n = nrm(s); nx += n[0]; ny += n[1]; }
+      return Math.sign((p[0] - v[0]) * nx + (p[1] - v[1]) * ny) || 1;
+    };
+    const sideOf = segs.length >= 5 ? sideSegs : side;
+    if (segs.length >= 5) d.riverSegs = segs;
+    const right = sideOf([0, 0]); d.bankOf = (p) => (sideOf(p) === right ? 'R' : 'L');
     // residents estimated from floor area, calibrated to the city population of the model
     for (const b of d.blds) { b.bank = d.bankOf(b.xy); b.raw = U.RES.has(b.cat) ? Math.min(b.cat === 'house' ? 9 : 1e9, b.area * b.levels * 0.8 / 28) : 0; }
     const rawSum = d.blds.reduce((t, b) => t + b.raw, 0), popTarget = (Q.M && Q.M.pop) || 316800;
@@ -6724,7 +6743,8 @@ way["highway"](${N});out body geom qt;
     if (seeds.length < 2) seeds = [];
     {
       const named = seeds.slice(), far = (b) => !named.some((x) => x.bank === b.bank && Math.hypot(x.xy[0] - b.xy[0], x.xy[1] - b.xy[1]) < 2500);
-      for (const bank of ['R', 'L']) { const pts = d.blds.filter((b) => b.bank === bank && far(b)).map((b) => ({ xy: b.xy, w: b.pop + b.area / 400 })); if (!pts.length) continue; const k = Math.max(1, Math.min(8, Math.round(pts.length / (d.kind === 'demo' ? 160 : 1500)))); kmeans(pts, k, 6).forEach((c, i) => seeds.push({ name: null, xy: c, bank, idx: i + 1 })); }
+      for (const bank of ['R', 'L']) { const pts = d.blds.filter((b) => b.bank === bank && far(b)).map((b) => ({ xy: b.xy, w: b.pop + b.area / 400 })); if (!pts.length) continue; const xs = pts.map((q) => q.xy[0]), ys = pts.map((q) => q.xy[1]), spread = (Math.max(...xs) - Math.min(...xs)) * (Math.max(...ys) - Math.min(...ys)) / 6.25e6;   // scattered settlements get their own zones (~2.5 km)
+        const k = Math.max(1, Math.min(8, Math.ceil(pts.length / 60), Math.max(Math.round(pts.length / (d.kind === 'demo' ? 160 : 1500)), Math.round(Math.sqrt(spread))))); kmeans(pts, k, 6).forEach((c, i) => seeds.push({ name: null, xy: c, bank, idx: i + 1 })); }
     }
     d.districts = seeds.map((s, i) => ({ id: 'D' + (i + 1), name: s.name, bank: s.bank, idx: s.idx || i + 1, xy: s.xy, blds: [] }));
     const assign = (b) => { let best = null, bd = Infinity; for (const x of d.districts) { const dd = Math.hypot(x.xy[0] - b.xy[0], x.xy[1] - b.xy[1]) + (x.bank === b.bank ? 0 : 1e7); if (dd < bd) { bd = dd; best = x; } } return best; };
@@ -6740,7 +6760,7 @@ way["highway"](${N});out body geom qt;
     for (const bank of ['R', 'L']) {
       const bb = d.blds.filter((b) => b.bank === bank); if (!bb.length) continue;
       let cx = 0, cy = 0, w = 0; bb.forEach((b) => { cx += b.xy[0] * (b.m3 + 0.1); cy += b.xy[1] * (b.m3 + 0.1); w += b.m3 + 0.1; }); const c = [cx / w, cy / w];
-      const cand = []; g.nodes.forEach((n, i) => { if (!g.adj[i].length || d.bankOf(n.xy) !== bank) return; const dr = d.river ? E.distPtLine(n.xy, d.river) : 0; if (!d.river || dr < 700) cand.push({ i, dr, dc: Math.hypot(n.xy[0] - c[0], n.xy[1] - c[1]) }); });
+      const cand = []; g.nodes.forEach((n, i) => { if (!g.adj[i].length || d.bankOf(n.xy) !== bank) return; const dr = d.riverSegs ? Math.min(...d.riverSegs.map((q) => U.distSeg(n.xy, q[0], q[1]))) : d.river ? E.distPtLine(n.xy, d.river) : 0; if (!(d.river || d.riverSegs) || dr < 700) cand.push({ i, dr, dc: Math.hypot(n.xy[0] - c[0], n.xy[1] - c[1]) }); });
       if (!cand.length) { pumps.push({ node: U.snap(g, c).node, bank }); continue; }
       cand.sort((a, b) => a.dc + a.dr - (b.dc + b.dr)); const p1 = cand[0]; pumps.push({ node: p1.i, bank });
       let p2 = null, far = 0; for (const x of cand) { const dd = Math.hypot(g.nodes[x.i].xy[0] - g.nodes[p1.i].xy[0], g.nodes[x.i].xy[1] - g.nodes[p1.i].xy[1]); if (dd > 2500 && x.dc < 6000 && dd > far && bb.length > 300) { far = dd; p2 = x; } }
@@ -6807,7 +6827,7 @@ way["highway"](${N});out body geom qt;
             if (tpl) {
               const res = await G.QCity.load(tpl, G.QData.BBOX, (a, b) => { U.prog = [a, b]; const el = document.getElementById('uProg'); if (el) el.textContent = a + ' / ' + b; });
               const p = G.QCity.process(res.raw);
-              if (p.blds.length >= 50) raw = { blds: p.blds, g: graphFromLines(p.lines), places: p.places, kind: 'osm', cover: 'city', tiles: res.tiles, failed: res.failed };
+              if (p.blds.length >= 50) raw = { blds: p.blds, g: graphFromLines(p.lines), places: p.places, riverSegs: p.riverSegs, kind: 'osm', cover: 'city', tiles: res.tiles, failed: res.failed };
             }
           } catch (e) { console.warn('city tiles', e); }
           if (!raw) { try { const ok = Q.H && Q.H._t && await Q.H._t.ensureData(); if (ok && Q.H.D) { const r = fromDistrict(Q.H.D); if (r.blds.length >= 20 && r.g.edges.length >= 20) raw = r; } } catch (e) { console.warn('district', e); } }

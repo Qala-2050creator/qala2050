@@ -262,6 +262,8 @@ async function citywide(page, tag) {
   await page.click('#nav [data-v="water"]'); await sleep(4000);
   const d = await page.evaluate(() => Q.U.d && { kind: Q.U.d.kind, cover: Q.U.d.cover, n: Q.U.d.base.length, e: Q.U.d.g.edges.length, R: Q.U.d.base.filter((b) => b.bank === 'R').length, L: Q.U.d.base.filter((b) => b.bank === 'L').length, dist: Q.U.d.districts.map((x) => x.name).join(','), cats: [...new Set(Q.U.d.base.map((b) => b.cat))].join(',') });
   ok('Live map: the whole city is read from the map\'s vector tiles (both banks, named districts, categories)', d && d.cover === 'city' && d.n > 1500 && d.R > 300 && d.L > 300 && /Орталық/.test(d.dist) && /Сол жағалау/.test(d.dist) && /school/.test(d.cats) && /health/.test(d.cats), JSON.stringify(d));
+  const rv = await page.evaluate(() => ({ segs: (Q.U.d.riverSegs || []).length, wrong: Q.U.d.all.filter((b) => { const ll = QEngine.toLL(b.xy[0], b.xy[1]); return (ll[1] > 44.842) !== (b.bank === 'R'); }).length }));
+  ok('Live map: banks come from the river centre-line in the tiles (every building on the correct side)', rv.segs > 20 && rv.wrong === 0, JSON.stringify(rv));
   ok('Live map: heatmap layer and tool layers exist', await page.evaluate(() => !!Q.map.map.getLayer('q-uheat') && !!Q.map.map.getLayer('q-tool-ext')));
   await citywide(page, 'Live city');
   await page.evaluate(() => { Q.open('water'); Q.U.setScope('city'); Q.refreshView(true); }); await sleep(800);
