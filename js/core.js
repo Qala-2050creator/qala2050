@@ -318,8 +318,8 @@
   Q.hideInfo = () => { const el = $('#info'); if (el) el.hidden = true; if (Q.map) Q.map.setData('sel', FC([])); };
 
   /* ---------------- shell rendering ---------------- */
-  Q.NAV = ['overview', 'city', 'build', 'traffic', 'disaster', 'bridge', 'park', 'access', 'budget', 'citizen', 'future', 'infra', 'biz', 'mayor', 'model', 'settings'];
-  Q.NAVG = [['ng_city', ['overview', 'city', 'infra', 'traffic', 'disaster']], ['ng_main', ['bridge', 'park', 'access']], ['ng_plan', ['build', 'budget', 'future', 'biz']], ['ng_comm', ['citizen', 'mayor']], ['ng_pres', ['model', 'settings']]];
+  Q.NAV = ['overview', 'city', 'build', 'traffic', 'disaster', 'bridge', 'park', 'access', 'water', 'energy', 'budget', 'citizen', 'future', 'infra', 'biz', 'mayor', 'model', 'settings'];
+  Q.NAVG = [['ng_city', ['overview', 'city', 'infra', 'traffic', 'disaster']], ['ng_main', ['bridge', 'park', 'access', 'water', 'energy']], ['ng_plan', ['build', 'budget', 'future', 'biz']], ['ng_comm', ['citizen', 'mayor']], ['ng_pres', ['model', 'settings']]];
   Q.renderShell = () => {
     document.documentElement.lang = Q.S.lang;
     $$('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });

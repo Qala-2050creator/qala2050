@@ -9,6 +9,8 @@
     disaster: s('<path d="M2 12c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M2 17c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M12 3v5"/><path d="M12 3l-2 2M12 3l2 2"/>'),
     budget: s('<rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20"/><path d="M16 15h2"/>'),
     citizen: s('<path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/>'),
+    water: s('<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/><path d="M9 15a3 3 0 0 0 3 3"/>'),
+    energy: s('<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>'),
     bridge: s('<path d="M2 17h20"/><path d="M6 17V6M18 17V6"/><path d="M6 7l-4 10M6 7l5 10M18 7l-5 10M18 7l4 10"/>'),
     park: s('<path d="M12 22v-6"/><path d="M8 16h8l-4-11z"/><path d="M4 22h16"/><circle cx="18.5" cy="7" r="2.5"/><path d="M18.5 9.5V14"/>'),
     access: s('<circle cx="11" cy="4" r="1.8"/><path d="M11 7v6h6l2 5"/><path d="M11 9h5"/><path d="M8.5 10.5a5.5 5.5 0 1 0 7.4 7.2"/>'),

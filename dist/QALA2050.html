@@ -465,15 +465,15 @@ body.h-on #info { width: 350px }
 @media (max-width: 350px) { .bt { display: none } }
 
 /* ===== «Негізгі құралдар»: Көпір салу · Саябақ жобалау · Қолжетімді қала (dark navy, cyan / emerald) ===== */
-#panel[data-v^="bridge"], #panel[data-v^="park"], #panel[data-v^="access"] {
+#panel[data-v^="bridge"], #panel[data-v^="park"], #panel[data-v^="access"], #panel[data-v^="water"], #panel[data-v^="energy"] {
   --xb: #07111f; --xb2: #0b1a2e; --xc: #0f2138; --xl: rgba(56, 189, 248, .16); --xl2: rgba(148, 163, 184, .18); --xi: #e6f1ff; --xm: #8ea4c2;
   --xcy: #22d3ee; --xem: #10b981; --xam: #f59e0b; --xro: #f43f5e;
   background: radial-gradient(120% 60% at 100% 0, rgba(34, 211, 238, .10), transparent 60%), radial-gradient(90% 50% at 0 100%, rgba(16, 185, 129, .09), transparent 60%), var(--xb);
   border-color: rgba(56, 189, 248, .25); color: var(--xi); box-shadow: 0 10px 40px rgba(2, 8, 20, .55), inset 0 1px 0 rgba(255, 255, 255, .04); color-scheme: dark
 }
-#panel[data-v^="bridge"] .ph, #panel[data-v^="park"] .ph, #panel[data-v^="access"] .ph { border-bottom-color: var(--xl) }
-#panel[data-v^="bridge"] .ph h2, #panel[data-v^="park"] .ph h2, #panel[data-v^="access"] .ph h2 { color: #fff; letter-spacing: .2px }
-#panel[data-v^="bridge"] .ph .x, #panel[data-v^="park"] .ph .x, #panel[data-v^="access"] .ph .x { background: var(--xc); color: var(--xi); border-color: var(--xl) }
+#panel[data-v^="bridge"] .ph, #panel[data-v^="park"] .ph, #panel[data-v^="access"] .ph, #panel[data-v^="water"] .ph, #panel[data-v^="energy"] .ph { border-bottom-color: var(--xl) }
+#panel[data-v^="bridge"] .ph h2, #panel[data-v^="park"] .ph h2, #panel[data-v^="access"] .ph h2, #panel[data-v^="water"] .ph h2, #panel[data-v^="energy"] .ph h2 { color: #fff; letter-spacing: .2px }
+#panel[data-v^="bridge"] .ph .x, #panel[data-v^="park"] .ph .x, #panel[data-v^="access"] .ph .x, #panel[data-v^="water"] .ph .x, #panel[data-v^="energy"] .ph .x { background: var(--xc); color: var(--xi); border-color: var(--xl) }
 .xt { display: flex; flex-direction: column; gap: 10px; padding-top: 8px; color: var(--xi); font-variant-numeric: tabular-nums }
 .xt h4 { margin: 0 0 8px; font-size: 13px; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; letter-spacing: .2px }
 .xt-sm { font-size: 12px; color: var(--xm); margin: 4px 0 6px; line-height: 1.45 }
@@ -572,6 +572,25 @@ details.xt-card > summary { font-size: 12.5px; color: var(--xi) }
 @keyframes axPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, .55) } 50% { box-shadow: 0 0 0 10px rgba(244, 63, 94, 0) } }
 @media (prefers-reduced-motion: reduce) { .ax-mk.bar .ax-pin { animation: none } }
 @media (max-width: 760px) { .xt-modes button span { font-size: 10px } }
+
+/* ===== Су AI / Энергия AI ===== */
+.xt-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; background: var(--xb2); border: 1px solid var(--xl2); border-radius: 12px; padding: 4px }
+.xt-tabs button { background: none; border: 0; color: var(--xm); font: 700 12px var(--font); padding: 7px 4px; border-radius: 9px; cursor: pointer; min-height: 34px }
+.xt-tabs button.on { color: #04121f; background: linear-gradient(135deg, #22d3ee, #38bdf8) }
+.xt-e .xt-tabs button.on { background: linear-gradient(135deg, #facc15, #10b981) }
+.xt-tabs button:focus-visible { outline: 2px solid var(--xcy); outline-offset: 2px }
+.xt-eye-w { background-image: linear-gradient(90deg, #22d3ee, #3b82f6) } .xt-eye-e { background-image: linear-gradient(90deg, #facc15, #10b981) }
+.xt-seg2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px }
+.xt-seg2 button { background: var(--xb2); border: 1px solid var(--xl2); color: var(--xm); border-radius: 10px; padding: 8px; font: 700 12.5px var(--font); cursor: pointer; min-height: 38px }
+.xt-seg2 button.on { color: #fff; border-color: #38bdf8; box-shadow: 0 0 0 3px rgba(56, 189, 248, .15), inset 0 0 18px rgba(56, 189, 248, .15) }
+.xt-btn.dngp { background: linear-gradient(135deg, #f43f5e, #f97316); color: #fff; box-shadow: 0 6px 18px rgba(244, 63, 94, .3) } .xt-btn.dngp:hover { color: #fff }
+.xt-gauge { height: 8px; border-radius: 9px; background: rgba(244, 63, 94, .35); overflow: hidden; margin-top: 10px } .xt-gauge i { display: block; height: 100%; background: linear-gradient(90deg, #22d3ee, #3b82f6); border-radius: 9px; transition: width .5s ease }
+.xt-gauge.e i { background: linear-gradient(90deg, #facc15, #10b981) }
+.wd { display: block; width: 100%; height: auto } .wd-t { font: 700 9px var(--font); fill: #e0f2fe } .wd-s { font: 600 8px var(--font); fill: #8ea4c2 }
+.wd-n, .wd-z { cursor: pointer } .wd-n:hover rect, .wd-n:hover circle, .wd-z:hover rect { filter: brightness(1.35) } .wd-n:focus-visible, .wd-z:focus-visible { outline: 2px solid #22d3ee }
+.wd-flow { animation: wdFlow 1.1s linear infinite } @keyframes wdFlow { to { stroke-dashoffset: -22 } }
+.xt-empty { min-height: 120px; display: grid; place-items: center; text-align: center; color: var(--xm); font-size: 12.5px; padding: 20px; background: radial-gradient(circle at 70% 20%, rgba(250, 204, 21, .14), transparent 60%), #0b1a2e }
+@media (prefers-reduced-motion: reduce) { .wd-flow { animation: none } .xt-gauge i { transition: none } }
 
 </style>
 <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAAI/klEQVR42l2Wy29kVxHGq87r3tu3X3a7X7ZnbI9nSCaZGZi8IAkKCggJFtmQFaz459iwQMoKKQIJAhIJgZCEJDPJPO0ZP9rudvft+z6vYmEnAc7iHFWpzk/1VW0+VBuvAQABEAAAIiIi0NcBAAAAXbzfZgAQAQEQgAAQ2HmefV2AFzxgAv7nEAD+P/3iw/mFQAhIAEAXZA4IBMC4AEDyDr+tJEAQ/9X+BfQCTUQXkjgQIdI3Gs/bYpwDMu+sdxYAiQMCIePAGFhDjAEiEn2rAPFcMhA5AMa45EIBMPAOEFEEAIBcIDIgh0Iw8jyIRBiRM7rIyjQhIi4lECCXQP58iuJiYN+IAuJBk8sQGSfvCJCsofO1eEfeIeOMIQNEJhhyEcai1W4r5cosmRxkp8eMceQc6GKTnLUvEQAiI++ZVGFnIGRE5G2dO+u8qZAxHkQAFKwMmuu7ot21VcWUQibFcAhR4JZzIlBrw9ZgGLY6Vbp0RiNjyBAYR7nxGiCS9yJohK01WxXWaa81Mi5a7Wj9quqt6eWCBS10Fje3XLJgeckCiVsD0eu44xPzyR01WPVJIsMQAZx3i70H1XIuuCDvuOxcdtYKFXZG23VypnXpqko1V7o3XwrHu7I/1GmuT09lp6Wu7trjEywLV5TGOt5q+kpzGXduXG3+5MX0w3smz4jIWd/qDX1d6jxDwTk2N4QKr73xs2R6ki1OQZv4yo3eq2+Y2dRbMumCKykHGzBehzSTkolG6LT2ZRXu7vjc6IMnYjx0yOTlTQY8Ozi1guH3rvc3torjI6srDuFo/PwrCHjw7w+kCHtvvNXY2qbxUCdlFAjyTK2tSiUYYNjrmrMFBDFXKuj3jDXoHVQGWrHf7GefP3TWD3/546ow5XQhNkcNi9nRAY/Xb4moe/jZhzJqrb3yY7ApEvOFDrfH0e442hwDMXJE2RkJ6VWMgnv0wbVLdHiCzrMXn/O6KN77ONgc9N7+QfuVK6FQ6R//Wd39QjABzvL2zitlvjTLZOXWy7K3Wh/OyIOeL4LVgY9CajR8Viw//aQ8ntvpHJ0T41W5PazKJWWO91f8g6f1gwOxNVz79Y9Iifm7n9Sf7jfb7Wp/33vXaHcYj1v14jRe3wo3v+MdC5657kUQDPpMcn1/kn98Dzjynd3g8rYYbzRefNYV1hzNWNSsHzx2B8dgHVcBbg0zZKe/ez/77V+9BzboBd2BKTKmAkGckzHV2TTfuyfiNW50sNIIhqP66Jic4cicbgfAxMvPQtzgAhVnZppBzdWl9WhzaJe5N3WFMCAyZ6kNZHn3oem145dulL8/qIqUB6PnTZ53br9KjsBaEcTY7FSzFJ0u88I5b5Ok8/PXy8/2i3/exX7sAlZ99BCtlVKayVGRpI3h0Phq+/YVr0Ty8aMwVhjFepYwU1FVMGaqoD/m3ZF1TI0GYmdUzKZy1IaoEQRhuDaIvn+7uP9UP9nXZwvfWsNWXy+L8uG+rXQxSe1saQOuCl/NEnVzm3/3irPOA/izhfeMnOPN9Rv52ZxUOx6PoksDkxXmwR5lmdjcUIOBTTPWCDBJ9OMDxzlqoEnikrnPMrE9Vv1Vd3BU64p7YbKy8/JONsnrT+4LW6NqIhmzOOPdG2+asmpf2mjduFYliZAcIEAW2uMjm+dQaHOWkFCy2zZp6dLcFCV43xitgjXy9Vs+CKpPv4xvXJt//lhcv1SepO7xkQwDEKo82BdBKMLeqFEa68FkqZ7npqwbz+8wIZcf3hVcykGnuL/Pw8iWdfPWtej1GwjC3XuUHleyFZj3PgrXN8Trr2aLJSZZNcnQgyNCAp1OqSzbz1wXy0d3edhKHtwx2qs4EqM17y0brzd+qPy9J86S3LrkBef9VvrxV+XMI+c0O6AwqqaiYUq0lTs7dfcPgx9cb+/2FwSYldBvu7NKNYLi+DG3JhKSO+1smobrW2Yy1SclEfnZvHg0Ycj0yT5eGrpFDsscOg1qCmwqGThKE8+4q4rw+a3oua3+Wy/YOJz95s9yclIs5lBmVKb5wWNU/dssbDbH21q75pVnxHjTkzeznEuOvS4wMHuPTVqFLzzHbu6YtXZ7LTZAFCpGjuVl5ZnsdbpJNb3zVN/Zcx/dqU4Oydkw5PXpU1tmAry2ui5mx43RlXJyGK+2y5NUjTZYv1t89ViudqjVav70+xiHOs0Db/zJFDlLl2Wj1/bW57WV6f2zf91TGHR319NhFxcnkYrsdF+XS44krC2DsFPOp8gDtTLOvnwU336BmjHf6NBXtr73MHz7h269h+TLd/6kHTdljQDx+tgGyswTYa1ZzgMVBDuXs6cThtTsrei9B9n0SAbK1hln3R0q5kFvvZg8QqOFFOXeXn1wGr70rH1yJG5trfziNWgGy9/8gR8motPEqjCzUx6GfjHjhEIpkCK6tqsPjpZ/+4s73rMnh8vJQ9VadfmUZMhl/7qvl1gtVXtQzid6MUWdkyn0w1OMWmu/eqN9c3v+zvv2g6/C8bqZn6lWM1zpoqllf9VZL2JVPrzvJk/1o39jnZhkXiTHQXuVlseWnGgNOGtfRtXUySHzVsQrrs5cXXvnwFVeOmRCn8zzd9+nyjGlRBDIVkyCz7/4HLOlS07ryVM7PaqP9k1e6HxpTRrEXcpmxuSyfxUABemSNYeie1nP97iuVdyzuvDlvK5N7+dvuq3R9N2/V//4CE1dCcWlAoY2L8DV+QKAwFvjjfW2IJ0yIWQQ2+WRM3mwcZNFXbM8Rjl4AaKOiFbq6X2fHjPyPOoBl95qz6W4siUb3fLuE/QGgMgTEgHDczY5A96Cq5BzJiIg7asFIWOdDbm67ault4UAxn219DxQK1uawBdnvpgyzpmM1coQa6j2PoNySZ7I07mnJSLAc5/MkEtUEXjt61NvDcqINYeyexlc7XSGyDiLhkjgbclEIMIuAQEieEcm99kZkmHNGGqNwJgQyCUywYRgTCByAA+29DohWwIKCFq8NRKtMbiadEbeIyLy/u1z4w3AedThKE21cHqJSIDg8wSqFJEBAiD72oPTud8kIECOXAEPQUY87vFwxdvc1xkDJMYB6T/t+FSVlBT29AAAAABJRU5ErkJggg=="><link rel="icon" type="image/png" sizes="16x16" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAACa0lEQVR42jXKy24TVxgA4P92zpxJ4okzdhQ7diFUKJEQAoS6QmULL9J366Jv0EW7YVV1VSQupVQ0saGO8Tj2xHM/5++q3/pDO3kWABAREVUBEAARAQAQEEERQMlYBFRVABQFQERVRSQ2VvX/S0zMYp0S1rutAhCLahBA1BDEHbBEvm3JGBIje4dASBqiwdAQo+Gb2adqvWIjEnwXHw61U9/U8eRM0nEIwY4m3dcM+z0eDaQt/HxxMPyGrSuuP3Ny9l2cpFVdp89f2CQlFns6FRdB3WIcq1c5v+dNFJLYjKeY5xyPHtWd7z94GgK7i2/tybD68LfWXu7fIUPa+mqZ7b98sn92evvr7+y9dE0pgylGCbM286Uy4ngsaQ+c+BIoL+T+qN3u8h9fufFJtVkRuX2IE4WgLvZlCZFhF9VFW98U/nLZ7Aoq6/Skj0d7bV4pIjFJPDk144FfZiQWA3ZfFu3nr93iRmOB6XHx52xzlcGd47DZBRCyB71ukzWrTfzkAp0Jm1vcOzD9xAxS71k6QJJqcwsi3lfkO8k/vZFtzq5Xz5ZAHLpWHcHdAY2OTNUPqkl6wUayn38Lq2ufzRhMQmzF7fHJWJm8qP3+ga4yWGVE1pdt/f5KP1zjetXO/2q2CwHiZj1vb7d2fW3PH6Y/vCzezrtX75ACGUFk8NVuedUsrnyxVkIBdxjyf6HZ7V4vvITdH2f5T78IO7JUXn6B4OvlPJRbCCUZS8kUzeQZStytPkLXUn9Aw9P2nxn4DgAAFUJA9KANsJHjc/UN8vAxuR5S1G4uURtk1qoCBQAEUNCgABAlcnQXQqdd+R/u60XTiMWiJAAAAABJRU5ErkJggg=="><meta property="og:title" content="Digi Qala">
@@ -958,7 +977,7 @@ el.addEventListener('animationend',function(e){if(e.target===el)end();});setTime
   });
 
   const X = {
-    en: { labName: "Urban Lab", ng_city: "City analysis", ng_main: "Core tools", nav_bridge: "Bridge builder", nav_park: "Park designer", nav_access: "Accessible city", ng_plan: "Planning tools", ng_comm: "Community", ng_pres: "Project", uiTheme: "Light / dark theme", profileT: "Profile", scLabel: "Scenario", collapseKpi: "City indicators",
+    en: { labName: "Urban Lab", ng_city: "City analysis", ng_main: "Core tools", nav_bridge: "Bridge builder", nav_park: "Park designer", nav_access: "Accessible city", nav_water: "Water AI", nav_energy: "Energy AI", ng_plan: "Planning tools", ng_comm: "Community", ng_pres: "Project", uiTheme: "Light / dark theme", profileT: "Profile", scLabel: "Scenario", collapseKpi: "City indicators",
       ovHead: "Test the city’s tomorrow today", ovText: "Digi Qala is a digital city lab for modelling changes in Kyzylorda on the map.", act1: "Add a project to the map", act1d: "Place a school, housing, park or road and see its modelled effect.", act2: "Analyse a city problem", act2d: "Find areas far from schools, clinics, parks and bus stops.", act3: "Start Pitch Mode", act3d: "A guided 2- or 3-minute demonstration for the jury.",
       snapTitle: "Today’s city snapshot", snapNote: "Values come from the Digi Qala calculation engine with the current scenario. They are model results, not official statistics.", snapSchool: "School accessibility", snapGreen: "Green space per person", snapTraffic: "Traffic load", snapBudget: "Scenario budget used", moreOv: "Your progress",
       sh_housing: "Housing", sh_education: "Education", sh_health: "Health", sh_green: "Green space & sport", sh_mobility: "Mobility", sh_energy: "Energy & water", sh_other: "Business & industry", shelf: "Project shelf", shelfHint: "Pick a project from the shelf, then click the map.",
@@ -972,7 +991,7 @@ el.addEventListener('animationend',function(e){if(e.target===el)end();});setTime
       brief: "Briefing note", briefQ: "Question", briefSrc: "Source", srcRule: "Rule-based logic", srcClaude: "Claude",
       arch_rep: "Reports", arch_data: "Data files", arch_map: "Map images", arch_method: "Methodology", fileDl: "Download",
       pitchTip: "← → steps · Space pause · Esc exit" },
-    kk: { labName: "Urban Lab", ng_city: "Қаланы талдау", ng_main: "Негізгі құралдар", nav_bridge: "Көпір салу", nav_park: "Саябақ жобалау", nav_access: "Қолжетімді қала", ng_plan: "Жоспарлау құралдары", ng_comm: "Қоғамдастық", ng_pres: "Жоба", uiTheme: "Ашық / қараңғы тақырып", profileT: "Профиль", scLabel: "Сценарий", collapseKpi: "Қала көрсеткіштері",
+    kk: { labName: "Urban Lab", ng_city: "Қаланы талдау", ng_main: "Негізгі құралдар", nav_bridge: "Көпір салу", nav_park: "Саябақ жобалау", nav_access: "Қолжетімді қала", nav_water: "Су шығыны", nav_energy: "Энергия", ng_plan: "Жоспарлау құралдары", ng_comm: "Қоғамдастық", ng_pres: "Жоба", uiTheme: "Ашық / қараңғы тақырып", profileT: "Профиль", scLabel: "Сценарий", collapseKpi: "Қала көрсеткіштері",
       ovHead: "Қаланың ертеңін бүгін сынап көр", ovText: "Digi Qala — Қызылордадағы өзгерістерді картада модельдеуге арналған цифрлық қала зертханасы.", act1: "Жобаны картаға қосу", act1d: "Мектеп, тұрғын үй, саябақ не жол қойып, модельдік әсерін көріңіз.", act2: "Қала мәселесін талдау", act2d: "Мектеп, емхана, саябақ пен аялдамадан алыс аудандарды табыңыз.", act3: "Питч режимін бастау", act3d: "Жюриге арналған 2 не 3 минуттық көрсетілім.",
       snapTitle: "Қаланың бүгінгі суреті", snapNote: "Мәндер ағымдағы сценарий бойынша Digi Qala есептеу қозғалтқышынан алынады. Бұл — модель нәтижесі, ресми статистика емес.", snapSchool: "Мектепке қолжетімділік", snapGreen: "Бір адамға жасыл аумақ", snapTraffic: "Көлік жүктемесі", snapBudget: "Сценарий бюджетінің жұмсалғаны", moreOv: "Сіздің жетістігіңіз",
       sh_housing: "Тұрғын үй", sh_education: "Білім", sh_health: "Денсаулық", sh_green: "Жасыл аймақ және спорт", sh_mobility: "Көлік", sh_energy: "Энергия және су", sh_other: "Бизнес және өндіріс", shelf: "Жобалар сөресі", shelfHint: "Сөреден жобаны таңдап, картаны басыңыз.",
@@ -986,7 +1005,7 @@ el.addEventListener('animationend',function(e){if(e.target===el)end();});setTime
       brief: "Брифинг жазбасы", briefQ: "Сұрақ", briefSrc: "Дереккөз", srcRule: "Ережелік логика", srcClaude: "Claude",
       arch_rep: "Есептер", arch_data: "Дерек файлдары", arch_map: "Карта суреттері", arch_method: "Әдістеме", fileDl: "Жүктеу",
       pitchTip: "← → қадамдар · Space кідірту · Esc шығу" },
-    ru: { labName: "Urban Lab", ng_city: "Анализ города", ng_main: "Основные инструменты", nav_bridge: "Строительство моста", nav_park: "Проект парка", nav_access: "Доступный город", ng_plan: "Инструменты планирования", ng_comm: "Сообщество", ng_pres: "Проект", uiTheme: "Светлая / тёмная тема", profileT: "Профиль", scLabel: "Сценарий", collapseKpi: "Показатели города",
+    ru: { labName: "Urban Lab", ng_city: "Анализ города", ng_main: "Основные инструменты", nav_bridge: "Строительство моста", nav_park: "Проект парка", nav_access: "Доступный город", nav_water: "Вода AI", nav_energy: "Энергия AI", ng_plan: "Инструменты планирования", ng_comm: "Сообщество", ng_pres: "Проект", uiTheme: "Светлая / тёмная тема", profileT: "Профиль", scLabel: "Сценарий", collapseKpi: "Показатели города",
       ovHead: "Проверьте завтрашний город уже сегодня", ovText: "Digi Qala — цифровая городская лаборатория для моделирования изменений в Кызылорде на карте.", act1: "Добавить проект на карту", act1d: "Поставьте школу, жильё, парк или дорогу и посмотрите модельный эффект.", act2: "Проанализировать проблему города", act2d: "Найдите районы далеко от школ, поликлиник, парков и остановок.", act3: "Начать питч-режим", act3d: "Демонстрация для жюри на 2 или 3 минуты.",
       snapTitle: "Город сегодня", snapNote: "Значения берутся из расчётного движка Digi Qala для текущего сценария. Это результаты модели, а не официальная статистика.", snapSchool: "Доступность школ", snapGreen: "Зелень на человека", snapTraffic: "Нагрузка трафика", snapBudget: "Использовано бюджета сценария", moreOv: "Ваш прогресс",
       sh_housing: "Жильё", sh_education: "Образование", sh_health: "Здоровье", sh_green: "Зелёные зоны и спорт", sh_mobility: "Транспорт", sh_energy: "Энергия и вода", sh_other: "Бизнес и производство", shelf: "Полка проектов", shelfHint: "Выберите проект на полке и нажмите на карту.",
@@ -1025,6 +1044,8 @@ el.addEventListener('animationend',function(e){if(e.target===el)end();});setTime
     disaster: s('<path d="M2 12c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M2 17c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M12 3v5"/><path d="M12 3l-2 2M12 3l2 2"/>'),
     budget: s('<rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20"/><path d="M16 15h2"/>'),
     citizen: s('<path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/>'),
+    water: s('<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/><path d="M9 15a3 3 0 0 0 3 3"/>'),
+    energy: s('<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>'),
     bridge: s('<path d="M2 17h20"/><path d="M6 17V6M18 17V6"/><path d="M6 7l-4 10M6 7l5 10M18 7l-5 10M18 7l4 10"/>'),
     park: s('<path d="M12 22v-6"/><path d="M8 16h8l-4-11z"/><path d="M4 22h16"/><circle cx="18.5" cy="7" r="2.5"/><path d="M18.5 9.5V14"/>'),
     access: s('<circle cx="11" cy="4" r="1.8"/><path d="M11 7v6h6l2 5"/><path d="M11 9h5"/><path d="M8.5 10.5a5.5 5.5 0 1 0 7.4 7.2"/>'),
@@ -1727,7 +1748,7 @@ way["waterway"="river"](${b});out geom qt;`;
  * Same adapter API as LiveMap so every module works in both modes. */
 (function (G) {
   'use strict';
-  const TOOLSETS = ['deco', 'tool', 'toolfx'], LIVE_ONLY = new Set(['vehicles', 'toolfx']);
+  const TOOLSETS = ['deco', 'tool', 'toolfx'], HEATSET = 'uheat', LIVE_ONLY = new Set(['vehicles', 'toolfx']);
   const E = G.QEngine, RAD = Math.PI / 180, MPP0 = 156543.03 * Math.cos(E.LAT0 * RAD);
   const THEMES = {
     night: { casing: '#1b2a44', bg: '#070f1d', grid: 'rgba(80,120,180,0.06)', water: '#0f3357', waterEdge: '#1d5a8c', park: '#0f3b2c', road: { trunk: '#3b5378', primary: '#33496b', secondary: '#2a3d5c', tertiary: '#233450' }, wallA: [36, 52, 80], roof: [92, 122, 170], text: '#c9d6ea', halo: '#070f1d' },
@@ -1870,7 +1891,7 @@ way["waterway"="river"](${b});out geom qt;`;
       this._drawToolFills(c);
       if (this.visible('buildings') && this.bld) for (const o of this.bld) if (onScreen(o.c)) items.push({ ring: o.ring, c: o.c, h: o.h, base: 0, col: this._bcol(o), dpt: depth(o.c), o });
       for (const id of ['future', 'proposals', 'sel']) if (this.visible(id)) for (const f of this.data[id] || []) if (f.t === 'pg') items.push({ ring: f.ring, c: f.c, h: (f.P.height || 3) - (f.P.base || 0), base: f.P.base || 0, col: f.P.color, alpha: f.P.opacity || (id === 'future' ? 0.72 : 0.96), glow: id !== 'future', outline: f.P.outline, dpt: depth(f.c) - (id === 'sel' ? 1 : 0), id });
-      for (const id of TOOLSETS) if (this.visible(id)) for (const f of this.data[id] || []) if (f.t === 'pg' && f.P.kind === 'ext' && onScreen(f.c)) items.push({ ring: f.ring, c: f.c, h: (f.P.height || 3) - (f.P.base || 0), base: f.P.base || 0, col: f.P.color, alpha: 0.97, dpt: depth(f.c) - 0.5, id });
+      for (const id of TOOLSETS) if (this.visible(id)) for (const f of this.data[id] || []) if (f.t === 'pg' && f.P.kind === 'ext' && onScreen(f.c)) items.push({ ring: f.ring, c: f.c, h: (f.P.height || 3) - (f.P.base || 0), base: f.P.base || 0, col: f.P.color, alpha: 0.97, dpt: depth(f.c) - 0.5 - (f.P.top ? 1e9 : 0), id });
       items.sort((a, b2) => b2.dpt - a.dpt);
       const flat = this.v.pitch < 3 || s < 0.05;
       for (const it of items) this._extrude(c, it, flat);
@@ -1900,6 +1921,11 @@ way["waterway"="river"](${b});out geom qt;`;
     _ccw(r) { if (r._ccw !== undefined) return r._ccw; let a = 0; for (let i = 0; i < r.length - 1; i++) a += (r[i + 1][0] - r[i][0]) * (r[i + 1][1] + r[i][1]); return (r._ccw = a < 0); }
     _toolW(w) { return (w || 3) * Math.max(0.45, Math.min(2.2, Math.pow(2, this.v.zoom - 15))); }
     _drawToolFills(c) {   // flat polygons of the construction tools, under 3D objects
+      if (this.visible('uheat')) for (const f of this.data.uheat || []) if (f.t === 'pt') {   // consumption heatmap: radial blue blobs
+        const p = this.proj(f.xy[0], f.xy[1], 0), r = Math.max(10, 90 * Math.pow(2, this.v.zoom - 15)) * (0.6 + 0.6 * (f.P.w || 0.5)), g = c.createRadialGradient(p[0], p[1], 0, p[0], p[1], r);
+        g.addColorStop(0, 'rgba(103,232,249,' + (0.25 + 0.45 * (f.P.w || 0.5)).toFixed(2) + ')'); g.addColorStop(0.5, 'rgba(14,165,233,0.22)'); g.addColorStop(1, 'rgba(8,47,73,0)');
+        c.fillStyle = g; c.beginPath(); c.arc(p[0], p[1], r, 0, 7); c.fill();
+      }
       for (const id of TOOLSETS) if (this.visible(id)) for (const f of this.data[id] || []) if (f.t === 'pg' && f.P.kind !== 'ext') {
         c.globalAlpha = f.P.opacity !== undefined ? f.P.opacity : 0.6; c.fillStyle = f.P.color || '#22c55e'; c.beginPath(); this._poly(c, f.ring, 0); c.fill();
         if (f.P.outline) { c.globalAlpha = 1; c.strokeStyle = f.P.outline; c.lineWidth = 1.5; c.stroke(); }
@@ -2111,9 +2137,12 @@ way["waterway"="river"](${b});out geom qt;`;
         m.addLayer({ id: 'q-' + id + '-lbl', type: 'symbol', source: id, filter: ['all', isPt, ['has', 'label']], layout: { 'text-field': ['get', 'label'], 'text-font': font, 'text-size': ['coalesce', ['get', 'ts'], 12], 'text-offset': ['case', ['has', 'dy'], ['literal', [0, -1.6]], ['literal', [0, 0]]], 'text-allow-overlap': true, 'text-ignore-placement': true }, paint: { 'text-color': ['coalesce', ['get', 'lc'], '#ffffff'], 'text-halo-color': ['coalesce', ['get', 'halo'], 'rgba(8,19,34,0.85)'], 'text-halo-width': 1.4 } });
         return ['fill', 'ext', 'case', 'line', 'dash', 'pt', 'lbl'].map((k) => 'q-' + id + '-' + k);
       };
-      ['deco', 'tool', 'toolfx'].forEach(src);
+      ['deco', 'tool', 'toolfx', 'uheat'].forEach(src);
+      // utility heatmap (Су AI consumption): weight per point in property w (0…1)
+      m.addLayer({ id: 'q-uheat', type: 'heatmap', source: 'uheat', paint: { 'heatmap-weight': ['coalesce', ['get', 'w'], 0.5], 'heatmap-intensity': ['interpolate', ['linear'], ['zoom'], 11, 0.8, 16, 1.6], 'heatmap-radius': ['interpolate', ['linear'], ['zoom'], 11, 14, 14, 34, 17, 90], 'heatmap-opacity': 0.72,
+        'heatmap-color': ['interpolate', ['linear'], ['heatmap-density'], 0, 'rgba(8,47,73,0)', 0.15, 'rgba(14,116,144,0.45)', 0.35, '#0ea5e9', 0.6, '#38bdf8', 0.8, '#67e8f9', 1, '#ecfeff'] } }, 'q-3d');
       const toolIds = { deco: toolSet('deco'), tool: toolSet('tool'), toolfx: toolSet('toolfx') };
-      this.ids = Object.assign(toolIds, { route: ['q-route-short', 'q-route-case', 'q-route', 'q-route-acc', 'q-route-pt', 'q-route-lbl'], heat: ['q-heat'], flood: ['q-flood'], traffic: ['q-traffic'], gaps: ['q-gaps'], buildings: ['q-3d'], future: ['q-future'], proposals: ['q-proposals', 'q-proposals-lbl'], sel: ['q-sel'], trees: ['q-trees'], fac: ['q-fac', 'q-fac-lbl'], citizen: ['q-citizen'], landmarks: ['q-landmarks', 'q-landmarks-lbl'], measure: ['q-measure-l', 'q-measure-p'], vehicles: ['q-vehicles'] });
+      this.ids = Object.assign(toolIds, { uheat: ['q-uheat'], route: ['q-route-short', 'q-route-case', 'q-route', 'q-route-acc', 'q-route-pt', 'q-route-lbl'], heat: ['q-heat'], flood: ['q-flood'], traffic: ['q-traffic'], gaps: ['q-gaps'], buildings: ['q-3d'], future: ['q-future'], proposals: ['q-proposals', 'q-proposals-lbl'], sel: ['q-sel'], trees: ['q-trees'], fac: ['q-fac', 'q-fac-lbl'], citizen: ['q-citizen'], landmarks: ['q-landmarks', 'q-landmarks-lbl'], measure: ['q-measure-l', 'q-measure-p'], vehicles: ['q-vehicles'] });
       // remember original paint for day/night switching
       for (const l of st.layers) {
         if (l.id.startsWith('q-')) continue; const p = l.paint || {};
@@ -2534,8 +2563,8 @@ way["waterway"="river"](${b});out geom qt;`;
   Q.hideInfo = () => { const el = $('#info'); if (el) el.hidden = true; if (Q.map) Q.map.setData('sel', FC([])); };
 
   /* ---------------- shell rendering ---------------- */
-  Q.NAV = ['overview', 'city', 'build', 'traffic', 'disaster', 'bridge', 'park', 'access', 'budget', 'citizen', 'future', 'infra', 'biz', 'mayor', 'model', 'settings'];
-  Q.NAVG = [['ng_city', ['overview', 'city', 'infra', 'traffic', 'disaster']], ['ng_main', ['bridge', 'park', 'access']], ['ng_plan', ['build', 'budget', 'future', 'biz']], ['ng_comm', ['citizen', 'mayor']], ['ng_pres', ['model', 'settings']]];
+  Q.NAV = ['overview', 'city', 'build', 'traffic', 'disaster', 'bridge', 'park', 'access', 'water', 'energy', 'budget', 'citizen', 'future', 'infra', 'biz', 'mayor', 'model', 'settings'];
+  Q.NAVG = [['ng_city', ['overview', 'city', 'infra', 'traffic', 'disaster']], ['ng_main', ['bridge', 'park', 'access', 'water', 'energy']], ['ng_plan', ['build', 'budget', 'future', 'biz']], ['ng_comm', ['citizen', 'mayor']], ['ng_pres', ['model', 'settings']]];
   Q.renderShell = () => {
     document.documentElement.lang = Q.S.lang;
     $$('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
@@ -5520,7 +5549,7 @@ way["highway"](${N});out body geom qt;
   const Q = G.Q, E = G.QEngine, K = Q.TK, esc = Q.esc, $ = Q.$, $$ = Q.$$;
   const DICT = {
     kk: {
-      srcBld: 'OSM ғимараттары бойынша бағалау (аудан × қабат × 0,8 / 28 м²)', sub: 'Саябақ жобалап, оның құнын, суды, көлеңкені және тұрғындарға қолжетімділігін бірден есептеңіз',
+      waterAI: 'Су AI суару: дәстүрлі → тамшылату (тәулігіне)', srcBld: 'OSM ғимараттары бойынша бағалау (аудан × қабат × 0,8 / 28 м²)', sub: 'Саябақ жобалап, оның құнын, суды, көлеңкені және тұрғындарға қолжетімділігін бірден есептеңіз',
       hero: 'Жасыл аймақ конструкторы', live: 'Тірі алдын ала көрініс',
       area: 'Аумағы', trees: 'Ағаштар', benches: 'Орындықтар', paths: 'Жаяу жүргінші жолдары', fountains: 'Субұрқақтар', play: 'Балалар алаңдары', sport: 'Спорт нысандары', lights: 'Шамдар',
       flowers: 'Гүлзарлар', bike: 'Велосипед жолы', sport0: 'жоқ', sport1: 'баскетбол', sport2: 'баскетбол + футбол', sport3: 'баскетбол + футбол + воркаут',
@@ -5540,7 +5569,7 @@ way["highway"](${N});out body geom qt;
       lg_path: 'жол', lg_bike: 'веложол', lg_play: 'балалар', lg_sport: 'спорт', lg_water: 'су'
     },
     ru: {
-      srcBld: 'оценка по зданиям OSM (площадь × этажи × 0,8 / 28 м²)', sub: 'Спроектируйте парк и сразу получите стоимость, полив, тень и доступность для жителей',
+      waterAI: 'Полив по Вода AI: обычный → капельный (в сутки)', srcBld: 'оценка по зданиям OSM (площадь × этажи × 0,8 / 28 м²)', sub: 'Спроектируйте парк и сразу получите стоимость, полив, тень и доступность для жителей',
       hero: 'Конструктор зелёной зоны', live: 'Живой предпросмотр',
       area: 'Площадь', trees: 'Деревья', benches: 'Скамейки', paths: 'Пешеходные дорожки', fountains: 'Фонтаны', play: 'Детские площадки', sport: 'Спортивные объекты', lights: 'Фонари',
       flowers: 'Клумбы', bike: 'Велодорожка', sport0: 'нет', sport1: 'баскетбол', sport2: 'баскетбол + футбол', sport3: 'баскетбол + футбол + воркаут',
@@ -5560,7 +5589,7 @@ way["highway"](${N});out body geom qt;
       lg_path: 'дорожка', lg_bike: 'велодорожка', lg_play: 'дети', lg_sport: 'спорт', lg_water: 'вода'
     },
     en: {
-      srcBld: 'estimate from OSM buildings (area × floors × 0.8 / 28 m²)', sub: 'Design a park and instantly see its cost, irrigation, shade and how many residents it serves',
+      waterAI: 'Water AI irrigation: conventional → drip (per day)', srcBld: 'estimate from OSM buildings (area × floors × 0.8 / 28 m²)', sub: 'Design a park and instantly see its cost, irrigation, shade and how many residents it serves',
       hero: 'Green space designer', live: 'Live preview',
       area: 'Area', trees: 'Trees', benches: 'Benches', paths: 'Walking paths', fountains: 'Fountains', play: 'Playgrounds', sport: 'Sports facilities', lights: 'Streetlights',
       flowers: 'Flower beds', bike: 'Bike path', sport0: 'none', sport1: 'basketball', sport2: 'basketball + football', sport3: 'basketball + football + workout',
@@ -5856,6 +5885,7 @@ way["highway"](${N});out body geom qt;
         ${K.stat(tr('access'), R.acc ? Q.n(R.acc.n) : '—', R.acc ? esc(tr('residents', { r: R.acc.R })) + (R.acc.src === 'bld' ? '<br>' + esc(tr('srcBld')) : '') + (R.acc.nNew > 0 ? '<br>' + esc(tr('newRes', { n: Q.n(R.acc.nNew) })) : '') : esc(tr('noSpot')), R.acc && R.acc.n > 0 ? 'good' : '')}
         ${K.stat(tr('shade'), Q.pct(R.shade, 0), esc(tr('shadeN')), R.shade > 0.3 ? 'good' : '')}
       </div>
+      ${Q.waterIrr ? (() => { const w = Q.waterIrr(c); return w ? `<div class="xt-kv"><span>${esc(tr('waterAI'))}</span><b>${Q.n(w.spr, 1)} → ${Q.n(w.drip, 1)} м³</b></div>` : ''; })() : ''}
       <div class="xt-sub"><h5>${esc(tr('conflicts'))}</h5>${chkH}</div>
       <div class="xt-sub"><h5>${esc(tr('breakdown'))} ${K.tag('est', tr('est'))}</h5><div class="xt-hb">${R.items.filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<div><span>${esc(tr('i_' + k))}</span><i><b style="width:${(v / mx * 100).toFixed(1)}%"></b></i><em>${Q.kzt(v)}</em></div>`).join('')}</div></div>`;
   };
@@ -6377,6 +6407,1016 @@ way["highway"](${N});out body geom qt;
     },
     leave: () => { AX.picking = null; K.stop('access'); K.set('tool', []); mk.forEach((m) => m.remove()); mk = []; if (Q.map && Q.map.setTheme) Q.map.setTheme(Q.S.theme); }
   };
+})(window);
+
+</script><script>
+/* js/tools-utility.js */
+/* Digi Qala — shared utility district for «Су AI» and «Энергия AI».
+ * Building footprints and streets are real (OSM district on the live map; demo buildings offline). The water and
+ * electricity networks on top of them are SYNTHETIC demonstration networks laid along the streets — not real
+ * critical-infrastructure data. Everything is deterministic: the same data gives the same network and numbers.
+ *  - Water: a pump station (river intake) and a water tower feed a branched network = shortest-path tree over streets.
+ *  - Power: a substation feeds transformers (farthest-point sampling of buildings) through feeder lines along streets.
+ *  - Shared state Q.S.util: failures, backup power, solar roofs, lighting settings; the pump is powered by a transformer. */
+(function (G) {
+  'use strict';
+  const Q = G.Q, E = G.QEngine, K = Q.TK;
+  const U = Q.U = { d: null, status: 'idle' };
+  const CARS = new Set(['trunk', 'trunk_link', 'primary', 'primary_link', 'secondary', 'secondary_link', 'tertiary', 'tertiary_link', 'residential', 'unclassified', 'living_street', 'service', 'road']);
+  const DEF = { water: { pipe: null, failOn: false, hours: 6, leak: 25, nb: 0, lpcd: 160, pop: 0, lpcdCity: 0, save: 10, season: 'summer', growth: 2.0, years: 10, tariff: 125, method: 'drip', perTree: 26, irrSeason: 'summer', under: false, heat: true },
+    energy: { fail: null, failOn: false, repair: 3, crew: 25, backup: false, solar: [], sel: null, draft: null, light: { n: 60, w: 100, hours: 11, dim: 30, act: 120, tariff: 32, fromT: true }, night: true } };
+  U.st = () => {
+    let s = Q.S.util; if (!s || typeof s !== 'object') s = Q.S.util = {};
+    for (const k of ['water', 'energy']) { if (!s[k] || typeof s[k] !== 'object') s[k] = {}; for (const f in DEF[k]) if (s[k][f] === undefined) s[k][f] = JSON.parse(JSON.stringify(DEF[k][f])); }
+    if (!s.energy.light || typeof s.energy.light !== 'object') s.energy.light = Object.assign({}, DEF.energy.light);
+    for (const f in DEF.energy.light) if (s.energy.light[f] === undefined) s.energy.light[f] = DEF.energy.light[f];
+    if (!Array.isArray(s.energy.solar)) s.energy.solar = [];
+    return s;
+  };
+  U.DEF = DEF;
+
+  /* ---------- district: buildings + street graph ---------- */
+  const hash = (t) => { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967296; };
+  const residentsOf = (b) => b.res ? b.area * Math.max(1, b.levels) * 0.8 / 28 : 0;
+  function graphFrom(nodes, edges) {
+    // keep the largest connected component
+    const adj = nodes.map(() => []); edges.forEach((e, i) => { adj[e.a].push(i); adj[e.b].push(i); });
+    const comp = new Int32Array(nodes.length).fill(-1); let best = -1, bestN = 0, k = 0;
+    for (let i = 0; i < nodes.length; i++) { if (comp[i] >= 0 || !adj[i].length) continue; let n = 0; const st = [i]; comp[i] = k; while (st.length) { const x = st.pop(); n++; for (const ei of adj[x]) { const e = edges[ei], y = e.a === x ? e.b : e.a; if (comp[y] < 0) { comp[y] = k; st.push(y); } } } if (n > bestN) { bestN = n; best = k; } k++; }
+    const map = new Int32Array(nodes.length).fill(-1), N = [], Ed = [];
+    nodes.forEach((n, i) => { if (comp[i] === best) { map[i] = N.length; N.push(n); } });
+    edges.forEach((e) => { if (map[e.a] >= 0 && map[e.b] >= 0 && map[e.a] !== map[e.b]) Ed.push(Object.assign({}, e, { a: map[e.a], b: map[e.b] })); });
+    const A = N.map(() => []); Ed.forEach((e, i) => { A[e.a].push(i); A[e.b].push(i); });
+    const cell = 150, grid = new Map(); N.forEach((n, i) => { const key = Math.floor(n.xy[0] / cell) + ':' + Math.floor(n.xy[1] / cell); (grid.get(key) || grid.set(key, []).get(key)).push(i); });
+    return { nodes: N, edges: Ed, adj: A, grid, cell };
+  }
+  U.snap = (g, xy, maxD) => {
+    const R = Math.ceil((maxD || 300) / g.cell), gx = Math.floor(xy[0] / g.cell), gy = Math.floor(xy[1] / g.cell); let b = -1, bd = Infinity;
+    for (let dx = -R; dx <= R; dx++) for (let dy = -R; dy <= R; dy++) { const a = g.grid.get((gx + dx) + ':' + (gy + dy)); if (a) for (const i of a) { const d = Math.hypot(g.nodes[i].xy[0] - xy[0], g.nodes[i].xy[1] - xy[1]); if (d < bd) { bd = d; b = i; } } }
+    return bd <= (maxD || 300) ? { node: b, d: bd } : { node: -1, d: bd };
+  };
+  function fromOSM(HD) {
+    const C = G.QConfig, bb = C.district.bbox, pad = 0.004, inB = (ll) => ll[0] > bb[0] - pad && ll[0] < bb[2] + pad && ll[1] > bb[1] - pad && ll[1] < bb[3] + pad;
+    const blds = [];
+    for (const b of HD.buildings.values()) {
+      const ring = b.ll && b.ll[0]; if (!ring || ring.length < 4) continue; const cll = G.QGeo.toLL(b.c); if (!inB(cll)) continue;
+      if (b.kind === 'construction' || b.area < 25) continue;
+      const res = !!b.res || ((b.kind === 'yes' || b.kind === 'house') && b.area < 400 && (b.levels || 1) <= 3);
+      blds.push({ id: b.id || b.osm, ring, cll, xy: E.toXY(cll[0], cll[1]), h: b.h || 5, levels: b.levels || Math.max(1, Math.round((b.h || 5) / 3.2)), area: b.area, res, kind: b.kind, name: b.name || b.addr || '' });
+    }
+    const nodes = [], ids = new Map(), edges = [];
+    const node = (key, ll) => { let i = ids.get(key); if (i === undefined) { i = nodes.length; ids.set(key, i); nodes.push({ ll, xy: E.toXY(ll[0], ll[1]) }); } return i; };
+    for (const r of HD.roads.values()) {
+      if (!CARS.has(r.cls) || !r.ll || r.ll.length < 2 || !r.ll.some(inB)) continue;
+      for (let k = 1; k < r.ll.length; k++) { const a = node(r.nodes ? 'n' + r.nodes[k - 1] : r.id + k + 'a', r.ll[k - 1]), b = node(r.nodes ? 'n' + r.nodes[k] : r.id + k + 'b', r.ll[k]); if (a === b) continue; edges.push({ a, b, len: Math.hypot(nodes[a].xy[0] - nodes[b].xy[0], nodes[a].xy[1] - nodes[b].xy[1]), name: r.name || '', cls: r.cls }); }
+    }
+    return { blds, g: graphFrom(nodes, edges), kind: 'osm', snapD: 220 };
+  }
+  function fromDemo(D) {
+    const all = (D.buildings || []).filter((b) => b.ring && b.ring.length > 3);
+    // densest 1.6 km area of demo buildings
+    let best = null; for (const b of all) { if (hash(b.id) > 0.25) continue; let n = 0; for (const o of all) if (Math.abs(o.cxy[0] - b.cxy[0]) < 900 && Math.abs(o.cxy[1] - b.cxy[1]) < 900) n++; if (!best || n > best.n) best = { n, c: b.cxy }; }
+    const c = best ? best.c : [0, 0];
+    const blds = all.filter((b) => Math.hypot(b.cxy[0] - c[0], b.cxy[1] - c[1]) < 1300).slice(0, 420).map((b) => ({ id: b.id, ring: b.ring, cll: E.toLL(b.cxy[0], b.cxy[1]), xy: b.cxy, h: b.h, levels: b.levels || 2, area: b.area, res: b.cat === 'house' || b.cat === 'apartments', kind: b.cat, name: '' }));
+    const net = G.QRoute.build(D), seen = new Set(), edges = [];
+    for (const a of net.arcs) { if (a.connector) continue; const k = Math.min(a.from, a.to) + '-' + Math.max(a.from, a.to); if (seen.has(k)) continue; seen.add(k); edges.push({ a: a.from, b: a.to, len: a.len, name: a.name || '', cls: a.cls }); }
+    const nodes = net.nodes.map((n) => ({ ll: n.ll, xy: n.xy }));
+    // keep the street graph near the area (+1.5 km)
+    const keep = nodes.map((n) => Math.hypot(n.xy[0] - c[0], n.xy[1] - c[1]) < 2800);
+    return { blds, g: graphFrom(nodes, edges.filter((e) => keep[e.a] && keep[e.b])), kind: 'demo', snapD: 900 };
+  }
+
+  /* ---------- networks ---------- */
+  function dijkstraMulti(g, srcs) {
+    const N = g.nodes.length, dist = new Float64Array(N).fill(Infinity), pe = new Int32Array(N).fill(-1), root = new Int32Array(N).fill(-1);
+    const hk = [], hv = []; const push = (k, v) => { let i = hk.length; hk.push(k); hv.push(v); while (i > 0) { const p = (i - 1) >> 1; if (hk[p] <= k) break; hk[i] = hk[p]; hv[i] = hv[p]; i = p; } hk[i] = k; hv[i] = v; };
+    const pop = () => { const k0 = hk[0], v0 = hv[0], lk = hk.pop(), lv = hv.pop(), n = hk.length; if (n) { let i = 0; for (;;) { let c = 2 * i + 1; if (c >= n) break; if (c + 1 < n && hk[c + 1] < hk[c]) c++; if (hk[c] >= lk) break; hk[i] = hk[c]; hv[i] = hv[c]; i = c; } hk[i] = lk; hv[i] = lv; } return [k0, v0]; };
+    srcs.forEach((s, k) => { dist[s] = 0; root[s] = k; push(0, s); });
+    const done = new Uint8Array(N);
+    while (hk.length) { const [d, n] = pop(); if (done[n]) continue; done[n] = 1; for (const ei of g.adj[n]) { const e = g.edges[ei], m = e.a === n ? e.b : e.a, nd = d + e.len; if (nd < dist[m]) { dist[m] = nd; pe[m] = ei; root[m] = root[n]; push(nd, m); } } }
+    return { dist, pe, root };
+  }
+  // tree from sources to the given demand nodes: pipes/feeders = edges used, with downstream loads
+  function tree(g, srcs, demand) {
+    const T = dijkstraMulti(g, srcs), N = g.nodes.length, load = new Float64Array(N), used = new Map(), parent = new Int32Array(N).fill(-1);
+    for (const [n, w] of demand) if (T.dist[n] < Infinity) load[n] += w;
+    const order = [...Array(N).keys()].filter((i) => T.dist[i] < Infinity).sort((a, b) => T.dist[b] - T.dist[a]);
+    const need = new Uint8Array(N); for (const [n] of demand) need[n] = 1;
+    for (const n of order) { const ei = T.pe[n]; if (ei < 0) continue; const e = g.edges[ei], p = e.a === n ? e.b : e.a; parent[n] = p; if (!need[n] && load[n] <= 0) continue; need[p] = 1; load[p] += load[n]; used.set(n, { child: n, parent: p, edge: ei, load: load[n], root: T.root[n], len: e.len, name: e.name }); }
+    const kids = new Map(); for (const [c, x] of used) { (kids.get(x.parent) || kids.set(x.parent, []).get(x.parent)).push(c); }
+    const sub = (n) => { const out = new Set([n]), st = [n]; while (st.length) { const x = st.pop(); for (const c of kids.get(x) || []) if (!out.has(c)) { out.add(c); st.push(c); } } return out; };
+    return { links: used, sub, root: T.root, dist: T.dist, parent };
+  }
+
+  U.build = (src) => {
+    const d = src, g = d.g; if (!g.nodes.length || !d.blds.length) return null;
+    // attach buildings
+    d.blds.forEach((b) => { const s = U.snap(g, b.xy, d.snapD); b.node = s.node; b.svc = s.d; b.pop = residentsOf(b); b.kw = b.res ? b.pop * 0.3 : b.area * Math.max(1, b.levels) * 0.025; b.key = String(b.id); });
+    d.blds = d.blds.filter((b) => b.node >= 0);
+    let cx = 0, cy = 0, W = 0; d.blds.forEach((b) => { const w = b.pop + 1; cx += b.xy[0] * w; cy += b.xy[1] * w; W += w; }); cx /= W; cy /= W; d.c = [cx, cy];
+    // order of connection (for «connected buildings» slider): nearest to the centre first
+    d.blds.sort((a, b) => Math.hypot(a.xy[0] - cx, a.xy[1] - cy) - Math.hypot(b.xy[0] - cx, b.xy[1] - cy));
+    // water sources: pump at the river intake (nearest street node to the Syr Darya) and a tower near the centre
+    const rivers = (Q.D && Q.D.riverXY) || []; let pump = -1, pd = Infinity;
+    if (rivers.length) { const lenXY = (l) => l.reduce((t, q, i) => (i ? t + Math.hypot(q[0] - l[i - 1][0], q[1] - l[i - 1][1]) : 0), 0); const main = rivers.reduce((m, l) => (lenXY(l) > lenXY(m) ? l : m), rivers[0]); g.nodes.forEach((n, i) => { if (!g.adj[i].length) return; const dd = E.distPtLine(n.xy, main); if (dd < pd) { pd = dd; pump = i; } }); }
+    if (pump < 0 || pd > 2500) pump = U.snap(g, [cx - 900, cy - 700], 5000).node;
+    const tower = U.snap(g, [cx, cy], 3000).node;
+    d.pump = pump; d.tower = tower;
+    // power: substation on the edge of the area away from the river, transformers by farthest-point sampling
+    let far = 0, sb = tower; g.nodes.forEach((n, i) => { const dd = Math.hypot(n.xy[0] - cx, n.xy[1] - cy) + (pump >= 0 ? Math.hypot(n.xy[0] - g.nodes[pump].xy[0], n.xy[1] - g.nodes[pump].xy[1]) * 0.6 : 0); if (dd > far && Math.hypot(n.xy[0] - cx, n.xy[1] - cy) < 1400) { far = dd; sb = i; } });
+    d.sub = sb;
+    const k = Math.max(4, Math.min(14, Math.round(d.blds.length / 24))), chosen = [d.blds[0]];
+    while (chosen.length < k) { let bi = null, bd = -1; for (const b of d.blds) { const m = Math.min(...chosen.map((c) => Math.hypot(c.xy[0] - b.xy[0], c.xy[1] - b.xy[1]))); if (m > bd) { bd = m; bi = b; } } if (!bi || bd < 60) break; chosen.push(bi); }
+    const tf = []; const usedN = new Set();
+    chosen.forEach((b, i) => { if (usedN.has(b.node)) return; usedN.add(b.node); tf.push({ id: 'T' + (tf.length + 1), node: b.node, xy: g.nodes[b.node].xy, kw: 0, blds: [] }); });
+    d.blds.forEach((b) => { let t = tf[0], bd = Infinity; for (const x of tf) { const dd = Math.hypot(x.xy[0] - b.xy[0], x.xy[1] - b.xy[1]); if (dd < bd) { bd = dd; t = x; } } b.tf = t.id; t.blds.push(b); t.kw += b.kw; });
+    // the pump station draws power from its nearest transformer
+    let pt = tf[0], pb = Infinity; for (const x of tf) { const dd = Math.hypot(x.xy[0] - g.nodes[pump].xy[0], x.xy[1] - g.nodes[pump].xy[1]); if (dd < pb) { pb = dd; pt = x; } }
+    d.pumpTf = pt.id; pt.kw += 75;
+    d.tf = tf; d.tfById = new Map(tf.map((t) => [t.id, t]));
+    d.power = tree(g, [sb], tf.map((t) => [t.node, t.kw]));
+    return d;
+  };
+  // water network for the first n connected buildings and a per-capita consumption
+  U.water = (n, lpcd) => {
+    const d = U.d; const key = n + ':' + lpcd; if (d._wk === key) return d.w;
+    const con = d.blds.slice(0, n), dem = new Map();
+    for (const b of con) { const m3 = (b.pop * lpcd + (b.res ? 0 : b.area * Math.max(1, b.levels) * 4)) / 1000; b.m3 = m3; dem.set(b.node, (dem.get(b.node) || 0) + m3); }
+    const t = tree(d.g, [d.pump, d.tower], [...dem]);
+    for (const l of t.links.values()) l.dia = l.load > 2500 ? 400 : l.load > 900 ? 300 : l.load > 300 ? 200 : l.load > 80 ? 150 : 100;
+    d.w = { con, t, conSet: new Set(con.map((b) => b.key)), demand: con.reduce((s, b) => s + b.m3, 0) }; d._wk = key; return d.w;
+  };
+
+  U.ensure = async () => {
+    if (U.d && U.d.src === Q.D && (U.d.kind !== 'demo' || !(Q.map && Q.map.kind === 'live' && Q.D.mode === 'osm'))) return U.d;
+    if (!Q.D || !Q.map) return null;
+    if (U.loading) return U.loading;
+    U.loading = (async () => {
+      try {
+        let raw = null;
+        if (Q.map.kind === 'live' && Q.D.mode === 'osm' && Q.H && Q.H._t && Q.H._t.ensureData) {
+          U.status = 'loading'; Q.refreshView();
+          try { const ok = await Q.H._t.ensureData(); if (ok && Q.H.D) raw = fromOSM(Q.H.D); } catch (e) { console.warn('utility data', e); }
+          if (raw && (raw.blds.length < 20 || raw.g.edges.length < 20)) raw = null;
+        }
+        if (!raw) raw = fromDemo(Q.D.mode === 'demo' ? Q.D : (Q.demoD || (Q.demoD = G.QData.demo ? G.QData.demo(316800) : Q.D)));
+        const d = U.build(raw); if (!d) return null;
+        d.src = Q.D; U.d = d; U.status = 'ok'; return d;
+      } catch (e) { console.warn('utility', e); U.status = 'idle'; return null; } finally { U.loading = null; }
+    })();
+    return U.loading;
+  };
+
+  /* ---------- shared simulation: what is powered, what has water ---------- */
+  U.powerState = () => {
+    const d = U.d, s = U.st().energy; if (!d) return null;
+    const failed = s.failOn && s.fail ? s.fail : null;   // {kind:'link', node} | {kind:'tf', id}
+    const deadNodes = failed && failed.kind === 'link' && d.power.links.has(failed.node) ? d.power.sub(failed.node) : new Set();
+    const dead = new Set(); for (const t of d.tf) if (deadNodes.has(t.node) || (failed && failed.kind === 'tf' && failed.id === t.id)) dead.add(t.id);
+    return { dead, deadNodes, pumpOff: dead.has(d.pumpTf) && !U.st().energy.backup };
+  };
+  U.waterState = () => {
+    const d = U.d, s = U.st().water; if (!d) return null; const w = U.water(Math.min(s.nb || d.blds.length, d.blds.length), s.lpcd);
+    const P = U.powerState(); let aff = new Set(), cause = null;
+    if (s.failOn && s.pipe != null && w.t.links.has(s.pipe)) { aff = w.t.sub(s.pipe); cause = 'pipe'; }
+    // pump without power: the tower covers its own zone, the pump zone runs dry once the tower storage is used up
+    const pumpZone = new Set(); w.t.root.forEach((r, i) => { if (r === 0 && w.t.dist[i] < Infinity) pumpZone.add(i); });
+    const pumpDem = w.con.filter((b) => pumpZone.has(b.node)).reduce((t, b) => t + b.m3, 0);
+    const towerH = pumpDem > 0 ? U.TOWER_M3 / (pumpDem / 24) : Infinity;
+    const outH = U.st().energy.failOn ? U.outageHours() : 0;
+    let pumpDry = false; if (P && P.pumpOff && outH > towerH) { pumpDry = true; for (const n of pumpZone) aff.add(n); cause = cause || 'power'; }
+    const affB = w.con.filter((b) => aff.has(b.node));
+    return { w, aff, affB, cause, towerH, pumpOff: P && P.pumpOff, pumpDry, outH, pumpZone };
+  };
+  U.TOWER_M3 = 800;   // demo water tower storage
+  U.outageHours = () => { const d = U.d, s = U.st().energy; if (!d || !s.failOn || !s.fail) return 0; const x = s.fail.kind === 'tf' ? d.tfById.get(s.fail.id) : { xy: d.g.nodes[s.fail.node].xy }; const km = x ? Math.hypot(x.xy[0] - d.g.nodes[d.sub].xy[0], x.xy[1] - d.g.nodes[d.sub].xy[1]) / 1000 : 0; return +s.repair + km / Math.max(5, +s.crew) * 2; };
+
+  /* ---------- map helpers ---------- */
+  U.bldFeat = (b, color, hMul, base) => K.pg(b.ring.map((q) => E.toXY(q[0], q[1])), { kind: 'ext', color, height: (base || 0) + Math.max(3, b.h * (hMul || 1)), base: base || 0 });
+  const lo = Q.layerOn; Q.layerOn = (id) => (id === 'buildings' && U.hideBld ? false : lo(id));
+  U.hideBuildings = (on) => { U.hideBld = !!on; if (Q.map) Q.map.setVisible('buildings', Q.layerOn('buildings')); };
+  U.fit = (zoom, pitch, bearing) => { const d = U.d; if (!d || !Q.map) return; Q.map.flyTo({ center: Q.pad(E.toLL(d.c[0], d.c[1]), zoom || 15.2), zoom: zoom || 15.2, pitch: pitch === undefined ? 55 : pitch, bearing: bearing === undefined ? -20 : bearing, duration: 1500 }); };
+  U.near = (xy, list, getXY, tolPx) => { const mpp = Q.map && Q.map.mpp ? Q.map.mpp() : 2, tol = (tolPx || 18) * mpp; let best = null, bd = tol; for (const x of list) { const p = getXY(x); const d = Math.hypot(p[0] - xy[0], p[1] - xy[1]); if (d < bd) { bd = d; best = x; } } return best; };
+  U.distSeg = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy; let t = L ? ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L : 0; t = Math.max(0, Math.min(1, t)); return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy); };
+  U.hash = hash;
+})(window);
+
+</script><script>
+/* js/tools-water.js */
+/* Digi Qala — «Су AI · Су шығыны»: synthetic water network on the district streets, pipe failure simulator,
+ * city consumption calculator with heatmap, and smart irrigation for parks from «Саябақ жобалау».
+ * Network and failures are a DEMONSTRATION (js/tools-utility.js); building footprints come from OSM on the live map. */
+(function (G) {
+  'use strict';
+  const Q = G.Q, E = G.QEngine, K = Q.TK, U = Q.U, esc = Q.esc, $ = Q.$, $$ = Q.$$;
+  const DICT = {
+    kk: {
+      title: 'Су AI', hero: 'Су желісінің цифрлық егізі', sub: 'Жерасты су желісі, құбыр апаты, қала бойынша тұтыну және саябақтарды ақылды суару',
+      t_net: 'Желі', t_use: 'Тұтыну', t_irr: 'Суару', t_link: 'Байланыс',
+      demoNet: 'Демо желі (синтетикалық)', osmB: 'OSM ғимараттары', demoB: 'Демо ғимараттар', est: 'Бағалау', sim: 'Симуляция',
+      vCity: 'Қала көрінісі', vUnder: 'Жерасты желісі', loading: 'Аудан деректері жүктелуде…', noData: 'Аудан деректері жоқ',
+      dur: 'Апат ұзақтығы', leak: 'Су ағу жылдамдығы', nb: 'Қосылған ғимараттар', lpcd: 'Бір тұрғынның тәуліктік тұтынуы', h: 'сағ', ls: 'л/с', lpd: 'л/адам/тәу',
+      pick: 'Картадан құбыр таңдау', picking: 'Картада құбырды басыңыз…', selPipe: 'Таңдалған құбыр: {n} · Ø{d} мм · {l}', noPipe: 'Құбыр таңдалмаған — автоматты түрде магистраль таңдалады',
+      fail: 'Құбыр апатын модельдеу', fix: 'Құбырды жөндеу', failed: 'Апат белсенді', ok: 'Желі қалыпты жұмыс істейді',
+      lostM3: 'Жоғалған су', lostL: 'литрмен', affB: 'Зардап шеккен ғимараттар', affR: 'Зардап шеккен тұрғындар', loss: 'Қаржылық шығын', avail: 'Сумен қамту',
+      netStats: 'Желі көрсеткіштері', pipesKm: 'Құбыр ұзындығы', demand: 'Тәуліктік сұраныс', pumpT: 'Сорғы станциясы', towerT: 'Су мұнарасы', storage: 'қор {v} м³ · {h} сағатқа жетеді', served: 'қамтиды: {n} ғимарат',
+      lossNote: 'Шығын = жоғалған су × 85 ₸/м³ (өндіріс құны) + жеткізілмеген су × тариф + жөндеу (0,35 млн ₸ + Ø × 3 000 ₸)',
+      pop: 'Тұрғындар саны', save: 'Су үнемдеу деңгейі', season: 'Маусым', s_winter: 'Қыс ×0,85', s_spring: 'Көктем ×1,0', s_summer: 'Жаз ×1,3', s_autumn: 'Күз ×1,0',
+      growth: 'Халық өсімі', years: 'Болжам мерзімі', yr: 'жыл', tariff: 'Су тарифі', perYr: '%/жыл',
+      daily: 'Тәуліктік тұтыну', monthly: 'Айлық', annual: 'Жылдық', saved: 'Үнемделген су', savedMoney: 'Қаржылық үнем', future: '{y} жылдан кейінгі сұраныс',
+      formula: 'Тәуліктік тұтыну (м³) = тұрғындар × бір адамның тұтынуы × (1 − үнем) × маусым коэффициенті ÷ 1000',
+      chartM: 'Айлар бойынша тұтыну (мың м³)', base: 'үнемсіз', withS: 'үнеммен', heat: 'Тұтыну жылу картасы', capNow: 'Қазіргі су беру қуаты (модель): {x} м³/тәу',
+      irrSub: 'Саябақтарды суару «Саябақ жобалау» құралымен байланысты: саябақ жасалса немесе өзгертілсе — сұраныс өздігінен жаңарады', parks: 'Саябақтар', draft: 'жоба (салынбаған)', noParks: 'Әзірге саябақ жоқ — «Саябақ жобалау» құралында жасаңыз', toPark: 'Саябақ жобалауға өту',
+      method: 'Суару әдісі', m_spr: 'Дәстүрлі (жаңбырлатқыш)', m_drip: 'Тамшылатып суару', perTree: 'Бір ағаштың қажеттілігі', ha: 'га', trees: 'ағаш',
+      conv: 'Дәстүрлі', drip: 'Тамшылатып', irrD: 'Тәуліктік су', irrM: 'Айлық су', irrSave: 'Тамшылатудың үнемі', irrNote: 'Қажеттілік (100% тиімділікте): көгал 2,6 л/м²/тәу, ағаш — таңдалған мән; маусым коэффициенті: көктем 0,7, жаз 1,0, күз 0,5, қыс 0. Тиімділік: жаңбырлатқыш 65%, тамшылату 90%. Берілетін су = қажеттілік ÷ тиімділік.',
+      diag: 'Су желісінің сызбасы', river: 'Сырдария', zone: '{n}-аймақ', bld: 'ғимарат',
+      nFail: 'Құбыр апаты: {n} ғимарат сусыз', nFix: 'Құбыр жөнделді — желі қалпына келді', nPick: 'Картада құбырды басыңыз', nPicked: 'Құбыр таңдалды'
+    },
+    ru: {
+      title: 'Вода AI', hero: 'Цифровой двойник водопровода', sub: 'Подземная водопроводная сеть, авария трубы, городское водопотребление и умный полив парков',
+      t_net: 'Сеть', t_use: 'Потребление', t_irr: 'Полив', t_link: 'Связь',
+      demoNet: 'Демо-сеть (синтетическая)', osmB: 'Здания OSM', demoB: 'Демо-здания', est: 'Оценка', sim: 'Симуляция',
+      vCity: 'Вид города', vUnder: 'Подземная сеть', loading: 'Загрузка данных района…', noData: 'Нет данных района',
+      dur: 'Длительность аварии', leak: 'Скорость утечки', nb: 'Подключённые здания', lpcd: 'Суточное потребление на жителя', h: 'ч', ls: 'л/с', lpd: 'л/чел/сут',
+      pick: 'Выбрать трубу на карте', picking: 'Нажмите на трубу на карте…', selPipe: 'Выбрана труба: {n} · Ø{d} мм · {l}', noPipe: 'Труба не выбрана — будет выбрана магистраль',
+      fail: 'Смоделировать аварию трубы', fix: 'Отремонтировать трубу', failed: 'Авария активна', ok: 'Сеть работает нормально',
+      lostM3: 'Потеряно воды', lostL: 'в литрах', affB: 'Затронуто зданий', affR: 'Затронуто жителей', loss: 'Финансовые потери', avail: 'Обеспеченность водой',
+      netStats: 'Показатели сети', pipesKm: 'Длина труб', demand: 'Суточный спрос', pumpT: 'Насосная станция', towerT: 'Водонапорная башня', storage: 'запас {v} м³ · хватит на {h} ч', served: 'снабжает: {n} зданий',
+      lossNote: 'Потери = потерянная вода × 85 ₸/м³ (себестоимость) + недопоставленная вода × тариф + ремонт (0,35 млн ₸ + Ø × 3 000 ₸)',
+      pop: 'Население', save: 'Уровень экономии воды', season: 'Сезон', s_winter: 'Зима ×0,85', s_spring: 'Весна ×1,0', s_summer: 'Лето ×1,3', s_autumn: 'Осень ×1,0',
+      growth: 'Рост населения', years: 'Горизонт прогноза', yr: 'лет', tariff: 'Тариф на воду', perYr: '%/год',
+      daily: 'Суточное потребление', monthly: 'В месяц', annual: 'В год', saved: 'Сэкономлено воды', savedMoney: 'Финансовая экономия', future: 'Спрос через {y} лет',
+      formula: 'Суточное потребление (м³) = население × потребление на человека × (1 − экономия) × сезонный коэффициент ÷ 1000',
+      chartM: 'Потребление по месяцам (тыс. м³)', base: 'без экономии', withS: 'с экономией', heat: 'Тепловая карта потребления', capNow: 'Текущая мощность водоснабжения (модель): {x} м³/сут',
+      irrSub: 'Полив парков связан с инструментом «Проект парка»: при создании или изменении парка спрос обновляется автоматически', parks: 'Парки', draft: 'проект (не построен)', noParks: 'Парков пока нет — создайте в «Проект парка»', toPark: 'Перейти к проекту парка',
+      method: 'Способ полива', m_spr: 'Обычный (дождевание)', m_drip: 'Капельный полив', perTree: 'Потребность одного дерева', ha: 'га', trees: 'деревьев',
+      conv: 'Обычный', drip: 'Капельный', irrD: 'Вода в сутки', irrM: 'Вода в месяц', irrSave: 'Экономия капельного', irrNote: 'Потребность (при 100% эффективности): газон 2,6 л/м²/сут, дерево — выбранное значение; сезонный коэффициент: весна 0,7, лето 1,0, осень 0,5, зима 0. Эффективность: дождевание 65%, капельный 90%. Подаваемая вода = потребность ÷ эффективность.',
+      diag: 'Схема водопроводной сети', river: 'Сырдарья', zone: 'зона {n}', bld: 'зд.',
+      nFail: 'Авария трубы: {n} зданий без воды', nFix: 'Труба отремонтирована — сеть восстановлена', nPick: 'Нажмите на трубу на карте', nPicked: 'Труба выбрана'
+    },
+    en: {
+      title: 'Water AI', hero: 'Water network digital twin', sub: 'Underground water network, pipe failure, city water consumption and smart park irrigation',
+      t_net: 'Network', t_use: 'Consumption', t_irr: 'Irrigation', t_link: 'Link',
+      demoNet: 'Demo network (synthetic)', osmB: 'OSM buildings', demoB: 'Demo buildings', est: 'Estimate', sim: 'Simulation',
+      vCity: 'City view', vUnder: 'Underground network', loading: 'Loading district data…', noData: 'No district data',
+      dur: 'Failure duration', leak: 'Leak rate', nb: 'Connected buildings', lpcd: 'Daily use per resident', h: 'h', ls: 'L/s', lpd: 'L/person/day',
+      pick: 'Pick a pipe on the map', picking: 'Click a pipe on the map…', selPipe: 'Selected pipe: {n} · Ø{d} mm · {l}', noPipe: 'No pipe selected — a main will be chosen',
+      fail: 'Simulate pipe failure', fix: 'Repair pipe', failed: 'Failure active', ok: 'Network operating normally',
+      lostM3: 'Water lost', lostL: 'in litres', affB: 'Buildings affected', affR: 'Residents affected', loss: 'Financial loss', avail: 'Water supply availability',
+      netStats: 'Network figures', pipesKm: 'Pipe length', demand: 'Daily demand', pumpT: 'Pump station', towerT: 'Water tower', storage: 'storage {v} m³ · lasts {h} h', served: 'serves {n} buildings',
+      lossNote: 'Loss = water lost × 85 ₸/m³ (production cost) + undelivered water × tariff + repair (0.35 M ₸ + Ø × 3,000 ₸)',
+      pop: 'Population', save: 'Water-saving level', season: 'Season', s_winter: 'Winter ×0.85', s_spring: 'Spring ×1.0', s_summer: 'Summer ×1.3', s_autumn: 'Autumn ×1.0',
+      growth: 'Population growth', years: 'Forecast horizon', yr: 'yrs', tariff: 'Water tariff', perYr: '%/yr',
+      daily: 'Daily consumption', monthly: 'Monthly', annual: 'Annual', saved: 'Water saved', savedMoney: 'Financial savings', future: 'Demand in {y} years',
+      formula: 'Daily consumption (m³) = population × use per person × (1 − saving) × seasonal factor ÷ 1000',
+      chartM: 'Consumption by month (thousand m³)', base: 'no saving', withS: 'with saving', heat: 'Consumption heatmap', capNow: 'Current supply capacity (model): {x} m³/day',
+      irrSub: 'Park irrigation is linked to the «Park designer»: creating or editing a park updates the demand automatically', parks: 'Parks', draft: 'draft (not built)', noParks: 'No parks yet — create one in the Park designer', toPark: 'Open the Park designer',
+      method: 'Irrigation method', m_spr: 'Conventional (sprinkler)', m_drip: 'Drip irrigation', perTree: 'Need per tree', ha: 'ha', trees: 'trees',
+      conv: 'Conventional', drip: 'Drip', irrD: 'Water per day', irrM: 'Water per month', irrSave: 'Drip saving', irrNote: 'Need (at 100% efficiency): lawn 2.6 L/m²/day, tree — selected value; seasonal factor: spring 0.7, summer 1.0, autumn 0.5, winter 0. Efficiency: sprinkler 65%, drip 90%. Water applied = need ÷ efficiency.',
+      diag: 'Water network diagram', river: 'Syr Darya', zone: 'zone {n}', bld: 'bldg',
+      nFail: 'Pipe failure: {n} buildings without water', nFix: 'Pipe repaired — network restored', nPick: 'Click a pipe on the map', nPicked: 'Pipe selected'
+    }
+  };
+  const tr = K.tr(DICT);
+  const SEASON = { winter: 0.85, spring: 1.0, summer: 1.3, autumn: 1.0 };
+  const MONTH = [0.85, 0.85, 0.95, 1.0, 1.15, 1.3, 1.4, 1.35, 1.1, 0.95, 0.88, 0.85];   // demo seasonal profile used for the monthly chart
+  const IRR_SEASON = { spring: 0.7, summer: 1.0, autumn: 0.5, winter: 0 };
+  const EFF = { spr: 0.65, drip: 0.9 };
+  const PROD = 85;   // ₸/m³ production cost of lost water (estimate)
+  const W = Q.WT = { tab: 'net', picking: false };
+  const st = () => U.st().water;
+
+  /* ---------- failure statistics (deterministic) ---------- */
+  W.autoPipe = () => {   // a mid-level main: the link whose subtree carries closest to a third of the demand
+    const w = U.water(Math.min(st().nb || U.d.blds.length, U.d.blds.length), st().lpcd); let best = null, bd = Infinity;
+    for (const l of w.t.links.values()) { const d = Math.abs(l.load - w.demand / 3); if (d < bd) { bd = d; best = l; } }
+    return best ? best.child : null;
+  };
+  W.stats = () => {
+    const s = st(), WS = U.waterState(); if (!WS) return null;
+    const w = WS.w, l = s.pipe != null ? w.t.links.get(s.pipe) : null, fail = s.failOn && !!l;
+    const lostM3 = fail ? s.leak * s.hours * 3.6 : 0;
+    const affPop = WS.affB.reduce((t, b) => t + b.pop, 0), affDem = WS.affB.reduce((t, b) => t + b.m3, 0);
+    const hrs = WS.cause === 'pipe' ? s.hours : WS.cause === 'power' ? Math.max(0, WS.outH - WS.towerH) : 0;
+    const undel = affDem * hrs / 24;
+    const money = lostM3 * PROD + undel * s.tariff + (fail ? 350000 + l.dia * 3000 : 0);
+    let km = 0; for (const x of w.t.links.values()) km += x.len;
+    return { WS, w, l, fail, lostM3, affPop, affDem, undel, money, avail: w.demand ? 1 - affDem / w.demand : 1, km: km / 1000 };
+  };
+
+  /* ---------- map ---------- */
+  const flowDots = (w, sec, failedSet) => {
+    const out = [], links = [...w.t.links.values()]; const step = Math.max(1, Math.floor(links.length / 160));
+    for (let i = 0; i < links.length; i += step) {
+      const l = links[i]; const a = U.d.g.nodes[l.parent].xy, b = U.d.g.nodes[l.child].xy, dead = failedSet.has(l.child);
+      if (dead) continue;
+      const v = 0.25 + Math.min(1, l.load / 900) * 0.6, f = (sec * v * 60 / Math.max(30, l.len) + i * 0.173) % 1;
+      out.push(K.pt([a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f], { color: '#a5f3fc', r: 2.4 + Math.min(2, l.dia / 150), stroke: 'rgba(34,211,238,0.35)', sw: 3, z: st().under ? 0 : 0.5 }));
+    }
+    return out;
+  };
+  W.draw = () => {
+    if (Q.S.view !== 'water' || !U.d) return;
+    const s = st(), S = W.stats(), d = U.d, g = d.g, f = [], under = !!s.under, w = S.w, aff = S.WS.aff;
+    // buildings: underground view shows ghost footprints, city view colours roofs by supply state
+    for (const b of d.blds) {
+      const con = w.conSet.has(b.key), bad = con && aff.has(b.node), col = !con ? '#334155' : bad ? '#ef4444' : under ? '#0c4a6e' : '#38bdf8';
+      if (under) f.push(K.pg(b.ring.map(K.xy), { color: col, opacity: con ? 0.55 : 0.25, outline: bad ? '#fca5a5' : '#22d3ee' }));
+      else if (con) f.push(K.pt(b.xy, { color: bad ? '#ef4444' : '#22c55e', r: 3.6, stroke: '#04121f', sw: 1, z: b.h + 1 }));
+    }
+    if (under) for (const b of w.con) f.push(K.ln([b.xy, g.nodes[b.node].xy], { color: aff.has(b.node) ? '#f87171' : '#0ea5e9', w: 0.8, opacity: 0.55 }));
+    // affected area
+    if (S.WS.affB.length > 2) { const hull = hullOf(S.WS.affB.map((b) => b.xy)); if (hull.length > 2) f.push(K.pg(hull, { color: '#ef4444', opacity: 0.16, outline: '#f87171' })); }
+    // pipes
+    for (const l of w.t.links.values()) {
+      const a = g.nodes[l.parent].xy, b = g.nodes[l.child].xy, bad = aff.has(l.child), sel = s.pipe === l.child, wd = 1 + l.dia / 90;
+      f.push(K.ln([a, b], { color: bad ? (sel && S.fail ? '#ef4444' : '#f87171') : l.root === 0 ? '#22d3ee' : '#38bdf8', w: under ? wd * 1.6 : wd, casing: under ? (bad ? 'rgba(239,68,68,0.3)' : 'rgba(34,211,238,0.28)') : undefined, opacity: under ? 1 : 0.85 }));
+      if (sel) f.push(K.ln([a, b], { color: '#fde047', w: wd + 2.5, opacity: 0.55, dash: 1 }));
+    }
+    // pump and tower
+    const pz = g.nodes[d.pump].xy, tz = g.nodes[d.tower].xy, pumpOff = S.WS.pumpOff;
+    f.push(K.ext(K.sq(pz, 9), pumpOff ? '#64748b' : '#0284c7', 7), K.ext(K.sq([pz[0] + 4, pz[1] + 4], 3), '#e0f2fe', 10, 7));
+    f.push(K.ext(K.circle(tz, 2.2, 10), '#94a3b8', 26), K.ext(K.circle(tz, 7.5, 16), S.WS.pumpDry ? '#475569' : '#0ea5e9', 34, 26));
+    f.push(K.pt(pz, { r: 0, label: tr('pumpT') + (pumpOff ? ' ⚠' : ''), dy: 1, lc: pumpOff ? '#fca5a5' : '#a5f3fc', ts: 11, z: 12 }), K.pt(tz, { r: 0, label: tr('towerT'), dy: 1, lc: '#a5f3fc', ts: 11, z: 36 }));
+    K.set('tool', f);
+    // heatmap (consumption tab)
+    K.set('uheat', W.tab === 'use' && s.heat ? heatFeats() : []);
+    const failSet = S.fail ? aff : new Set();
+    const leakAt = S.fail ? [(g.nodes[S.l.parent].xy[0] + g.nodes[S.l.child].xy[0]) / 2, (g.nodes[S.l.parent].xy[1] + g.nodes[S.l.child].xy[1]) / 2] : null;
+    K.animate('water', (sec) => {
+      const o = flowDots(w, sec, failSet);
+      if (leakAt) for (let k = 0; k < 4; k++) { const ph = (sec * 0.7 + k / 4) % 1; o.push(K.pt(leakAt, { color: '#60a5fa', r: 4 + ph * 22, stroke: '#bfdbfe', sw: 1.2, opacity: 1 - ph, blur: 0.3 })); }
+      if (leakAt) for (let k = 0; k < 10; k++) { const a = k / 10 * 6.283 + sec, rr = 4 + ((sec * 9 + k * 3) % 18); o.push(K.pt([leakAt[0] + Math.cos(a) * rr, leakAt[1] + Math.sin(a) * rr], { color: '#93c5fd', r: 1.8, sw: 0 })); }
+      return o;
+    });
+  };
+  const hullOf = (pts) => { const p = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]); if (p.length < 3) return p; const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]); const lo = [], hi = []; for (const q of p) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); } for (let i = p.length - 1; i >= 0; i--) { const q = p[i]; while (hi.length >= 2 && cr(hi[hi.length - 2], hi[hi.length - 1], q) <= 0) hi.pop(); hi.push(q); } hi.pop(); lo.pop(); const h = lo.concat(hi); const c = h.reduce((m, q) => [m[0] + q[0] / h.length, m[1] + q[1] / h.length], [0, 0]); return h.map((q) => { const dx = q[0] - c[0], dy = q[1] - c[1], L = Math.hypot(dx, dy) || 1; return [q[0] + dx / L * 25, q[1] + dy / L * 25]; }); };
+  const heatFeats = () => {   // city homes (model) + district buildings, weight = use per point ÷ max
+    const s = st(), k = s.lpcdCity * (1 - s.save / 100) * SEASON[s.season] / 180, pts = [];
+    const homes = (Q.D && Q.D.homes) || []; const mx = Math.max(1, ...homes.map((h) => h.w));
+    for (const h of homes) pts.push(K.pt(h.xy, { w: Math.min(1, Math.sqrt(h.w / mx) * k) }));
+    if (U.d) { const mb = Math.max(1, ...U.d.blds.map((b) => b.pop)); for (const b of U.d.blds) if (b.pop > 0) pts.push(K.pt(b.xy, { w: Math.min(1, Math.sqrt(b.pop / mb) * 0.6 * k) })); }
+    return pts;
+  };
+
+  /* ---------- panel pieces ---------- */
+  const diagram = (S) => {   // schematic: river intake → pump → tower → zones (top branches), animated flow, failure in red
+    const d = U.d, w = S.w, g = d.g, red = S.WS.aff, rd = G.matchMedia && G.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // top-level branches from each source
+    const tops = [...w.t.links.values()].filter((l) => l.parent === d.pump || l.parent === d.tower).sort((a, b) => b.load - a.load).slice(0, 6);
+    const zoneN = (l) => { const sub = w.t.sub(l.child); return w.con.filter((b) => sub.has(b.node)).length; };
+    const zy = (i, n) => 32 + i * (118 / Math.max(1, n - 1 || 1));
+    let z = '';
+    tops.forEach((l, i) => {
+      const y = tops.length === 1 ? 90 : zy(i, tops.length), bad = red.has(l.child) || [...w.t.sub(l.child)].some((n) => red.has(n)), from = l.parent === d.pump ? [140, 112] : [226, 62];
+      z += `<path d="M${from[0]} ${from[1]} C ${from[0] + 40} ${from[1]}, 270 ${y}, 300 ${y}" fill="none" stroke="${bad ? '#ef4444' : '#22d3ee'}" stroke-width="${1.5 + l.dia / 120}" ${rd ? '' : 'stroke-dasharray="5 6" class="wd-flow"'} opacity=".9"/>
+        <g class="wd-z" data-zone="${l.child}" tabindex="0" role="button" aria-label="${esc(tr('zone', { n: i + 1 }))}"><rect x="300" y="${y - 11}" width="54" height="22" rx="6" fill="${bad ? 'rgba(239,68,68,.2)' : 'rgba(34,211,238,.12)'}" stroke="${bad ? '#ef4444' : '#22d3ee'}"/><text x="327" y="${y - 1}" text-anchor="middle" class="wd-t">${esc(tr('zone', { n: i + 1 }))}</text><text x="327" y="${y + 8}" text-anchor="middle" class="wd-s">${zoneN(l)} ${esc(tr('bld'))}</text></g>`;
+    });
+    const pumpOff = S.WS.pumpOff;
+    return `<svg class="wd" viewBox="0 0 360 170" role="img" aria-label="${esc(tr('diag'))}">
+      <defs><linearGradient id="wdRiv" x1="0" x2="1"><stop offset="0" stop-color="#0c4a6e"/><stop offset="1" stop-color="#0369a1"/></linearGradient></defs>
+      <rect x="0" y="0" width="360" height="170" rx="12" fill="#06101f"/>
+      <path d="M0 150 Q 60 130 120 150 T 240 150 T 360 150 V170 H0Z" fill="url(#wdRiv)" opacity=".9"/><text x="10" y="164" class="wd-s">${esc(tr('river'))}</text>
+      <path d="M60 150 C 70 130, 90 118, 116 112" fill="none" stroke="#22d3ee" stroke-width="3" ${rd ? '' : 'stroke-dasharray="5 6" class="wd-flow"'}/>
+      <g class="wd-n" data-go="pump" tabindex="0" role="button" aria-label="${esc(tr('pumpT'))}"><rect x="112" y="98" width="30" height="28" rx="5" fill="${pumpOff ? '#334155' : '#0284c7'}" stroke="#7dd3fc"/><circle cx="127" cy="112" r="7" fill="none" stroke="#e0f2fe" stroke-width="1.5"><animateTransform attributeName="transform" type="rotate" from="0 127 112" to="360 127 112" dur="${pumpOff ? 0 : 2}s" repeatCount="${pumpOff ? 0 : 'indefinite'}"/></circle><text x="127" y="138" text-anchor="middle" class="wd-s">${esc(tr('pumpT'))}</text></g>
+      <path d="M142 112 C 175 112, 190 70, 214 64" fill="none" stroke="${pumpOff ? '#64748b' : '#22d3ee'}" stroke-width="3" ${rd || pumpOff ? '' : 'stroke-dasharray="5 6" class="wd-flow"'}/>
+      <g class="wd-n" data-go="tower" tabindex="0" role="button" aria-label="${esc(tr('towerT'))}"><rect x="222" y="62" width="8" height="40" fill="#64748b"/><rect x="212" y="40" width="28" height="22" rx="8" fill="${S.WS.pumpDry ? '#334155' : '#0ea5e9'}" stroke="#7dd3fc"/><rect x="214" y="${42 + (S.WS.pumpOff ? 12 : 4)}" width="24" height="${S.WS.pumpOff ? 8 : 16}" rx="5" fill="#bae6fd" opacity=".55"/><text x="226" y="114" text-anchor="middle" class="wd-s">${esc(tr('towerT'))}</text></g>
+      ${z}
+      ${S.fail ? `<g><circle cx="300" cy="150" r="5" fill="#ef4444"><animate attributeName="r" values="4;9;4" dur="1.2s" repeatCount="indefinite"/></circle><text x="292" y="140" text-anchor="end" class="wd-s" fill="#fca5a5">${esc(tr('failed'))}</text></g>` : ''}
+    </svg>`;
+  };
+  const tabs = () => `<div class="xt-tabs" role="tablist">${['net', 'use', 'irr', 'link'].map((k) => `<button role="tab" data-wt="${k}" class="${W.tab === k ? 'on' : ''}" aria-selected="${W.tab === k}">${esc(tr('t_' + k))}</button>`).join('')}</div>`;
+
+  /* ---------- consumption calculator ---------- */
+  W.calc = () => {
+    const s = st(), f = SEASON[s.season], daily = s.pop * s.lpcdCity * (1 - s.save / 100) * f / 1000, base = s.pop * s.lpcdCity * f / 1000;
+    const saved = base - daily, popF = s.pop * Math.pow(1 + s.growth / 100, s.years), dailyF = popF * s.lpcdCity * (1 - s.save / 100) * f / 1000;
+    const months = MONTH.map((m) => ({ a: s.pop * s.lpcdCity * (1 - s.save / 100) * m / 1000 * 30.4 / 1000, b: s.pop * s.lpcdCity * m / 1000 * 30.4 / 1000 }));
+    return { daily, monthly: daily * 30.4, annual: daily * 365, saved, savedMoney: saved * 30.4 * s.tariff, popF, dailyF, months, base };
+  };
+  /* ---------- irrigation (linked to the park designer) ---------- */
+  W.parks = () => {
+    const out = (Q.S.proposals || []).filter((p) => p.type === 'park' && p.park).map((p) => ({ name: p.name, cfg: p.park, built: true }));
+    const dr = Q.S.parkT; if (dr && dr.at && !dr.edit) out.push({ name: tr('draft'), cfg: dr, built: false });
+    return out;
+  };
+  W.irr = () => {
+    const s = st(), k = IRR_SEASON[s.irrSeason], rows = W.parks().map((p) => {
+      const L = Q.PK ? Q.PK.layout(p.cfg) : null, trees = L ? L.trees.length : p.cfg.trees, lawn = L ? L.green : p.cfg.ha * 6500;
+      const need = (lawn * 2.6 + trees * s.perTree) * k;   // L/day at 100 % efficiency
+      return { name: p.name, ha: p.cfg.ha, trees, lawn, need, spr: need / EFF.spr / 1000, drip: need / EFF.drip / 1000, built: p.built };
+    });
+    const tot = rows.reduce((t, r) => ({ spr: t.spr + r.spr, drip: t.drip + r.drip }), { spr: 0, drip: 0 });
+    return { rows, tot, use: s.method === 'drip' ? tot.drip : tot.spr, save: tot.spr - tot.drip };
+  };
+  // used by the park designer: water per day for a park config with the Water AI method/season
+  Q.waterIrr = (cfg) => { const s = st(), L = Q.PK ? Q.PK.layout(cfg) : null; if (!L) return null; const need = (L.green * 2.6 + L.trees.length * s.perTree) * IRR_SEASON[s.irrSeason]; return { spr: need / EFF.spr / 1000, drip: need / EFF.drip / 1000, method: s.method }; };
+
+  Q.views.water = {
+    sub: null,
+    form: () => {
+      const s = st(), d = U.d;
+      const head = `<section class="xt-hero"><div class="xt-hero-t"><span class="xt-eye xt-eye-w">${esc(tr('hero'))}</span><p>${esc(tr('sub'))}</p></div><div class="xt-tags">${K.tag('demo', tr('demoNet'))}${d ? K.tag(d.kind === 'osm' ? 'ver' : 'demo', d.kind === 'osm' ? tr('osmB') : tr('demoB')) : ''}</div></section>${tabs()}`;
+      if (!d) return `<div class="xt xt-w">${head}<p class="xt-sm">${esc(U.status === 'loading' ? tr('loading') : tr('loading'))}</p></div>`;
+      const maxB = d.blds.length, nb = Math.min(s.nb || maxB, maxB);
+      if (W.tab === 'net') return `<div class="xt xt-w">${head}
+        <div class="xt-diag" id="wDiag"></div>
+        <div class="xt-seg2"><button id="wCity" class="${s.under ? '' : 'on'}">${esc(tr('vCity'))}</button><button id="wUnder" class="${s.under ? 'on' : ''}">${esc(tr('vUnder'))}</button></div>
+        <section class="xt-card">
+          ${K.slider('wHours', tr('dur'), s.hours, 1, 72, 1, s.hours + ' ' + tr('h'))}
+          ${K.slider('wLeak', tr('leak'), s.leak, 1, 150, 1, s.leak + ' ' + tr('ls'))}
+          ${K.slider('wNb', tr('nb'), nb, Math.min(10, maxB), maxB, 1, Q.n(nb))}
+          ${K.slider('wLpcd', tr('lpcd'), s.lpcd, 80, 300, 5, s.lpcd + ' ' + tr('lpd'))}
+          <p class="xt-sm" id="wSel"></p>
+          <div class="xt-row"><button class="xt-btn ghost${W.picking ? ' pri' : ''}" id="wPick">${esc(W.picking ? tr('picking') : tr('pick'))}</button></div>
+          <div class="xt-acts"><button class="xt-btn pri dngp" id="wFail">${esc(tr('fail'))}</button><button class="xt-btn" id="wFix">${esc(tr('fix'))}</button></div>
+        </section></div>`;
+      if (W.tab === 'use') return `<div class="xt xt-w">${head}
+        <section class="xt-card">
+          ${K.slider('wPop', tr('pop'), s.pop, 100000, 600000, 5000, Q.n(s.pop))}
+          ${K.slider('wLc', tr('lpcd'), s.lpcdCity, 50, 300, 5, s.lpcdCity + ' ' + tr('lpd'))}
+          ${K.slider('wSave', tr('save'), s.save, 0, 50, 1, s.save + '%')}
+          <div class="xt-fld"><span>${esc(tr('season'))}</span><div class="xt-seg" id="wSeason">${Object.keys(SEASON).map((k) => `<button data-s="${k}" class="${s.season === k ? 'on' : ''}" aria-pressed="${s.season === k}">${esc(tr('s_' + k))}</button>`).join('')}</div></div>
+          ${K.slider('wGrow', tr('growth'), s.growth, 0, 5, 0.1, Q.n(s.growth, 1) + ' ' + tr('perYr'))}
+          ${K.slider('wYears', tr('years'), s.years, 1, 25, 1, s.years + ' ' + tr('yr'))}
+          ${K.slider('wTar', tr('tariff'), s.tariff, 50, 400, 5, s.tariff + ' ₸/м³')}
+          ${K.toggle('wHeat', tr('heat'), s.heat)}
+          <p class="xt-sm">${esc(tr('formula'))}</p></section></div>`;
+      if (W.tab === 'irr') return `<div class="xt xt-w">${head}
+        <section class="xt-card"><p class="xt-sm">${esc(tr('irrSub'))}</p>
+          <div class="xt-fld"><span>${esc(tr('method'))}</span><div class="xt-seg" id="wMeth"><button data-m="spr" class="${s.method === 'spr' ? 'on' : ''}">${esc(tr('m_spr'))}</button><button data-m="drip" class="${s.method === 'drip' ? 'on' : ''}">${esc(tr('m_drip'))}</button></div></div>
+          <div class="xt-fld"><span>${esc(tr('season'))}</span><div class="xt-seg" id="wIrrS">${Object.keys(IRR_SEASON).map((k) => `<button data-s="${k}" class="${s.irrSeason === k ? 'on' : ''}">${esc(tr('s_' + k).split(' ')[0])}</button>`).join('')}</div></div>
+          ${K.slider('wTree', tr('perTree'), s.perTree, 10, 80, 1, s.perTree + ' л/тәу')}
+          <div class="xt-row"><button class="xt-btn ghost" id="wToPark">${esc(tr('toPark'))}</button></div>
+          <p class="xt-sm">${esc(tr('irrNote'))}</p></section></div>`;
+      return `<div class="xt xt-w">${head}</div>`;
+    },
+    bind: (el) => {
+      const s = st();
+      if (Q.map && Q.map.setTheme) Q.map.setTheme('night');   // dark map while the module is open
+      $$('[data-wt]', el).forEach((b) => b.onclick = () => { W.tab = b.dataset.wt; W.picking = false; Q.refreshView(true); });
+      if (!U.d) { Promise.resolve(U.ensure()).then((d) => { if (!d) return; W.init(); if (Q.S.view === 'water') { Q.refreshView(true); U.fit(15.1, 55, -20); } }); return; }
+      W.init();
+      const sl = (id, key, fmt, live) => { const i = $('#' + id, el); if (!i) return; i.oninput = () => { s[key] = +i.value; K.sliderFill(i); $('#' + id + 'O', el).innerHTML = fmt(+i.value); if (live) W.live(); }; i.onchange = () => { Q.save(); Q.refreshView(); }; };
+      sl('wHours', 'hours', (v) => v + ' ' + tr('h'), true); sl('wLeak', 'leak', (v) => v + ' ' + tr('ls'), true);
+      sl('wNb', 'nb', (v) => Q.n(v)); sl('wLpcd', 'lpcd', (v) => v + ' ' + tr('lpd'));
+      sl('wPop', 'pop', (v) => Q.n(v), true); sl('wLc', 'lpcdCity', (v) => v + ' ' + tr('lpd'), true); sl('wSave', 'save', (v) => v + '%', true);
+      sl('wGrow', 'growth', (v) => Q.n(v, 1) + ' ' + tr('perYr'), true); sl('wYears', 'years', (v) => v + ' ' + tr('yr'), true); sl('wTar', 'tariff', (v) => v + ' ₸/м³', true);
+      sl('wTree', 'perTree', (v) => v + ' л/тәу', true);
+      const hb = $('#wHeat', el); if (hb) hb.onchange = (e) => { s.heat = e.target.checked; Q.save(); W.draw(); };
+      $$('#wSeason [data-s]', el).forEach((b) => b.onclick = () => { s.season = b.dataset.s; Q.save(); Q.refreshView(true); });
+      $$('#wIrrS [data-s]', el).forEach((b) => b.onclick = () => { s.irrSeason = b.dataset.s; Q.save(); Q.refreshView(true); });
+      $$('#wMeth [data-m]', el).forEach((b) => b.onclick = () => { s.method = b.dataset.m; Q.save(); Q.refreshView(true); });
+      const tp = $('#wToPark', el); if (tp) tp.onclick = () => Q.open('park');
+      const c = $('#wCity', el), u = $('#wUnder', el);
+      if (c) c.onclick = () => W.view(false); if (u) u.onclick = () => W.view(true);
+      const pk = $('#wPick', el); if (pk) pk.onclick = () => { W.picking = !W.picking; if (W.picking) Q.notify(tr('nPick'), 'info'); Q.refreshView(true); };
+      const fl = $('#wFail', el); if (fl) fl.onclick = W.fail;
+      const fx = $('#wFix', el); if (fx) fx.onclick = W.fix;
+      U.hideBuildings(W.tab === 'net' && s.under);
+    },
+    results: () => {
+      if (!U.d) return '';
+      const s = st(), S = W.stats(); setTimeout(() => { W.draw(); const dg = $('#wDiag'); if (dg) dg.innerHTML = diagram(S); W.bindDiag(); const sel = $('#wSel'); if (sel) sel.textContent = S.l ? tr('selPipe', { n: S.l.name || '—', d: S.l.dia, l: Q.m(S.l.len) }) : tr('noPipe'); }, 0);
+      if (W.tab === 'net') {
+        const pz = S.WS.pumpZone, pumpN = S.w.con.filter((b) => pz.has(b.node)).length;
+        return `<div class="xt xt-w"><section class="xt-card xt-res"><h4>${esc(S.fail || S.WS.cause ? tr('failed') : tr('ok'))} ${K.tag('sim', tr('sim'))}</h4>
+          <div class="xt-stats">
+            ${K.stat(tr('lostM3'), Q.n(S.lostM3, 0) + ' <em>м³</em>', esc(tr('lostL')) + ': ' + Q.n(S.lostM3 * 1000), S.lostM3 ? 'bad' : 'good')}
+            ${K.stat(tr('affB'), Q.n(S.WS.affB.length), '/ ' + Q.n(S.w.con.length), S.WS.affB.length ? 'bad' : 'good')}
+            ${K.stat(tr('affR'), Q.n(S.affPop), esc(tr('est')), S.affPop ? 'warm' : 'good')}
+            ${K.stat(tr('loss'), Q.kzt(S.money), esc(tr('est')), S.money ? 'warm' : '')}
+            ${K.stat(tr('avail'), Q.pct(S.avail, 1), '', S.avail < 0.999 ? 'bad' : 'good')}
+            ${K.stat(tr('demand'), Q.n(S.w.demand, 0) + ' <em>м³</em>', Q.n(S.w.demand * 1000 / 24 / 3600, 1) + ' ' + tr('ls'), 'cool')}
+          </div>
+          <div class="xt-gauge"><i style="width:${(S.avail * 100).toFixed(1)}%"></i></div>
+          <p class="xt-sm">${esc(tr('lossNote'))}</p></section>
+          <section class="xt-card"><h4>${esc(tr('netStats'))} ${K.tag('demo', tr('demoNet'))}</h4>
+            <div class="xt-kv"><span>${esc(tr('pipesKm'))}</span><b>${Q.n(S.km, 1)} км · ${Q.n(S.w.t.links.size)}</b></div>
+            <div class="xt-kv"><span>${esc(tr('pumpT'))}</span><b>${esc(tr('served', { n: pumpN }))}${S.WS.pumpOff ? ' · ⚠' : ''}</b></div>
+            <div class="xt-kv"><span>${esc(tr('towerT'))}</span><b>${esc(tr('storage', { v: Q.n(U.TOWER_M3), h: Q.n(S.WS.towerH, 1) }))}</b></div></section></div>`;
+      }
+      if (W.tab === 'use') {
+        const C = W.calc();
+        return `<div class="xt xt-w"><section class="xt-card xt-res"><h4>${esc(tr('daily'))} ${K.tag('sim', tr('sim'))}</h4>
+          <div class="xt-stats">
+            ${K.stat(tr('daily'), Q.n(C.daily) + ' <em>м³</em>', Q.n(C.daily / 1000, 1) + ' мың м³', 'cool')}
+            ${K.stat(tr('monthly'), Q.n(C.monthly / 1e6, 2) + ' <em>млн м³</em>', '')}
+            ${K.stat(tr('annual'), Q.n(C.annual / 1e6, 1) + ' <em>млн м³</em>', '')}
+            ${K.stat(tr('saved'), Q.n(C.saved) + ' <em>м³/тәу</em>', Q.n(C.saved * 30.4) + ' м³/ай', C.saved ? 'good' : '')}
+            ${K.stat(tr('savedMoney'), Q.kzt(C.savedMoney), '/ ай · ' + esc(tr('est')), C.saved ? 'good' : '')}
+            ${K.stat(tr('future', { y: s.years }), Q.n(C.dailyF) + ' <em>м³</em>', Q.n(C.popF) + ' ' + esc(tr('pop').toLowerCase()), C.dailyF > Q.M.waterSupply ? 'bad' : 'warm')}
+          </div>
+          <p class="xt-sm">${esc(tr('capNow', { x: Q.n(Q.M.waterSupply) }))}</p></section>
+          <section class="xt-card"><h4>${esc(tr('chartM'))}</h4>${K.bars(C.months.map((m, i) => ({ a: m.a, b: m.b, t: (i + 1) + ': ' + Q.n(m.a) + ' / ' + Q.n(m.b), hi: i === 6 })), { label: tr('chartM'), ticks: [[0, '1'], [3, '4'], [6, '7'], [9, '10'], [11, '12']] })}
+          <div class="xt-legend"><span><i style="background:#22d3ee"></i>${esc(tr('withS'))}</span><span><i style="background:rgba(148,163,184,.45)"></i>${esc(tr('base'))}</span></div></section></div>`;
+      }
+      if (W.tab === 'irr') {
+        const I = W.irr();
+        if (!I.rows.length) return `<div class="xt xt-w"><section class="xt-card"><h4>${esc(tr('parks'))}</h4><p class="xt-sm">${esc(tr('noParks'))}</p></section></div>`;
+        const mx = Math.max(I.tot.spr, 0.001);
+        return `<div class="xt xt-w"><section class="xt-card xt-res"><h4>${esc(tr('parks'))} ${K.tag('est', tr('est'))}</h4>
+          ${I.rows.map((r) => `<div class="xt-item"><span class="xt-dot" style="background:#22c55e;color:#22c55e"></span><span class="xt-item-t"><b>${esc(r.name)}</b><small>${Q.n(r.ha, 1)} ${esc(tr('ha'))} · ${Q.n(r.trees)} ${esc(tr('trees'))} · ${esc(tr('conv'))} ${Q.n(r.spr, 1)} м³ · ${esc(tr('drip'))} ${Q.n(r.drip, 1)} м³</small></span></div>`).join('')}
+          <div class="xt-stats">
+            ${K.stat(tr('irrD'), Q.n(I.use, 1) + ' <em>м³</em>', esc(tr(st().method === 'drip' ? 'm_drip' : 'm_spr')), 'cool')}
+            ${K.stat(tr('irrM'), Q.n(I.use * 30.4, 0) + ' <em>м³</em>', '')}
+            ${K.stat(tr('irrSave'), Q.n(I.save, 1) + ' <em>м³/тәу</em>', Q.n(I.save * 30.4, 0) + ' м³/ай · ' + Q.pct(I.tot.spr ? I.save / I.tot.spr : 0, 0), 'good')}
+          </div>
+          <div class="xt-hb"><div><span>${esc(tr('conv'))}</span><i><b style="width:100%;background:linear-gradient(90deg,#f59e0b,#f97316)"></b></i><em>${Q.n(I.tot.spr, 1)} м³</em></div><div class="on"><span>${esc(tr('drip'))}</span><i><b style="width:${(I.tot.drip / mx * 100).toFixed(1)}%"></b></i><em>${Q.n(I.tot.drip, 1)} м³</em></div></div></section></div>`;
+      }
+      return `<div class="xt xt-w" id="uLinkRes">${U.linkHtml ? U.linkHtml('water') : ''}</div>`;
+    },
+    bindResults: (el) => { if (W.tab === 'link' && U.linkBind) U.linkBind(el, 'water'); },
+    onMapClick: (e) => {
+      if (!U.d) return false; const s = st(), xy = K.xy(e.lngLat), w = U.water(Math.min(s.nb || U.d.blds.length, U.d.blds.length), s.lpcd), g = U.d.g;
+      if (W.picking || W.tab === 'net') {
+        const mpp = Q.map && Q.map.mpp ? Q.map.mpp() : 2; let best = null, bd = (W.picking ? 30 : 14) * mpp;
+        for (const l of w.t.links.values()) { const d = U.distSeg(xy, g.nodes[l.parent].xy, g.nodes[l.child].xy); if (d < bd) { bd = d; best = l; } }
+        if (best) { if (s.failOn) s.failOn = false; s.pipe = best.child; W.picking = false; Q.save(); Q.notify(tr('nPicked'), 'info'); Q.refreshView(true); return true; }
+        if (W.picking) return true;
+      }
+      return false;
+    },
+    leave: () => { W.picking = false; K.stop('water'); K.set('tool', []); K.set('uheat', []); U.hideBuildings(false); if (Q.map && Q.map.setTheme) Q.map.setTheme(Q.S.theme); }
+  };
+  W.init = () => { const s = st(), d = U.d; if (!s.nb || s.nb > d.blds.length) s.nb = d.blds.length; if (!s.pop) s.pop = Math.max(100000, Math.min(600000, Math.round((Q.M && Q.M.pop ? Q.M.pop : 320000) / 5000) * 5000)); if (!s.lpcdCity) s.lpcdCity = E.mergeA(Q.S.assumptions).waterLpcd; if (s.pipe == null || !U.water(Math.min(s.nb, d.blds.length), s.lpcd).t.links.has(s.pipe)) s.pipe = W.autoPipe(); };
+  W.live = () => { const r = $('#vres'); if (r && Q.views.water) { r.innerHTML = Q.views.water.results(); Q.views.water.bindResults(r); } };
+  W.view = (under) => { const s = st(); s.under = under; Q.save(); U.hideBuildings(under); Q.refreshView(true); if (U.d) U.fit(under ? 15.6 : 15.1, under ? 68 : 55, under ? 10 : -20); };
+  W.fail = () => {
+    const s = st(); if (s.pipe == null) s.pipe = W.autoPipe(); s.failOn = true; Q.save();
+    const S = W.stats(); Q.notify(tr('nFail', { n: S.WS.affB.length }), 'warn'); Q.refreshView(true);
+    if (S.l && Q.map) { const g = U.d.g, m = [(g.nodes[S.l.parent].xy[0] + g.nodes[S.l.child].xy[0]) / 2, (g.nodes[S.l.parent].xy[1] + g.nodes[S.l.child].xy[1]) / 2]; Q.map.flyTo({ center: Q.pad(K.ll(m), 15.6), zoom: 15.6, pitch: s.under ? 68 : 55, duration: 1200 }); }
+  };
+  W.fix = () => { const s = st(); s.failOn = false; Q.save(); Q.notify(tr('nFix'), 'ok'); Q.refreshView(true); };
+  W.bindDiag = () => {
+    const dg = $('#wDiag'); if (!dg) return; const g = U.d.g;
+    $$('[data-go]', dg).forEach((n) => n.onclick = () => { const x = g.nodes[n.dataset.go === 'pump' ? U.d.pump : U.d.tower].xy; Q.map.flyTo({ center: Q.pad(K.ll(x), 16), zoom: 16, duration: 1000 }); });
+    $$('[data-zone]', dg).forEach((n) => n.onclick = () => { const s = st(); s.pipe = +n.dataset.zone; s.failOn = false; Q.save(); Q.notify(tr('nPicked'), 'info'); Q.refreshView(true); });
+  };
+})(window);
+
+</script><script>
+/* js/tools-energy.js */
+/* Digi Qala — «Энергия AI»: synthetic electricity grid on the district (substation → feeders → transformers →
+ * buildings), blackout simulator on that graph, rooftop solar on real building footprints, smart street lighting,
+ * and the shared water–power scenario (the water pump is fed by one of the transformers). All networks are a
+ * DEMONSTRATION (js/tools-utility.js); costs and tariffs are editable estimates. */
+(function (G) {
+  'use strict';
+  const Q = G.Q, E = G.QEngine, K = Q.TK, U = Q.U, esc = Q.esc, $ = Q.$, $$ = Q.$$;
+  const DICT = {
+    kk: {
+      hero: 'Ақылды энергия желісі', sub: 'Электр желісі, апат симуляторы, шатырдағы күн панельдері және ақылды көше жарығы',
+      t_grid: 'Желі', t_sun: 'Күн панелі', t_light: 'Жарықтандыру', t_link: 'Байланыс',
+      demoNet: 'Демо желі (синтетикалық)', osmB: 'OSM ғимараттары', demoB: 'Демо ғимараттар', est: 'Бағалау', sim: 'Симуляция', loading: 'Аудан деректері жүктелуде…',
+      repair: 'Жөндеу уақыты (базалық)', crew: 'Бригада жылдамдығы', h: 'сағ', kmh: 'км/сағ',
+      pick: 'Картадан желі/трансформатор таңдау', picking: 'Картада желіні немесе трансформаторды басыңыз…', selT: 'Таңдалды: трансформатор {id}', selL: 'Таңдалды: желі учаскесі · {n}', noSel: 'Таңдалмаған — ірі фидер автоматты таңдалады',
+      fail: 'Электр апатын модельдеу', restore: 'Электр жүйесін қалпына келтіру', failed: 'Электр апаты белсенді', ok: 'Барлық ғимарат электрмен жабдықталған',
+      noPow: 'Электрсіз ғимараттар', served: 'Электрмен қамту', affR: 'Зардап шеккен тұрғындар', ens: 'Берілмеген энергия', rec: 'Қалпына келу уақыты', kwh: 'кВт·сағ',
+      recNote: 'Қалпына келу = базалық жөндеу уақыты + екі есе жол (қосалқы станциядан қашықтық ÷ бригада жылдамдығы). Берілмеген энергия = өшкен жүктеме × қалпына келу уақыты.',
+      gridStats: 'Желі көрсеткіштері', subst: 'Қосалқы станция', tfs: 'Трансформаторлар', feeders: 'Фидер ұзындығы', peak: 'Кешкі ең жоғары жүктеме', kw: 'кВт',
+      diag: 'Электр желісінің сызбасы',
+      sunPick: 'Шатырды картадан таңдау', sunPicking: 'Картада ғимаратты басыңыз…', noBld: 'Ғимарат таңдалмаған — картадан шатырды басыңыз', bldInfo: '{a} м² · {l} қабат · шатырға ең көбі {m} панель',
+      panels: 'Панель саны', pw: 'Панель қуаты', psh: 'Күн сағаттарының эквиваленті', tariff: 'Электр тарифі', eff: 'Жүйенің тиімділігі', cost: 'Орнату құны', selfc: 'Өз қажетіне пайдалану үлесі', exp: 'Желіге сату бағасы',
+      install: 'Күн панельдерін орнату', edit: 'Өңдеу', save: 'Сақтау', del: 'Өшіру', reset: 'Бастапқы күйге қайтару', installed: 'Орнатылған жүйелер', none: 'Әзірге жоқ.',
+      kWp: 'Орнатылған қуат', day: 'Тәуліктік өндіріс', month: 'Айлық', year: 'Жылдық', savM: 'Айлық үнем', capex: 'Орнату құны', payback: 'Өтелу мерзімі', yrs: 'жыл',
+      sunFormula: 'Тәуліктік өндіріс = панельдер × панель қуаты (кВт) × күн сағаттары × тиімділік. Үнем = өз қажетіне жұмсалған энергия × тариф + желіге берілген энергия × сату бағасы (бөлшек тариф емес).',
+      roofFull: 'Шатырға тек {m} панель сыяды', nInst: 'Күн панельдері орнатылды: {n} дана', nSaved: 'Сақталды', nDel: 'Өшірілді', nPickB: 'Картада ғимаратты басыңыз', confirmDel: 'Бұл күн жүйесін өшіру керек пе?',
+      ln: 'Шамдар саны', lw: 'Шам қуаты', lh: 'Жұмыс уақыты', ldim: 'Үнемдеу режиміндегі жарық', lact: 'Түнгі қозғалыс', perH: 'көл/сағ', fromT: 'Көлік AI-дан алу',
+      occ: 'толық жарық үлесі {p}', conv: 'Дәстүрлі жарық', smart: 'Ақылды жарық', saved: 'Үнемделген электр', savM2: 'Айлық қаржы үнемі', red: 'Энергия азаюы', perNight: 'кВт·сағ/түн',
+      lNote: 'Ақылды: шам көлік өткенде 40 м радиуста ~12 с толық жанады, қалған уақытта — үнемдеу деңгейінде. Толық жану үлесі = 1 − e^(−қозғалыс × 12 с / 3600).', fromTNote: 'Көлік AI: {s} көшесінің түнгі жүктемесі ≈ шыңнан тыс жүктеме × 0,1 = {v} көл/сағ',
+      link: 'Су мен энергия байланысы', linkSub: 'Синтетикалық ауданда сорғы станциясы бір трансформатордан қоректенеді. Электр өшсе — сорғы тоқтайды, су мұнарасының қоры біткенде аймақ сусыз қалады.',
+      cut: 'Сорғы трансформаторын өшіру', backup: 'Резервтік генератор', restoreAll: 'Қалпына келтіру', pumpOn: 'Сорғы жұмыс істейді', pumpOff: 'Сорғы тоқтады', pumpBackup: 'Сорғы резервтік генератордан жұмыс істейді',
+      towerLeft: 'Мұнара қоры', outage: 'Электр өшу ұзақтығы', dry: 'Сусыз ғимараттар', lHours: '{h} сағ', linkDemo: 'Синтетикалық демо — нақты инфрақұрылымның осалдық картасы емес',
+      nFail: 'Электр апаты: {n} ғимарат жарықсыз', nRestore: 'Электр жүйесі қалпына келді', nPick: 'Картада желіні немесе трансформаторды басыңыз'
+    },
+    ru: {
+      hero: 'Умная энергосеть', sub: 'Электросеть, симулятор аварий, солнечные панели на крышах и умное уличное освещение',
+      t_grid: 'Сеть', t_sun: 'Солнечные панели', t_light: 'Освещение', t_link: 'Связь',
+      demoNet: 'Демо-сеть (синтетическая)', osmB: 'Здания OSM', demoB: 'Демо-здания', est: 'Оценка', sim: 'Симуляция', loading: 'Загрузка данных района…',
+      repair: 'Время ремонта (базовое)', crew: 'Скорость бригады', h: 'ч', kmh: 'км/ч',
+      pick: 'Выбрать линию/трансформатор на карте', picking: 'Нажмите на линию или трансформатор…', selT: 'Выбран: трансформатор {id}', selL: 'Выбран: участок линии · {n}', noSel: 'Не выбрано — будет выбран крупный фидер',
+      fail: 'Смоделировать аварию электросети', restore: 'Восстановить электросеть', failed: 'Авария электросети активна', ok: 'Все здания обеспечены электроэнергией',
+      noPow: 'Здания без электричества', served: 'Электроснабжение', affR: 'Затронуто жителей', ens: 'Недоотпуск энергии', rec: 'Время восстановления', kwh: 'кВт·ч',
+      recNote: 'Восстановление = базовое время ремонта + дорога туда и обратно (расстояние от подстанции ÷ скорость бригады). Недоотпуск = отключённая нагрузка × время восстановления.',
+      gridStats: 'Показатели сети', subst: 'Подстанция', tfs: 'Трансформаторы', feeders: 'Длина фидеров', peak: 'Вечерний пик нагрузки', kw: 'кВт',
+      diag: 'Схема электросети',
+      sunPick: 'Выбрать крышу на карте', sunPicking: 'Нажмите на здание на карте…', noBld: 'Здание не выбрано — нажмите на крышу на карте', bldInfo: '{a} м² · {l} эт. · на крыше до {m} панелей',
+      panels: 'Число панелей', pw: 'Мощность панели', psh: 'Эквивалент солнечных часов', tariff: 'Тариф на электричество', eff: 'КПД системы', cost: 'Стоимость установки', selfc: 'Доля собственного потребления', exp: 'Цена продажи в сеть',
+      install: 'Установить солнечные панели', edit: 'Изменить', save: 'Сохранить', del: 'Удалить', reset: 'Вернуть по умолчанию', installed: 'Установленные системы', none: 'Пока нет.',
+      kWp: 'Установленная мощность', day: 'Выработка в сутки', month: 'В месяц', year: 'В год', savM: 'Экономия в месяц', capex: 'Стоимость установки', payback: 'Срок окупаемости', yrs: 'лет',
+      sunFormula: 'Суточная выработка = панели × мощность панели (кВт) × солнечные часы × КПД. Экономия = собственное потребление × тариф + отдача в сеть × цена продажи (не розничный тариф).',
+      roofFull: 'На крыше помещается только {m} панелей', nInst: 'Установлено солнечных панелей: {n}', nSaved: 'Сохранено', nDel: 'Удалено', nPickB: 'Нажмите на здание на карте', confirmDel: 'Удалить эту солнечную систему?',
+      ln: 'Число фонарей', lw: 'Мощность фонаря', lh: 'Часы работы', ldim: 'Яркость в режиме экономии', lact: 'Ночное движение', perH: 'авт/ч', fromT: 'Взять из Трафик AI',
+      occ: 'доля полной яркости {p}', conv: 'Обычное освещение', smart: 'Умное освещение', saved: 'Сэкономлено электроэнергии', savM2: 'Экономия в месяц', red: 'Снижение потребления', perNight: 'кВт·ч/ночь',
+      lNote: 'Умное: при проезде фонари в радиусе 40 м горят полностью ~12 с, остальное время — на уровне экономии. Доля полной яркости = 1 − e^(−движение × 12 с / 3600).', fromTNote: 'Трафик AI: ночная нагрузка улицы {s} ≈ внепиковая нагрузка × 0,1 = {v} авт/ч',
+      link: 'Связь воды и энергии', linkSub: 'В синтетическом районе насосная станция питается от одного трансформатора. Если пропадёт электричество — насос остановится, и когда запас башни закончится, зона останется без воды.',
+      cut: 'Отключить трансформатор насоса', backup: 'Резервный генератор', restoreAll: 'Восстановить', pumpOn: 'Насос работает', pumpOff: 'Насос остановлен', pumpBackup: 'Насос работает от резервного генератора',
+      towerLeft: 'Запас башни', outage: 'Длительность отключения', dry: 'Здания без воды', lHours: '{h} ч', linkDemo: 'Синтетическая демонстрация — не карта уязвимостей реальной инфраструктуры',
+      nFail: 'Авария электросети: {n} зданий без света', nRestore: 'Электроснабжение восстановлено', nPick: 'Нажмите на линию или трансформатор'
+    },
+    en: {
+      hero: 'Smart energy grid', sub: 'Power grid, blackout simulator, rooftop solar and smart street lighting',
+      t_grid: 'Grid', t_sun: 'Solar', t_light: 'Lighting', t_link: 'Link',
+      demoNet: 'Demo network (synthetic)', osmB: 'OSM buildings', demoB: 'Demo buildings', est: 'Estimate', sim: 'Simulation', loading: 'Loading district data…',
+      repair: 'Repair time (base)', crew: 'Crew speed', h: 'h', kmh: 'km/h',
+      pick: 'Pick a line or transformer on the map', picking: 'Click a line or transformer…', selT: 'Selected: transformer {id}', selL: 'Selected: line section · {n}', noSel: 'Nothing selected — a large feeder will be used',
+      fail: 'Simulate power outage', restore: 'Restore power grid', failed: 'Power outage active', ok: 'All buildings have power',
+      noPow: 'Buildings without power', served: 'Power availability', affR: 'Residents affected', ens: 'Unserved energy', rec: 'Recovery time', kwh: 'kWh',
+      recNote: 'Recovery = base repair time + travel there and back (distance from the substation ÷ crew speed). Unserved energy = load cut × recovery time.',
+      gridStats: 'Grid figures', subst: 'Substation', tfs: 'Transformers', feeders: 'Feeder length', peak: 'Evening peak load', kw: 'kW',
+      diag: 'Power grid diagram',
+      sunPick: 'Pick a roof on the map', sunPicking: 'Click a building on the map…', noBld: 'No building selected — click a roof on the map', bldInfo: '{a} m² · {l} floors · room for up to {m} panels',
+      panels: 'Number of panels', pw: 'Panel power', psh: 'Peak sun hours', tariff: 'Electricity tariff', eff: 'System efficiency', cost: 'Installation cost', selfc: 'Self-consumption share', exp: 'Export price',
+      install: 'Install solar panels', edit: 'Edit', save: 'Save', del: 'Delete', reset: 'Reset to defaults', installed: 'Installed systems', none: 'None yet.',
+      kWp: 'Installed power', day: 'Daily production', month: 'Monthly', year: 'Annual', savM: 'Monthly savings', capex: 'Installation cost', payback: 'Payback period', yrs: 'yrs',
+      sunFormula: 'Daily production = panels × panel power (kW) × peak sun hours × efficiency. Savings = self-consumed energy × tariff + exported energy × export price (not the retail tariff).',
+      roofFull: 'Only {m} panels fit on this roof', nInst: 'Solar panels installed: {n}', nSaved: 'Saved', nDel: 'Deleted', nPickB: 'Click a building on the map', confirmDel: 'Delete this solar system?',
+      ln: 'Number of streetlights', lw: 'Lamp power', lh: 'Operating hours', ldim: 'Energy-saving brightness', lact: 'Night traffic', perH: 'veh/h', fromT: 'Take from Traffic AI',
+      occ: 'full-power share {p}', conv: 'Conventional lighting', smart: 'Smart lighting', saved: 'Electricity saved', savM2: 'Monthly savings', red: 'Energy reduction', perNight: 'kWh/night',
+      lNote: 'Smart: when a vehicle passes, lamps within 40 m run at full power for ~12 s, otherwise at the saving level. Full-power share = 1 − e^(−traffic × 12 s / 3600).', fromTNote: 'Traffic AI: night load of {s} ≈ off-peak load × 0.1 = {v} veh/h',
+      link: 'Water–energy link', linkSub: 'In the synthetic district the pump station is fed by one transformer. If power fails, the pump stops, and when the water tower runs out the zone loses water.',
+      cut: 'Cut power to the pump transformer', backup: 'Backup generator', restoreAll: 'Restore', pumpOn: 'Pump running', pumpOff: 'Pump stopped', pumpBackup: 'Pump running on the backup generator',
+      towerLeft: 'Tower storage', outage: 'Outage duration', dry: 'Buildings without water', lHours: '{h} h', linkDemo: 'Synthetic demonstration — not a vulnerability map of real infrastructure',
+      nFail: 'Power outage: {n} buildings dark', nRestore: 'Power restored', nPick: 'Click a line or transformer'
+    }
+  };
+  const tr = K.tr(DICT);
+  const SUN = { n: 24, pw: 450, psh: 4.5, tariff: 25, eff: 80, cost: 380, sc: 70, exp: 12 };
+  const P = Q.EN = { tab: 'grid', picking: false, sunPick: false };
+  const st = () => U.st().energy;
+  const draftOf = () => { const s = st(); if (!s.draft || typeof s.draft !== 'object') s.draft = Object.assign({ bid: null }, SUN); for (const k in SUN) if (s.draft[k] === undefined) s.draft[k] = SUN[k]; return s.draft; };
+
+  /* ---------- grid / blackout ---------- */
+  P.autoFail = () => { const d = U.d; let best = null, bd = Infinity; const tot = d.tf.reduce((t, x) => t + x.kw, 0); for (const l of d.power.links.values()) { const x = Math.abs(l.load - tot / 3); if (x < bd) { bd = x; best = l; } } return best ? { kind: 'link', node: best.child } : { kind: 'tf', id: d.tf[0].id }; };
+  P.stats = () => {
+    const d = U.d, s = st(), PS = U.powerState(), dead = PS.dead;
+    const darkB = d.blds.filter((b) => dead.has(b.tf)), kwCut = d.tf.filter((t) => dead.has(t.id)).reduce((x, t) => x + t.kw, 0);
+    const hrs = U.outageHours(); let km = 0; for (const l of d.power.links.values()) km += l.len;
+    return { PS, darkB, kwCut, hrs, ens: kwCut * hrs, served: 1 - darkB.length / d.blds.length, pop: darkB.reduce((x, b) => x + b.pop, 0), km: km / 1000, peak: d.tf.reduce((x, t) => x + t.kw, 0) };
+  };
+  let restoreT = 0;
+  P.draw = () => {
+    if (Q.S.view !== 'energy' || !U.d) return;
+    const d = U.d, g = d.g, s = st(), S = P.stats(), dead = S.PS.dead, f = [], now = performance.now(), sub = g.nodes[d.sub].xy;
+    const rest = restoreT && now - restoreT < 2600 ? (now - restoreT) / 2600 : 1;
+    const maxD = Math.max(1, ...d.blds.map((b) => Math.hypot(b.xy[0] - sub[0], b.xy[1] - sub[1])));
+    const solarB = new Set((s.solar || []).map((x) => x.bid));
+    for (const b of d.blds) {
+      const lit = !dead.has(b.tf) && (rest >= 1 || Math.hypot(b.xy[0] - sub[0], b.xy[1] - sub[1]) / maxD < rest), sel = P.tab === 'sun' && draftOf().bid === b.key;
+      const col = sel ? '#1e293b' : !lit ? '#111827' : solarB.has(b.key) ? '#93c5fd' : b.res ? ['#fbbf24', '#f59e0b', '#fcd34d'][Math.floor(U.hash(b.key) * 3)] : '#fde68a';
+      f.push(U.bldFeat(b, col));
+    }
+    // feeders
+    for (const l of d.power.links.values()) {
+      const a = g.nodes[l.parent].xy, b = g.nodes[l.child].xy, off = S.PS.deadNodes.has(l.child), sel = s.fail && s.fail.kind === 'link' && s.fail.node === l.child, wd = 1.4 + Math.min(3, l.load / 600);
+      f.push(K.ln([a, b], { color: off ? '#ef4444' : '#facc15', w: wd, casing: off ? 'rgba(239,68,68,0.25)' : 'rgba(250,204,21,0.25)', opacity: 0.95 }));
+      if (sel && !s.failOn) f.push(K.ln([a, b], { color: '#22d3ee', w: wd + 3, dash: 1, opacity: 0.8 }));
+    }
+    // service drops to transformers
+    for (const t of d.tf) for (const b of t.blds) if (Math.hypot(b.xy[0] - t.xy[0], b.xy[1] - t.xy[1]) < 600) f.push(K.ln([t.xy, b.xy], { color: dead.has(t.id) ? '#7f1d1d' : '#22d3ee', w: 0.6, opacity: 0.35 }));
+    for (const t of d.tf) { const off = dead.has(t.id), sel = s.fail && s.fail.kind === 'tf' && s.fail.id === t.id; f.push(K.ext(K.sq(t.xy, 3.2), off ? '#7f1d1d' : sel ? '#22d3ee' : '#06b6d4', 3.4)); f.push(K.pt(t.xy, { r: 0, label: t.id + (t.id === d.pumpTf ? ' ⛲' : ''), dy: 1, lc: off ? '#fca5a5' : '#a5f3fc', ts: 10, z: 4 })); }
+    f.push(K.ext(K.sq(sub, 14), '#0e7490', 6), K.ext(K.sq([sub[0] - 6, sub[1] - 6], 2), '#e2e8f0', 13, 6), K.ext(K.sq([sub[0] + 6, sub[1] + 6], 2), '#e2e8f0', 13, 6), K.pt(sub, { r: 0, label: tr('subst'), dy: 1, lc: '#fde68a', ts: 11, z: 14 }));
+    // solar draft footprint
+    if (P.tab === 'sun') f.push(...P.solarFeats());
+    else f.push(...P.solarFeats(true));
+    K.set('tool', f);
+    if (rest < 1) setTimeout(P.draw, 120);
+    // energy flow + lighting animation
+    const links = [...d.power.links.values()];
+    K.animate('energy', (sec) => {
+      const o = [];
+      for (let i = 0; i < links.length; i += Math.max(1, Math.floor(links.length / 140))) { const l = links[i]; if (S.PS.deadNodes.has(l.child)) continue; const a = g.nodes[l.parent].xy, b = g.nodes[l.child].xy, fr = (sec * 0.9 * 60 / Math.max(25, l.len) + i * 0.29) % 1; o.push(K.pt([a[0] + (b[0] - a[0]) * fr, a[1] + (b[1] - a[1]) * fr], { color: '#fef08a', r: 2.6, stroke: 'rgba(250,204,21,0.4)', sw: 3, z: 1 })); }
+      if (P.tab === 'light') o.push(...P.lightFeats(sec));
+      return o;
+    });
+  };
+
+  /* ---------- solar ---------- */
+  const pip = E.pip;
+  P.roof = (b) => {   // panel grid on the roof: local axis = longest footprint edge, 1.13 × 2.28 m panels in rows 1.1 m apart, 1 m setback
+    if (P._rc && P._rc.key === b.key) return P._rc.r;
+    const xy = b.ring.map(K.xy), c = b.xy; let ax = [1, 0], best = 0;
+    for (let i = 1; i < xy.length; i++) { const dx = xy[i][0] - xy[i - 1][0], dy = xy[i][1] - xy[i - 1][1], L = Math.hypot(dx, dy); if (L > best) { best = L; ax = [dx / L, dy / L]; } }
+    const nx = [-ax[1], ax[0]], loc = xy.map((q) => [(q[0] - c[0]) * ax[0] + (q[1] - c[1]) * ax[1], (q[0] - c[0]) * nx[0] + (q[1] - c[1]) * nx[1]]);
+    const inset = loc.map((q) => { const L = Math.hypot(q[0], q[1]) || 1; return [q[0] - q[0] / L * 1.0, q[1] - q[1] / L * 1.0]; });
+    const xs = loc.map((q) => q[0]), ys = loc.map((q) => q[1]), cells = [], pw = 1.13, ph = 2.28, gx = 0.05, gy = 1.1;
+    for (let y = Math.min(...ys) + 1; y + ph <= Math.max(...ys) - 1; y += ph + gy) for (let x = Math.min(...xs) + 1; x + pw <= Math.max(...xs) - 1; x += pw + gx) {
+      const q = [[x, y], [x + pw, y], [x + pw, y + ph], [x, y + ph]]; if (q.every((v) => pip(v, inset))) cells.push(q);
+    }
+    cells.sort((p, q) => Math.hypot((p[0][0] + p[2][0]) / 2, (p[0][1] + p[2][1]) / 2 * 1.6) - Math.hypot((q[0][0] + q[2][0]) / 2, (q[0][1] + q[2][1]) / 2 * 1.6));   // fill from the middle of the roof outward
+    const toW = (q) => [c[0] + q[0] * ax[0] + q[1] * nx[0], c[1] + q[0] * ax[1] + q[1] * nx[1]];
+    const r = { cells, loc, ax, nx, toW, max: cells.length }; P._rc = { key: b.key, r }; return r;
+  };
+  P.calc = (x) => {
+    const kW = x.n * x.pw / 1000, day = kW * x.psh * x.eff / 100, month = day * 30.4, year = day * 365;
+    const sav = month * (x.sc / 100 * x.tariff + (1 - x.sc / 100) * x.exp), capex = kW * 1000 * x.cost;
+    return { kW, day, month, year, sav, capex, payback: sav > 0 ? capex / (sav * 12) : Infinity };
+  };
+  P.bld = (key) => U.d && U.d.blds.find((b) => b.key === key);
+  P.solarFeats = (installedOnly) => {
+    const out = [], s = st(), list = (s.solar || []).slice();
+    const dr = draftOf(); if (!installedOnly && dr.bid && !list.some((x) => x.bid === dr.bid && x.editing)) list.push(Object.assign({ draft: true }, dr));
+    for (const x of list) {
+      const b = P.bld(x.bid); if (!b) continue; const R = P.roof(b), n = Math.min(x.n, R.max), top = Math.max(3, b.h);
+      for (let i = 0; i < n; i++) out.push(K.pg(R.cells[i].map(R.toW), { kind: 'ext', color: x.draft ? '#38bdf8' : '#1d4ed8', height: top + 0.45, base: top + 0.05, top: 1 }));
+      if (x.draft) out.push(K.ln(b.ring.map(K.xy), { color: '#22d3ee', w: 2.2, dash: 1 }));
+    }
+    return out;
+  };
+  P.svgRoof = (b, x) => {   // isometric building with panels, sun and shadow
+    const R = P.roof(b), n = Math.min(x.n, R.max), loc = R.loc, h = Math.max(3, b.h), W = 360, H = 220, C = Math.cos(Math.PI / 6);
+    const xs = loc.map((q) => q[0]), ys = loc.map((q) => q[1]), span = Math.max(...xs) - Math.min(...xs) + Math.max(...ys) - Math.min(...ys) + 8;
+    const k = Math.min((W - 60) / (span * C), (H - 70) / (span * 0.5 + h * 1.0)), ox = W / 2, oy = H / 2 + h * k * 0.45 + 10;
+    const P2 = (q, z) => [ox + (q[0] + q[1]) * C * k, oy + (q[0] - q[1]) * 0.5 * k - z * k];
+    const path = (pts, z) => pts.map((q, i) => { const p = P2(q, z); return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('') + 'Z';
+    let walls = '';
+    for (let i = 1; i < loc.length; i++) { const a = loc[i - 1], bq = loc[i], nrm = (bq[1] - a[1]) - (bq[0] - a[0]); const A = P2(a, 0), B = P2(bq, 0), A2 = P2(a, h), B2 = P2(bq, h); const shade = nrm > 0 ? '#1e3a5f' : '#2b4a73'; walls += `<path d="M${A[0]} ${A[1]}L${B[0]} ${B[1]}L${B2[0]} ${B2[1]}L${A2[0]} ${A2[1]}Z" fill="${shade}" stroke="#0b1a2e" stroke-width=".4"/>`; }
+    // windows on two faces
+    const shadow = path(loc.map((q) => [q[0] + h * 0.45, q[1] - h * 0.25]), 0);
+    let pan = '';
+    for (let i = 0; i < n; i++) { const q = R.cells[i]; pan += `<path d="${path(q, h + 0.4)}" fill="url(#sPv)" stroke="#bfdbfe" stroke-width=".35"/>`; const m1 = [(q[0][0] + q[1][0]) / 2, (q[0][1] + q[1][1]) / 2], m2 = [(q[3][0] + q[2][0]) / 2, (q[3][1] + q[2][1]) / 2], a = P2(m1, h + 0.41), b2 = P2(m2, h + 0.41); pan += `<path d="M${a[0]} ${a[1]}L${b2[0]} ${b2[1]}" stroke="#93c5fd" stroke-width=".3" opacity=".7"/>`; }
+    const rd = G.matchMedia && G.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    return `<svg class="xt-psvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(tr('panels'))}: ${n}">
+      <defs><linearGradient id="sSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1a2e"/><stop offset="1" stop-color="#132b46"/></linearGradient>
+      <linearGradient id="sPv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1e40af"/><stop offset=".55" stop-color="#2563eb"/><stop offset="1" stop-color="#60a5fa"/></linearGradient>
+      <radialGradient id="sSun"><stop offset="0" stop-color="#fef9c3"/><stop offset=".4" stop-color="#fde047" stop-opacity=".9"/><stop offset="1" stop-color="#f59e0b" stop-opacity="0"/></radialGradient></defs>
+      <rect width="${W}" height="${H}" fill="url(#sSky)"/>
+      <circle cx="${W - 40}" cy="34" r="30" fill="url(#sSun)">${rd ? '' : '<animate attributeName="r" values="27;32;27" dur="4s" repeatCount="indefinite"/>'}</circle>
+      ${[0, 1, 2].map((i) => `<line x1="${W - 60 - i * 6}" y1="${50 + i * 8}" x2="${ox + 20}" y2="${oy - h * k - 10 + i * 10}" stroke="#fde68a" stroke-width=".8" opacity=".25"/>`).join('')}
+      <path d="${shadow}" fill="#020617" opacity=".45"/>${walls}<path d="${path(loc, h)}" fill="#475569" stroke="#94a3b8" stroke-width=".6"/>${pan}
+      <text x="10" y="${H - 8}" class="xt-psvg-l">${n} × ${x.pw} W · ${Q.n(n * x.pw / 1000, 1)} kWp</text></svg>`;
+  };
+
+  /* ---------- smart lighting ---------- */
+  P.street = () => {   // the busiest-looking street through the district: longest run of edges with one name near the centre
+    if (P._st && P._st.d === U.d) return P._st.s; const d = U.d, g = d.g, by = new Map();
+    g.edges.forEach((e, i) => { if (!e.name) return; const m = [(g.nodes[e.a].xy[0] + g.nodes[e.b].xy[0]) / 2, (g.nodes[e.a].xy[1] + g.nodes[e.b].xy[1]) / 2]; if (Math.hypot(m[0] - d.c[0], m[1] - d.c[1]) > 900) return; const x = by.get(e.name) || by.set(e.name, { len: 0, ed: [] }).get(e.name); x.len += e.len; x.ed.push(i); });
+    let best = null; for (const [n, x] of by) if (!best || x.len > best.len) best = Object.assign({ name: n }, x);
+    if (!best) { const e = g.edges.slice().sort((a, b) => b.len - a.len)[0]; best = { name: '', len: e.len, ed: [g.edges.indexOf(e)] }; }
+    const segs = best.ed.map((i) => [g.nodes[g.edges[i].a].xy, g.nodes[g.edges[i].b].xy]);
+    const s = { name: best.name, len: best.len, segs }; P._st = { d: U.d, s }; return s;
+  };
+  P.trafficNight = () => {   // Traffic AI: off-peak load on the nearest modelled road segment × 0.25
+    const s = P.street(), M = Q.M; if (!M || !s.segs.length) return null; const m = s.segs[Math.floor(s.segs.length / 2)][0];
+    let best = null, bd = Infinity; for (const x of M.traffic.segs) { const d = Math.hypot(x.xy[0] - m[0], x.xy[1] - m[1]); if (d < bd) { bd = d; best = x; } }
+    if (!best) return null; const off = Q.S.trafficMode === 'offpeak' ? best.load : best.load * 0.62;
+    return { v: Math.max(5, Math.round(off * 0.1)), name: best.name || s.name };
+  };
+  P.lightCalc = () => {
+    const L = st().light, act = L.fromT && P.trafficNight() ? P.trafficNight().v : L.act;
+    const conv = L.n * L.w * L.hours / 1000, occ = 1 - Math.exp(-act * 12 / 3600), smart = conv * (L.dim / 100 + (1 - L.dim / 100) * occ);
+    return { act, conv, smart, saved: conv - smart, red: conv ? (conv - smart) / conv : 0, money: (conv - smart) * 30.4 * L.tariff, occ };
+  };
+  P.lampsOnStreet = () => {
+    const s = P.street(), L = st().light, tot = s.segs.reduce((t, q) => t + Math.hypot(q[1][0] - q[0][0], q[1][1] - q[0][1]), 0), n = Math.max(2, Math.min(L.n, 200)), out = [];
+    for (let i = 0; i < n; i++) { let dd = (i + 0.5) / n * tot; for (const q of s.segs) { const l = Math.hypot(q[1][0] - q[0][0], q[1][1] - q[0][1]); if (dd <= l) { const t = dd / l, nx = (q[1][1] - q[0][1]) / (l || 1), ny = -(q[1][0] - q[0][0]) / (l || 1), sd = i % 2 ? 9 : -9; out.push({ p: [q[0][0] + (q[1][0] - q[0][0]) * t + nx * sd, q[0][1] + (q[1][1] - q[0][1]) * t + ny * sd], seg: q, t }); break; } dd -= l; } }
+    return out;
+  };
+  P.lightFeats = (sec) => {
+    const s = P.street(), C = P.lightCalc(), L = st().light, lamps = P._lamps && P._lampsKey === L.n + s.name ? P._lamps : (P._lamps = P.lampsOnStreet(), P._lampsKey = L.n + s.name, P._lamps);
+    // agents: count ~ traffic, moving along the street segments (deterministic)
+    const nA = Math.max(1, Math.min(12, Math.round(C.act / 60))), tot = s.segs.length, agents = [], out = [];
+    for (let k = 0; k < nA; k++) { const fr = ((sec * 11 / Math.max(200, s.len)) + k / nA) % 1, si = Math.min(tot - 1, Math.floor(fr * tot)), q = s.segs[si], t = fr * tot - si; agents.push([q[0][0] + (q[1][0] - q[0][0]) * t, q[0][1] + (q[1][1] - q[0][1]) * t]); }
+    for (const l of lamps) { const near = agents.some((a) => Math.hypot(a[0] - l.p[0], a[1] - l.p[1]) < 40), b = near ? 1 : L.dim / 100; out.push(K.pt(l.p, { color: '#fde68a', r: 3 + b * 9, stroke: 'rgba(253,230,138,' + (0.15 + b * 0.35).toFixed(2) + ')', sw: 4 + b * 8, opacity: 0.35 + b * 0.65, z: 6 })); }
+    for (const a of agents) out.push(K.pt(a, { color: '#f8fafc', r: 3.2, stroke: '#38bdf8', sw: 1.4, z: 0.5 }));
+    return out;
+  };
+  P.svgLight = () => {   // animated street in the panel; brightness follows passing cars
+    const C = P.lightCalc(), L = st().light, rd = G.matchMedia && G.matchMedia('(prefers-reduced-motion: reduce)').matches, n = 9;
+    let lamps = ''; for (let i = 0; i < n; i++) { const x = 20 + i * 40; lamps += `<g class="sl-l" data-x="${x}"><rect x="${x - 1}" y="40" width="2" height="62" fill="#64748b"/><path d="M${x} 40 h10" stroke="#64748b" stroke-width="2"/><circle cx="${x + 10}" cy="42" r="4" fill="#fde68a" class="sl-b" opacity="${(L.dim / 100).toFixed(2)}"/><path class="sl-cone" d="M${x + 4} 44 L${x - 14} 118 L${x + 34} 118 L${x + 16} 44Z" fill="url(#slCone)" opacity="${(L.dim / 100 * 0.8).toFixed(2)}"/></g>`; }
+    const cars = Math.max(1, Math.min(4, Math.round(C.act / 120)));
+    let cs = ''; for (let k = 0; k < cars; k++) cs += `<g class="sl-car" data-k="${k}"><rect x="-9" y="110" width="18" height="6" rx="2" fill="#e2e8f0"/><circle cx="8" cy="113" r="1.5" fill="#fef08a"/></g>`;
+    return `<svg class="xt-bsvg sl" viewBox="0 0 360 130" role="img" aria-label="${esc(tr('smart'))}"><defs><linearGradient id="slCone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fde68a" stop-opacity=".7"/><stop offset="1" stop-color="#fde68a" stop-opacity="0"/></linearGradient></defs>
+      <rect width="360" height="130" fill="#050b16"/><rect y="104" width="360" height="26" fill="#111827"/><path d="M0 118 H360" stroke="#475569" stroke-dasharray="10 8"/>${lamps}${cs}${rd ? '' : ''}</svg>`;
+  };
+  let slRaf = 0;
+  P.animSvg = () => {
+    cancelAnimationFrame(slRaf); const svg = $('#enLight svg'); if (!svg) return;
+    const L = st().light, C = P.lightCalc(), cars = $$('.sl-car', svg), lamps = $$('.sl-l', svg), t0 = performance.now(), rd = G.matchMedia && G.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const lvl = lamps.map(() => L.dim / 100);
+    const tick = (now) => {
+      if (!document.body.contains(svg)) return; const t = (now - t0) / 1000;
+      const xs = cars.map((c, k) => ((t * 70 + k * 360 / cars.length) % 420) - 30);
+      cars.forEach((c, k) => c.setAttribute('transform', `translate(${xs[k].toFixed(1)} 0)`));
+      lamps.forEach((l, i) => { const x = +l.dataset.x + 10, near = xs.some((cx) => Math.abs(cx - x) < 45), tgt = near ? 1 : L.dim / 100; lvl[i] += (tgt - lvl[i]) * 0.12; $('.sl-b', l).setAttribute('opacity', lvl[i].toFixed(2)); $('.sl-cone', l).setAttribute('opacity', (lvl[i] * 0.8).toFixed(2)); });
+      if (!rd) slRaf = requestAnimationFrame(tick);
+    };
+    slRaf = requestAnimationFrame(tick);
+  };
+
+  /* ---------- water–energy link (shared by both modules) ---------- */
+  U.linkHtml = (from) => {
+    if (!U.d) return ''; const WS = U.waterState(), s = st(), S = P.stats(), cutPump = s.failOn && S.PS.dead.has(U.d.pumpTf);
+    const pumpState = cutPump ? (s.backup ? 'pumpBackup' : 'pumpOff') : 'pumpOn', rd = G.matchMedia && G.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const towerLeft = WS.pumpOff ? Math.max(0, WS.towerH - WS.outH) : WS.towerH, fl = (on, c) => `stroke="${on ? c : '#334155'}" ${on && !rd ? 'stroke-dasharray="6 6" class="wd-flow"' : ''}`;
+    const powerOk = !cutPump, genOn = cutPump && s.backup, pumpRun = !WS.pumpOff, dry = WS.affB.length && WS.cause === 'power';
+    return `<section class="xt-card"><h4>${esc(tr('link'))} ${K.tag('demo', tr('demoNet'))}</h4><p class="xt-sm">${esc(tr('linkSub'))}</p>
+      <svg class="wd" viewBox="0 0 360 150" role="img" aria-label="${esc(tr('link'))}"><rect width="360" height="150" rx="12" fill="#06101f"/>
+        <g class="wd-n" data-lk="sub" tabindex="0" role="button" aria-label="${esc(tr('subst'))}"><rect x="10" y="20" width="56" height="34" rx="6" fill="#0e7490" stroke="#67e8f9"/><text x="38" y="41" text-anchor="middle" class="wd-t">⚡ ${esc(tr('subst').split(' ')[0])}</text></g>
+        <path d="M66 37 H120" fill="none" stroke-width="3" ${fl(powerOk, '#facc15')}/>
+        <g class="wd-n" data-lk="tf" tabindex="0" role="button" aria-label="${esc(U.d.pumpTf)}"><rect x="120" y="22" width="40" height="30" rx="6" fill="${powerOk ? '#155e75' : '#7f1d1d'}" stroke="${powerOk ? '#22d3ee' : '#ef4444'}"/><text x="140" y="41" text-anchor="middle" class="wd-t">${U.d.pumpTf}</text></g>
+        <g class="wd-n" data-lk="gen" tabindex="0" role="button" aria-label="${esc(tr('backup'))}"><rect x="120" y="96" width="40" height="30" rx="6" fill="${genOn ? '#166534' : '#1f2937'}" stroke="${genOn ? '#22c55e' : '#475569'}"/><text x="140" y="115" text-anchor="middle" class="wd-t">⛽ ${genOn ? 'ON' : 'OFF'}</text></g>
+        <path d="M160 37 C 180 37, 185 70, 200 70" fill="none" stroke-width="3" ${fl(powerOk, '#facc15')}/><path d="M160 111 C 180 111, 185 80, 200 80" fill="none" stroke-width="3" ${fl(genOn, '#22c55e')}/>
+        <g><rect x="200" y="58" width="40" height="34" rx="6" fill="${pumpRun ? '#0284c7' : '#334155'}" stroke="#7dd3fc"/><circle cx="220" cy="75" r="8" fill="none" stroke="#e0f2fe" stroke-width="1.5">${pumpRun && !rd ? '<animateTransform attributeName="transform" type="rotate" from="0 220 75" to="360 220 75" dur="2s" repeatCount="indefinite"/>' : ''}</circle></g>
+        <path d="M240 75 H270" fill="none" stroke-width="3" ${fl(pumpRun, '#22d3ee')}/>
+        <g><rect x="276" y="40" width="10" height="50" fill="#64748b"/><rect x="266" y="20" width="30" height="24" rx="8" fill="#0c4a6e" stroke="#7dd3fc"/><rect x="268" y="${22 + 20 * (1 - Math.min(1, towerLeft / Math.max(1, WS.towerH)))}" width="26" height="${20 * Math.min(1, towerLeft / Math.max(1, WS.towerH))}" rx="5" fill="#38bdf8" opacity=".8"/></g>
+        <path d="M296 32 C 320 32, 320 75, 330 75" fill="none" stroke-width="3" ${fl(!dry, '#22d3ee')}/>
+        <g><rect x="318" y="88" width="32" height="40" rx="4" fill="${dry ? '#7f1d1d' : '#1e3a8a'}" stroke="${dry ? '#ef4444' : '#60a5fa'}"/>${[0, 1, 2].map((i) => `<rect x="${323 + (i % 3) * 8}" y="95" width="5" height="5" fill="${dry ? '#450a0a' : '#fde68a'}"/>`).join('')}</g>
+        <text x="200" y="110" class="wd-s">${esc(tr(pumpState))}</text></svg>
+      <div class="xt-stats">
+        ${K.stat(tr('outage'), Q.n(WS.outH, 1) + ' <em>' + esc(tr('h')) + '</em>', '', WS.outH ? 'warm' : 'good')}
+        ${K.stat(tr('towerLeft'), Number.isFinite(towerLeft) ? Q.n(towerLeft, 1) + ' <em>' + esc(tr('h')) + '</em>' : '∞', Q.n(U.TOWER_M3) + ' м³', towerLeft < 2 ? 'bad' : 'cool')}
+        ${K.stat(tr('dry'), Q.n(WS.cause === 'power' ? WS.affB.length : 0), esc(tr(pumpState)), dry ? 'bad' : 'good')}
+        ${K.stat(tr('affR'), Q.n(WS.cause === 'power' ? WS.affB.reduce((t, b) => t + b.pop, 0) : 0), esc(tr('est')), dry ? 'warm' : '')}
+      </div>
+      <div class="xt-acts"><button class="xt-btn pri dngp" data-lka="cut">${esc(tr('cut'))}</button>${K.toggle('lkBackup' + from, tr('backup'), s.backup)}<button class="xt-btn" data-lka="restore">${esc(tr('restoreAll'))}</button></div>
+      ${K.slider('lkRepair' + from, tr('repair'), s.repair, 1, 24, 1, s.repair + ' ' + tr('h'))}
+      <p class="xt-sm">${esc(tr('linkDemo'))}</p></section>`;
+  };
+  U.linkForm = (host) => { if (host) host.innerHTML = ''; };
+  U.linkBind = (el, from) => {
+    const s = st(), redo = () => { Q.save(); Q.refreshView(); };
+    $$('[data-lka="cut"]', el).forEach((b) => b.onclick = () => { s.fail = { kind: 'tf', id: U.d.pumpTf }; s.failOn = true; restoreT = 0; redo(); Q.notify(tr('nFail', { n: P.stats().darkB.length }), 'warn'); });
+    $$('[data-lka="restore"]', el).forEach((b) => b.onclick = () => { s.failOn = false; s.backup = false; restoreT = performance.now(); redo(); Q.notify(tr('nRestore'), 'ok'); });
+    const bk = $('#lkBackup' + from, el); if (bk) bk.onchange = (e) => { s.backup = e.target.checked; redo(); };
+    const rp = $('#lkRepair' + from, el); if (rp) { rp.oninput = () => { K.sliderFill(rp); $('#lkRepair' + from + 'O', el).textContent = rp.value + ' ' + tr('h'); }; rp.onchange = () => { s.repair = +rp.value; redo(); }; }
+    $$('[data-lk]', el).forEach((n) => n.onclick = () => { const k = n.dataset.lk; if (k === 'gen') { s.backup = !s.backup; redo(); } else if (k === 'tf') { s.fail = { kind: 'tf', id: U.d.pumpTf }; s.failOn = !s.failOn; if (!s.failOn) restoreT = performance.now(); redo(); } else Q.open('energy'); });
+  };
+
+  /* ---------- panel ---------- */
+  const diagram = (S) => {   // substation → transformers ring; click a transformer to select it
+    const d = U.d, s = st(), n = d.tf.length, rd = G.matchMedia && G.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let g = '';
+    d.tf.forEach((t, i) => {
+      const a = -Math.PI / 2 + (i / n) * Math.PI * 2, x = 220 + Math.cos(a) * 105, y = 85 + Math.sin(a) * 62, off = S.PS.dead.has(t.id), sel = s.fail && s.fail.kind === 'tf' && s.fail.id === t.id;
+      g += `<path d="M120 85 Q ${(120 + x) / 2} ${(85 + y) / 2 - 18} ${x} ${y}" fill="none" stroke="${off ? '#ef4444' : '#facc15'}" stroke-width="${1 + t.kw / 400}" ${off || rd ? '' : 'stroke-dasharray="4 7" class="wd-flow"'} opacity=".85"/>
+        <g class="wd-n" data-tf="${t.id}" tabindex="0" role="button" aria-label="${t.id}"><circle cx="${x}" cy="${y}" r="13" fill="${off ? '#450a0a' : sel ? '#155e75' : '#0b2a3a'}" stroke="${off ? '#ef4444' : sel ? '#22d3ee' : '#38bdf8'}" stroke-width="${sel ? 2.4 : 1.4}"/><text x="${x}" y="${y + 3}" text-anchor="middle" class="wd-t">${t.id}</text>${t.id === d.pumpTf ? `<text x="${x}" y="${y + 24}" text-anchor="middle" class="wd-s">⛲</text>` : ''}</g>`;
+    });
+    return `<svg class="wd" viewBox="0 0 360 170" role="img" aria-label="${esc(tr('diag'))}"><rect width="360" height="170" rx="12" fill="#06101f"/>
+      <g class="wd-n" data-tf="sub" tabindex="0" role="button" aria-label="${esc(tr('subst'))}"><rect x="76" y="66" width="44" height="38" rx="7" fill="#0e7490" stroke="#67e8f9"/><path d="M98 72 l-6 12 h8 l-6 12" stroke="#fef08a" stroke-width="2.2" fill="none"/></g>
+      <text x="98" y="118" text-anchor="middle" class="wd-s">${esc(tr('subst'))}</text>${g}
+      <text x="12" y="160" class="wd-s">${S.darkB.length ? '⚠ ' + Q.n(S.darkB.length) + ' / ' + Q.n(d.blds.length) : '✓ ' + Q.n(d.blds.length)}</text></svg>`;
+  };
+  const tabs = () => `<div class="xt-tabs" role="tablist">${['grid', 'sun', 'light', 'link'].map((k) => `<button role="tab" data-et="${k}" class="${P.tab === k ? 'on' : ''}" aria-selected="${P.tab === k}">${esc(tr('t_' + k))}</button>`).join('')}</div>`;
+  const selTxt = () => { const s = st(); if (!s.fail) return tr('noSel'); if (s.fail.kind === 'tf') return tr('selT', { id: s.fail.id }); const l = U.d.power.links.get(s.fail.node); return tr('selL', { n: (l && l.name) || '—' }); };
+
+  Q.views.energy = {
+    sub: null,
+    form: () => {
+      const s = st(), d = U.d;
+      const head = `<section class="xt-hero"><div class="xt-hero-t"><span class="xt-eye xt-eye-e">${esc(tr('hero'))}</span><p>${esc(tr('sub'))}</p></div><div class="xt-tags">${K.tag('demo', tr('demoNet'))}${d ? K.tag(d.kind === 'osm' ? 'ver' : 'demo', d.kind === 'osm' ? tr('osmB') : tr('demoB')) : ''}</div></section>${tabs()}`;
+      if (!d) return `<div class="xt xt-e">${head}<p class="xt-sm">${esc(tr('loading'))}</p></div>`;
+      if (P.tab === 'grid') return `<div class="xt xt-e">${head}<div class="xt-diag" id="eDiag"></div>
+        <section class="xt-card">
+          ${K.slider('eRep', tr('repair'), s.repair, 1, 24, 1, s.repair + ' ' + tr('h'))}
+          ${K.slider('eCrew', tr('crew'), s.crew, 10, 60, 5, s.crew + ' ' + tr('kmh'))}
+          <p class="xt-sm" id="eSel">${esc(selTxt())}</p>
+          <div class="xt-row"><button class="xt-btn ghost${P.picking ? ' pri' : ''}" id="ePick">${esc(P.picking ? tr('picking') : tr('pick'))}</button></div>
+          <div class="xt-acts"><button class="xt-btn pri dngp" id="eFail">${esc(tr('fail'))}</button><button class="xt-btn" id="eRestore">${esc(tr('restore'))}</button></div></section></div>`;
+      if (P.tab === 'sun') {
+        const x = draftOf(), b = x.bid && P.bld(x.bid), R = b ? P.roof(b) : null;
+        return `<div class="xt xt-e">${head}<div class="xt-diag" id="eRoof">${b ? P.svgRoof(b, x) : `<div class="xt-empty">${esc(tr('noBld'))}</div>`}</div>
+          <section class="xt-card"><p class="xt-sm">${b ? esc(tr('bldInfo', { a: Q.n(b.area), l: b.levels, m: R.max })) : esc(tr('noBld'))}</p>
+            <div class="xt-row"><button class="xt-btn ghost${P.sunPick ? ' pri' : ''}" id="sPick">${esc(P.sunPick ? tr('sunPicking') : tr('sunPick'))}</button></div>
+            ${K.slider('sN', tr('panels'), x.n, 5, 100, 1, Math.min(x.n, R ? R.max : 100) + (R && x.n > R.max ? ' / ' + R.max : ''), R && x.n > R.max ? tr('roofFull', { m: R.max }) : '')}
+            ${K.slider('sPw', tr('pw'), x.pw, 250, 700, 10, x.pw + ' W')}
+            ${K.slider('sPsh', tr('psh'), x.psh, 1, 8, 0.1, Q.n(x.psh, 1) + ' ' + tr('h'))}
+            ${K.slider('sTar', tr('tariff'), x.tariff, 10, 60, 0.5, Q.n(x.tariff, 1) + ' ₸/кВт·сағ')}
+            ${K.slider('sEff', tr('eff'), x.eff, 50, 95, 1, x.eff + '%')}
+            ${K.slider('sCost', tr('cost'), x.cost, 150, 800, 10, x.cost + ' ₸/W')}
+            ${K.slider('sSc', tr('selfc'), x.sc, 10, 100, 5, x.sc + '%')}
+            ${K.slider('sExp', tr('exp'), x.exp, 0, 40, 0.5, Q.n(x.exp, 1) + ' ₸/кВт·сағ')}
+            <div class="xt-acts">
+              <button class="xt-btn pri" id="sInst"${x.edit ? ' hidden' : ''}>${esc(tr('install'))}</button>
+              <button class="xt-btn${x.edit ? ' pri' : ''}" id="sSave">${esc(tr('save'))}</button>
+              ${x.edit ? `<button class="xt-btn dng" id="sDelE">${esc(tr('del'))}</button>` : ''}
+              <button class="xt-btn ghost" id="sReset">${esc(tr('reset'))}</button></div>
+            <p class="xt-sm">${esc(tr('sunFormula'))}</p></section>
+          <section class="xt-card"><h4>${esc(tr('installed'))}</h4><div id="sList"></div></section></div>`;
+      }
+      if (P.tab === 'light') {
+        const L = s.light, T = P.trafficNight();
+        return `<div class="xt xt-e">${head}<div class="xt-diag" id="enLight">${P.svgLight()}</div>
+          <section class="xt-card">
+            ${K.slider('lN', tr('ln'), L.n, 10, 300, 5, Q.n(L.n))}
+            ${K.slider('lW', tr('lw'), L.w, 30, 250, 5, L.w + ' W')}
+            ${K.slider('lH', tr('lh'), L.hours, 6, 14, 0.5, Q.n(L.hours, 1) + ' ' + tr('h'))}
+            ${K.slider('lDim', tr('ldim'), L.dim, 10, 80, 5, L.dim + '%')}
+            ${K.toggle('lFromT', tr('fromT'), L.fromT)}
+            ${L.fromT && T ? `<p class="xt-sm">${esc(tr('fromTNote', { s: T.name || P.street().name, v: Q.n(T.v) }))}</p>` : K.slider('lAct', tr('lact'), L.act, 0, 1000, 10, L.act + ' ' + tr('perH'))}
+            ${K.slider('lTar', tr('tariff'), L.tariff, 10, 60, 0.5, Q.n(L.tariff, 1) + ' ₸/кВт·сағ')}
+            <p class="xt-sm">${esc(tr('lNote'))}</p></section></div>`;
+      }
+      return `<div class="xt xt-e">${head}</div>`;
+    },
+    bind: (el) => {
+      const s = st();
+      if (Q.map && Q.map.setTheme && s.night) Q.map.setTheme('night');   // cinematic night while the module is open
+      $$('[data-et]', el).forEach((b) => b.onclick = () => { P.tab = b.dataset.et; P.picking = false; P.sunPick = false; Q.refreshView(true); });
+      if (!U.d) { Promise.resolve(U.ensure()).then((d) => { if (!d) return; if (Q.S.view === 'energy') { Q.refreshView(true); U.fit(15.0, 58, -25); } }); return; }
+      U.hideBuildings(true);
+      if (!s.fail) s.fail = P.autoFail();
+      const sl = (id, obj, key, fmt, live) => { const i = $('#' + id, el); if (!i) return; i.oninput = () => { obj[key] = +i.value; K.sliderFill(i); $('#' + id + 'O', el).innerHTML = fmt(+i.value); if (live) P.live(); }; i.onchange = () => { Q.save(); Q.refreshView(P.tab === 'sun'); }; };
+      sl('eRep', s, 'repair', (v) => v + ' ' + tr('h'), true); sl('eCrew', s, 'crew', (v) => v + ' ' + tr('kmh'), true);
+      const x = draftOf(), b = x.bid && P.bld(x.bid), R = b ? P.roof(b) : null;
+      sl('sN', x, 'n', (v) => Math.min(v, R ? R.max : 100) + (R && v > R.max ? ' / ' + R.max : ''), true); sl('sPw', x, 'pw', (v) => v + ' W', true); sl('sPsh', x, 'psh', (v) => Q.n(v, 1) + ' ' + tr('h'), true);
+      sl('sTar', x, 'tariff', (v) => Q.n(v, 1) + ' ₸/кВт·сағ', true); sl('sEff', x, 'eff', (v) => v + '%', true); sl('sCost', x, 'cost', (v) => v + ' ₸/W', true); sl('sSc', x, 'sc', (v) => v + '%', true); sl('sExp', x, 'exp', (v) => Q.n(v, 1) + ' ₸/кВт·сағ', true);
+      const L = s.light; sl('lN', L, 'n', (v) => Q.n(v), true); sl('lW', L, 'w', (v) => v + ' W', true); sl('lH', L, 'hours', (v) => Q.n(v, 1) + ' ' + tr('h'), true); sl('lDim', L, 'dim', (v) => v + '%', true); sl('lAct', L, 'act', (v) => v + ' ' + tr('perH'), true); sl('lTar', L, 'tariff', (v) => Q.n(v, 1) + ' ₸/кВт·сағ', true);
+      const ft = $('#lFromT', el); if (ft) ft.onchange = (e) => { L.fromT = e.target.checked; Q.save(); Q.refreshView(true); };
+      const pk = $('#ePick', el); if (pk) pk.onclick = () => { P.picking = !P.picking; if (P.picking) Q.notify(tr('nPick'), 'info'); Q.refreshView(true); };
+      const fl = $('#eFail', el); if (fl) fl.onclick = P.fail;
+      const rs = $('#eRestore', el); if (rs) rs.onclick = P.restore;
+      const sp = $('#sPick', el); if (sp) sp.onclick = () => { P.sunPick = !P.sunPick; if (P.sunPick) Q.notify(tr('nPickB'), 'info'); Q.refreshView(true); };
+      const si = $('#sInst', el); if (si) si.onclick = P.install;
+      const sv = $('#sSave', el); if (sv) sv.onclick = P.saveSun;
+      const sd = $('#sDelE', el); if (sd) sd.onclick = () => P.delSun(x.edit);
+      const sr = $('#sReset', el); if (sr) sr.onclick = () => { const keep = { bid: x.bid, edit: x.edit }; s.draft = Object.assign({}, SUN, keep); Q.save(); Q.refreshView(true); };
+      if (P.tab === 'light') setTimeout(P.animSvg, 0);
+    },
+    results: () => {
+      if (!U.d) return '';
+      const s = st(), S = P.stats();
+      setTimeout(() => { P.draw(); const dg = $('#eDiag'); if (dg) { dg.innerHTML = diagram(S); P.bindDiag(); } const sl = $('#eSel'); if (sl) sl.textContent = selTxt(); P.list(); }, 0);
+      if (P.tab === 'grid') return `<div class="xt xt-e"><section class="xt-card xt-res"><h4>${esc(s.failOn ? tr('failed') : tr('ok'))} ${K.tag('sim', tr('sim'))}</h4>
+        <div class="xt-stats">
+          ${K.stat(tr('noPow'), Q.n(S.darkB.length), '/ ' + Q.n(U.d.blds.length), S.darkB.length ? 'bad' : 'good')}
+          ${K.stat(tr('served'), Q.pct(S.served, 1), '', S.served < 0.999 ? 'bad' : 'good')}
+          ${K.stat(tr('affR'), Q.n(S.pop), esc(tr('est')), S.pop ? 'warm' : 'good')}
+          ${K.stat(tr('ens'), Q.n(S.ens) + ' <em>' + esc(tr('kwh')) + '</em>', Q.n(S.kwCut) + ' ' + esc(tr('kw')), S.ens ? 'warm' : '')}
+          ${K.stat(tr('rec'), s.failOn ? Q.n(S.hrs, 1) + ' <em>' + esc(tr('h')) + '</em>' : '—', '', s.failOn ? 'cool' : '')}
+          ${K.stat(tr('peak'), Q.n(S.peak) + ' <em>' + esc(tr('kw')) + '</em>', esc(tr('est')), 'cool')}
+        </div><div class="xt-gauge e"><i style="width:${(S.served * 100).toFixed(1)}%"></i></div><p class="xt-sm">${esc(tr('recNote'))}</p></section>
+        <section class="xt-card"><h4>${esc(tr('gridStats'))} ${K.tag('demo', tr('demoNet'))}</h4>
+          <div class="xt-kv"><span>${esc(tr('tfs'))}</span><b>${U.d.tf.length}</b></div><div class="xt-kv"><span>${esc(tr('feeders'))}</span><b>${Q.n(S.km, 1)} км</b></div></section></div>`;
+      if (P.tab === 'sun') {
+        const x = draftOf(), b = x.bid && P.bld(x.bid); if (!b) return '';
+        const R = P.roof(b), C = P.calc(Object.assign({}, x, { n: Math.min(x.n, R.max) }));
+        return `<div class="xt xt-e"><section class="xt-card xt-res"><h4>${esc(tr('kWp'))} ${K.tag('est', tr('est'))}</h4><div class="xt-stats">
+          ${K.stat(tr('kWp'), Q.n(C.kW, 1) + ' <em>kWp</em>', Math.min(x.n, R.max) + ' × ' + x.pw + ' W', 'cool')}
+          ${K.stat(tr('day'), Q.n(C.day, 1) + ' <em>' + esc(tr('kwh')) + '</em>', '', 'warm')}
+          ${K.stat(tr('month'), Q.n(C.month) + ' <em>' + esc(tr('kwh')) + '</em>', Q.n(C.year) + ' ' + esc(tr('kwh')) + ' / ' + esc(tr('year').toLowerCase()))}
+          ${K.stat(tr('savM'), Q.kzt(C.sav), esc(tr('est')), 'good')}
+          ${K.stat(tr('capex'), Q.kzt(C.capex), esc(tr('est')))}
+          ${K.stat(tr('payback'), Number.isFinite(C.payback) ? Q.n(C.payback, 1) + ' <em>' + esc(tr('yrs')) + '</em>' : '—', '', C.payback < 8 ? 'good' : 'warm')}
+        </div>${K.bars([0.25, 0.35, 0.55, 0.75, 0.95, 1.05, 1.08, 1.0, 0.85, 0.6, 0.35, 0.22].map((m, i) => ({ a: C.month * m, t: (i + 1) + ': ' + Q.n(C.month * m) + ' kWh', hi: i === 6 })), { label: tr('month'), ticks: [[0, '1'], [3, '4'], [6, '7'], [9, '10'], [11, '12']] })}</section></div>`;
+      }
+      if (P.tab === 'light') {
+        const C = P.lightCalc(), mx = Math.max(C.conv, 0.001);
+        setTimeout(P.animSvg, 0);
+        return `<div class="xt xt-e"><section class="xt-card xt-res"><h4>${esc(tr('smart'))} ${K.tag('sim', tr('sim'))}</h4><div class="xt-stats">
+          ${K.stat(tr('conv'), Q.n(C.conv, 1) + ' <em>' + esc(tr('perNight')) + '</em>', '', 'warm')}
+          ${K.stat(tr('smart'), Q.n(C.smart, 1) + ' <em>' + esc(tr('perNight')) + '</em>', esc(tr('occ', { p: Q.pct(C.occ, 0) })), 'cool')}
+          ${K.stat(tr('saved'), Q.n(C.saved * 30.4) + ' <em>' + esc(tr('kwh')) + '</em>', '/ ай', 'good')}
+          ${K.stat(tr('savM2'), Q.kzt(C.money), esc(tr('est')), 'good')}
+          ${K.stat(tr('red'), Q.pct(C.red, 0), Q.n(C.act) + ' ' + esc(tr('perH')), 'good')}
+        </div><div class="xt-hb"><div><span>${esc(tr('conv'))}</span><i><b style="width:100%;background:linear-gradient(90deg,#f59e0b,#f97316)"></b></i><em>${Q.n(C.conv, 0)}</em></div><div class="on"><span>${esc(tr('smart'))}</span><i><b style="width:${(C.smart / mx * 100).toFixed(1)}%"></b></i><em>${Q.n(C.smart, 0)}</em></div></div></section></div>`;
+      }
+      return `<div class="xt xt-e">${U.linkHtml('energy')}</div>`;
+    },
+    bindResults: (el) => { if (P.tab === 'link') U.linkBind(el, 'energy'); },
+    onMapClick: (e) => {
+      if (!U.d) return false; const s = st(), xy = K.xy(e.lngLat), g = U.d.g;
+      if (P.tab === 'sun') {
+        const b = U.d.blds.find((x) => E.pip(xy, x.ring.map(K.xy))); if (!b) return P.sunPick;
+        const x = draftOf(); if (x.edit) { const inst = s.solar.find((q) => q.id === x.edit); if (!inst || inst.bid !== b.key) x.edit = null; }
+        x.bid = b.key; P.sunPick = false; Q.save(); Q.refreshView(true); return true;
+      }
+      if (P.tab === 'grid') {
+        const t = U.near(xy, U.d.tf, (q) => q.xy, 16); if (t) { s.fail = { kind: 'tf', id: t.id }; s.failOn = false; P.picking = false; Q.save(); Q.refreshView(true); return true; }
+        const mpp = Q.map && Q.map.mpp ? Q.map.mpp() : 2; let best = null, bd = (P.picking ? 30 : 12) * mpp;
+        for (const l of U.d.power.links.values()) { const d = U.distSeg(xy, g.nodes[l.parent].xy, g.nodes[l.child].xy); if (d < bd) { bd = d; best = l; } }
+        if (best) { s.fail = { kind: 'link', node: best.child }; s.failOn = false; P.picking = false; Q.save(); Q.refreshView(true); return true; }
+        return P.picking;
+      }
+      return false;
+    },
+    leave: () => { P.picking = false; P.sunPick = false; cancelAnimationFrame(slRaf); K.stop('energy'); K.set('tool', []); U.hideBuildings(false); if (Q.map && Q.map.setTheme) Q.map.setTheme(Q.S.theme); }
+  };
+  P.live = () => { const r = $('#vres'); if (r) { r.innerHTML = Q.views.energy.results(); Q.views.energy.bindResults(r); } if (P.tab === 'sun') { const x = draftOf(), b = x.bid && P.bld(x.bid), rf = $('#eRoof'); if (b && rf) rf.innerHTML = P.svgRoof(b, x); } if (P.tab === 'light') { const h = $('#enLight'); if (h) { h.innerHTML = P.svgLight(); P.animSvg(); } } };
+  P.fail = () => { const s = st(); if (!s.fail) s.fail = P.autoFail(); s.failOn = true; restoreT = 0; Q.save(); Q.notify(tr('nFail', { n: P.stats().darkB.length }), 'warn'); Q.refreshView(true); };
+  P.restore = () => { const s = st(); s.failOn = false; restoreT = performance.now(); Q.save(); Q.notify(tr('nRestore'), 'ok'); Q.refreshView(true); };
+  P.bindDiag = () => { const dg = $('#eDiag'); if (!dg) return; $$('[data-tf]', dg).forEach((n) => n.onclick = () => { const s = st(); if (n.dataset.tf === 'sub') { const x = U.d.g.nodes[U.d.sub].xy; Q.map.flyTo({ center: Q.pad(K.ll(x), 16), zoom: 16, duration: 900 }); return; } s.fail = { kind: 'tf', id: n.dataset.tf }; s.failOn = false; Q.save(); Q.refreshView(true); }); };
+  P.list = () => {
+    const h = $('#sList'); if (!h) return; const s = st();
+    h.innerHTML = s.solar.length ? s.solar.map((q) => { const b = P.bld(q.bid), n = b ? Math.min(q.n, P.roof(b).max) : q.n, C = P.calc(Object.assign({}, q, { n })); return `<div class="xt-item${draftOf().edit === q.id ? ' on' : ''}"><span class="xt-dot" style="background:#3b82f6;color:#3b82f6"></span><span class="xt-item-t"><b>${esc((b && b.name) || q.bid)}</b><small>${n} × ${q.pw} W · ${Q.n(C.kW, 1)} kWp · ${Q.n(C.month)} kWh/ай · ${Q.kzt(C.sav)}/ай</small></span><button class="xt-btn sm" data-se="${esc(q.id)}">${esc(tr('edit'))}</button><button class="xt-btn sm dng" data-sd="${esc(q.id)}">${esc(tr('del'))}</button></div>`; }).join('') : `<p class="xt-sm">${esc(tr('none'))}</p>`;
+    $$('[data-se]', h).forEach((b) => b.onclick = () => P.editSun(b.dataset.se)); $$('[data-sd]', h).forEach((b) => b.onclick = () => P.delSun(b.dataset.sd));
+  };
+  P.install = () => {
+    const s = st(), x = draftOf(), b = x.bid && P.bld(x.bid); if (!b) { P.sunPick = true; Q.notify(tr('nPickB'), 'info'); Q.refreshView(true); return; }
+    const n = Math.min(x.n, P.roof(b).max), id = 'S' + Date.now().toString(36);
+    s.solar = s.solar.filter((q) => q.bid !== b.key).concat([{ id, bid: b.key, n, pw: x.pw, psh: x.psh, tariff: x.tariff, eff: x.eff, cost: x.cost, sc: x.sc, exp: x.exp }]);
+    x.bid = null; Q.save(); Q.notify(tr('nInst', { n }), 'ok'); Q.refreshView(true);
+  };
+  P.editSun = (id) => { const s = st(), q = s.solar.find((v) => v.id === id); if (!q) return; s.draft = Object.assign({}, q, { edit: id }); P.tab = 'sun'; Q.save(); Q.refreshView(true); const b = P.bld(q.bid); if (b && Q.map) Q.map.flyTo({ center: Q.pad(b.cll, 17.3), zoom: 17.3, pitch: 55, duration: 1000 }); };
+  P.saveSun = () => {
+    const s = st(), x = draftOf();
+    if (!x.edit) { Q.save(); Q.notify(tr('nSaved'), 'ok'); return; }
+    const b = P.bld(x.bid), n = b ? Math.min(x.n, P.roof(b).max) : x.n;
+    s.solar = s.solar.map((q) => (q.id === x.edit ? { id: q.id, bid: x.bid, n, pw: x.pw, psh: x.psh, tariff: x.tariff, eff: x.eff, cost: x.cost, sc: x.sc, exp: x.exp } : q));
+    s.draft = Object.assign({}, SUN, { bid: null }); Q.save(); Q.notify(tr('nSaved'), 'ok'); Q.refreshView(true);
+  };
+  P.delSun = (id) => Q.confirm(tr('confirmDel'), () => { const s = st(); s.solar = s.solar.filter((q) => q.id !== id); if (draftOf().edit === id) s.draft = Object.assign({}, SUN, { bid: null }); Q.save(); Q.notify(tr('nDel'), 'ok'); Q.refreshView(true); });
 })(window);
 
 </script>

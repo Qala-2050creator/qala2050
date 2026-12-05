@@ -437,15 +437,15 @@ body.h-on #info { width: 350px }
 @media (max-width: 350px) { .bt { display: none } }
 
 /* ===== «Негізгі құралдар»: Көпір салу · Саябақ жобалау · Қолжетімді қала (dark navy, cyan / emerald) ===== */
-#panel[data-v^="bridge"], #panel[data-v^="park"], #panel[data-v^="access"] {
+#panel[data-v^="bridge"], #panel[data-v^="park"], #panel[data-v^="access"], #panel[data-v^="water"], #panel[data-v^="energy"] {
   --xb: #07111f; --xb2: #0b1a2e; --xc: #0f2138; --xl: rgba(56, 189, 248, .16); --xl2: rgba(148, 163, 184, .18); --xi: #e6f1ff; --xm: #8ea4c2;
   --xcy: #22d3ee; --xem: #10b981; --xam: #f59e0b; --xro: #f43f5e;
   background: radial-gradient(120% 60% at 100% 0, rgba(34, 211, 238, .10), transparent 60%), radial-gradient(90% 50% at 0 100%, rgba(16, 185, 129, .09), transparent 60%), var(--xb);
   border-color: rgba(56, 189, 248, .25); color: var(--xi); box-shadow: 0 10px 40px rgba(2, 8, 20, .55), inset 0 1px 0 rgba(255, 255, 255, .04); color-scheme: dark
 }
-#panel[data-v^="bridge"] .ph, #panel[data-v^="park"] .ph, #panel[data-v^="access"] .ph { border-bottom-color: var(--xl) }
-#panel[data-v^="bridge"] .ph h2, #panel[data-v^="park"] .ph h2, #panel[data-v^="access"] .ph h2 { color: #fff; letter-spacing: .2px }
-#panel[data-v^="bridge"] .ph .x, #panel[data-v^="park"] .ph .x, #panel[data-v^="access"] .ph .x { background: var(--xc); color: var(--xi); border-color: var(--xl) }
+#panel[data-v^="bridge"] .ph, #panel[data-v^="park"] .ph, #panel[data-v^="access"] .ph, #panel[data-v^="water"] .ph, #panel[data-v^="energy"] .ph { border-bottom-color: var(--xl) }
+#panel[data-v^="bridge"] .ph h2, #panel[data-v^="park"] .ph h2, #panel[data-v^="access"] .ph h2, #panel[data-v^="water"] .ph h2, #panel[data-v^="energy"] .ph h2 { color: #fff; letter-spacing: .2px }
+#panel[data-v^="bridge"] .ph .x, #panel[data-v^="park"] .ph .x, #panel[data-v^="access"] .ph .x, #panel[data-v^="water"] .ph .x, #panel[data-v^="energy"] .ph .x { background: var(--xc); color: var(--xi); border-color: var(--xl) }
 .xt { display: flex; flex-direction: column; gap: 10px; padding-top: 8px; color: var(--xi); font-variant-numeric: tabular-nums }
 .xt h4 { margin: 0 0 8px; font-size: 13px; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; letter-spacing: .2px }
 .xt-sm { font-size: 12px; color: var(--xm); margin: 4px 0 6px; line-height: 1.45 }
@@ -544,3 +544,22 @@ details.xt-card > summary { font-size: 12.5px; color: var(--xi) }
 @keyframes axPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, .55) } 50% { box-shadow: 0 0 0 10px rgba(244, 63, 94, 0) } }
 @media (prefers-reduced-motion: reduce) { .ax-mk.bar .ax-pin { animation: none } }
 @media (max-width: 760px) { .xt-modes button span { font-size: 10px } }
+
+/* ===== Су AI / Энергия AI ===== */
+.xt-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; background: var(--xb2); border: 1px solid var(--xl2); border-radius: 12px; padding: 4px }
+.xt-tabs button { background: none; border: 0; color: var(--xm); font: 700 12px var(--font); padding: 7px 4px; border-radius: 9px; cursor: pointer; min-height: 34px }
+.xt-tabs button.on { color: #04121f; background: linear-gradient(135deg, #22d3ee, #38bdf8) }
+.xt-e .xt-tabs button.on { background: linear-gradient(135deg, #facc15, #10b981) }
+.xt-tabs button:focus-visible { outline: 2px solid var(--xcy); outline-offset: 2px }
+.xt-eye-w { background-image: linear-gradient(90deg, #22d3ee, #3b82f6) } .xt-eye-e { background-image: linear-gradient(90deg, #facc15, #10b981) }
+.xt-seg2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px }
+.xt-seg2 button { background: var(--xb2); border: 1px solid var(--xl2); color: var(--xm); border-radius: 10px; padding: 8px; font: 700 12.5px var(--font); cursor: pointer; min-height: 38px }
+.xt-seg2 button.on { color: #fff; border-color: #38bdf8; box-shadow: 0 0 0 3px rgba(56, 189, 248, .15), inset 0 0 18px rgba(56, 189, 248, .15) }
+.xt-btn.dngp { background: linear-gradient(135deg, #f43f5e, #f97316); color: #fff; box-shadow: 0 6px 18px rgba(244, 63, 94, .3) } .xt-btn.dngp:hover { color: #fff }
+.xt-gauge { height: 8px; border-radius: 9px; background: rgba(244, 63, 94, .35); overflow: hidden; margin-top: 10px } .xt-gauge i { display: block; height: 100%; background: linear-gradient(90deg, #22d3ee, #3b82f6); border-radius: 9px; transition: width .5s ease }
+.xt-gauge.e i { background: linear-gradient(90deg, #facc15, #10b981) }
+.wd { display: block; width: 100%; height: auto } .wd-t { font: 700 9px var(--font); fill: #e0f2fe } .wd-s { font: 600 8px var(--font); fill: #8ea4c2 }
+.wd-n, .wd-z { cursor: pointer } .wd-n:hover rect, .wd-n:hover circle, .wd-z:hover rect { filter: brightness(1.35) } .wd-n:focus-visible, .wd-z:focus-visible { outline: 2px solid #22d3ee }
+.wd-flow { animation: wdFlow 1.1s linear infinite } @keyframes wdFlow { to { stroke-dashoffset: -22 } }
+.xt-empty { min-height: 120px; display: grid; place-items: center; text-align: center; color: var(--xm); font-size: 12.5px; padding: 20px; background: radial-gradient(circle at 70% 20%, rgba(250, 204, 21, .14), transparent 60%), #0b1a2e }
+@media (prefers-reduced-motion: reduce) { .wd-flow { animation: none } .xt-gauge i { transition: none } }

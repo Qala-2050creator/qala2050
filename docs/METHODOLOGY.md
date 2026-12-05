@@ -64,6 +64,22 @@ Local tangent plane around the reference point 44.85278 N, 65.50917 E: x = Δlng
 - Demo: clinics nearest the network centre; homes (residential and untyped OSM buildings) 450–1 300 m away (demo network: up to 2.4 km) whose wheelchair route is within 25 % of the shortest path; for each, the first mid-route link whose blocking forces a detour of more than max(60 m, 6 %) is a candidate; the candidate with the clearest detour (up to +60 %) gets the demo staircase.
 - Limits: no slope data, kerb heights or surface quality from surveys; treat modelled barriers as placeholders for a field audit.
 
+## Су AI and Энергия AI — shared district (`js/tools-utility.js`)
+- Buildings: OSM footprints of the demo district (live map; residents ≈ footprint × floors × 0.8 / 28 m² for residential and small untyped buildings) or demo buildings (offline). Streets: car-usable OSM ways (offline: the demo street graph), largest connected component. Each building attaches to the nearest street node.
+- **The networks are synthetic demonstrations**, not real utility data: water — pump station at the street node nearest to the Syr Darya and a water tower at the population-weighted centre; pipes = shortest-path tree from both sources to the buildings, diameter by downstream demand (100–400 mm). Power — substation at the edge of the area away from the river; transformers by farthest-point sampling of buildings (about one per 24 buildings, 4–14); feeders = shortest-path tree from the substation; the pump station (75 kW) is fed by its nearest transformer.
+- Loads (estimates): water = residents × L/person/day (+ 4 L/m² floor area for non-residential); evening peak power = 0.3 kW per resident, 0.025 kW/m² floor area for non-residential.
+
+## Су AI (`js/tools-water.js`)
+- Pipe failure: buildings downstream of the failed pipe lose supply (branched network). Lost water = leak rate × duration × 3.6 m³. Loss = lost water × 85 ₸/m³ + undelivered water (affected demand × duration) × tariff + repair 0.35 M ₸ + Ø(mm) × 3 000 ₸. Availability = 1 − affected demand ÷ total demand.
+- Consumption: daily m³ = population × L/person/day × (1 − saving) × seasonal factor ÷ 1000 (winter 0.85, spring 1.0, summer 1.3, autumn 1.0); monthly × 30.4, annual × 365 at the selected factor; demand after growth with population × (1 + g)^years. The monthly chart uses a demo seasonal profile. Heatmap weights: city home points of the model and district buildings × the same factors.
+- Irrigation: need at 100 % efficiency = lawn 2.6 L/m²/day + trees × the selected litres, × season (spring 0.7, summer 1.0, autumn 0.5, winter 0); applied water = need ÷ efficiency (sprinkler 65 %, drip 90 %). Lawn area and tree count come from the park layout.
+- Water–power: pump zone = buildings fed from the pump source; tower storage 800 m³ lasts storage ÷ hourly pump-zone demand; if the pump is unpowered (and no backup) longer than that, the pump zone has no water.
+
+## Энергия AI (`js/tools-energy.js`)
+- Blackout: a failed feeder section disconnects every transformer downstream; a failed transformer only its own buildings. Recovery = base repair time + 2 × distance from the substation ÷ crew speed. Unserved energy = load cut × recovery time. Restoration relights buildings outward from the substation over ~2.6 s.
+- Solar: roof grid of 1.13 × 2.28 m panels in rows 1.1 m apart, 1 m setback inside the real footprint, filled from the middle; max panels = cells that fit. kWp = panels × W ÷ 1000; daily kWh = kWp × sun hours × efficiency (default 450 W, 4.5 h, 80 %); monthly × 30.4; savings = monthly × (self-consumption × tariff + (1 − self-consumption) × export price) — exports do not earn the retail tariff; cost = W × ₸/W; payback = cost ÷ annual savings. Defaults (estimates): 25 ₸/kWh, 70 % self-consumption, 12 ₸/kWh export, 380 ₸/W.
+- Smart lighting: conventional kWh/night = lights × W × hours. Smart = conventional × (dim + (1 − dim) × full-power share), full-power share = 1 − e^(−vehicles/h × 12 s ÷ 3600). Night traffic from Көлік AI = off-peak load of the nearest modelled road × 0.1 (or set manually).
+
 ## Environment (ESTIMATED proxies)
 - Green area = mapped parks + proposed parks/playgrounds + trees × 30 m² canopy. Benchmark 9 m²/person, a commonly cited planning reference.
 - Heat proxy per 600 m cell = clamp(0.30 + 0.75 × density − 1.6 × green share, 0, 1). The city value is population-weighted.

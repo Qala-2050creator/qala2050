@@ -57,7 +57,7 @@ async function centre(page, ll, zoom) { await page.evaluate(([ll, z]) => { if (Q
   await page.goto(base + '?intro=0'); await liteReady(page); await page.click('[data-o]').catch(() => {}); await sleep(400);
   await page.evaluate(() => { Q.S.proposals = []; Q.changed(true); });
   const nav = await page.evaluate(() => { const g = [...document.querySelectorAll('#nav .nav-g')].find((x) => x.querySelector('.nav-gl').textContent === Q.t('ng_main')); return g && { label: g.querySelector('.nav-gl').textContent, items: [...g.querySelectorAll('.nav-i span')].map((s) => s.textContent) }; });
-  ok('Navigation group «Негізгі құралдар» with the three tools', nav && nav.label === 'Негізгі құралдар' && nav.items.join('|') === 'Көпір салу|Саябақ жобалау|Қолжетімді қала', JSON.stringify(nav));
+  ok('Navigation group «Негізгі құралдар» with the tools (bridge, park, access, water, energy)', nav && nav.label === 'Негізгі құралдар' && nav.items.join('|') === 'Көпір салу|Саябақ жобалау|Қолжетімді қала|Су шығыны|Энергия', JSON.stringify(nav));
 
   /* ---------- Көпір салу ---------- */
   await page.click('#nav [data-v="bridge"]'); await sleep(500);

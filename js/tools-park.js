@@ -7,7 +7,7 @@
   const Q = G.Q, E = G.QEngine, K = Q.TK, esc = Q.esc, $ = Q.$, $$ = Q.$$;
   const DICT = {
     kk: {
-      srcBld: 'OSM ғимараттары бойынша бағалау (аудан × қабат × 0,8 / 28 м²)', sub: 'Саябақ жобалап, оның құнын, суды, көлеңкені және тұрғындарға қолжетімділігін бірден есептеңіз',
+      waterAI: 'Су AI суару: дәстүрлі → тамшылату (тәулігіне)', srcBld: 'OSM ғимараттары бойынша бағалау (аудан × қабат × 0,8 / 28 м²)', sub: 'Саябақ жобалап, оның құнын, суды, көлеңкені және тұрғындарға қолжетімділігін бірден есептеңіз',
       hero: 'Жасыл аймақ конструкторы', live: 'Тірі алдын ала көрініс',
       area: 'Аумағы', trees: 'Ағаштар', benches: 'Орындықтар', paths: 'Жаяу жүргінші жолдары', fountains: 'Субұрқақтар', play: 'Балалар алаңдары', sport: 'Спорт нысандары', lights: 'Шамдар',
       flowers: 'Гүлзарлар', bike: 'Велосипед жолы', sport0: 'жоқ', sport1: 'баскетбол', sport2: 'баскетбол + футбол', sport3: 'баскетбол + футбол + воркаут',
@@ -27,7 +27,7 @@
       lg_path: 'жол', lg_bike: 'веложол', lg_play: 'балалар', lg_sport: 'спорт', lg_water: 'су'
     },
     ru: {
-      srcBld: 'оценка по зданиям OSM (площадь × этажи × 0,8 / 28 м²)', sub: 'Спроектируйте парк и сразу получите стоимость, полив, тень и доступность для жителей',
+      waterAI: 'Полив по Вода AI: обычный → капельный (в сутки)', srcBld: 'оценка по зданиям OSM (площадь × этажи × 0,8 / 28 м²)', sub: 'Спроектируйте парк и сразу получите стоимость, полив, тень и доступность для жителей',
       hero: 'Конструктор зелёной зоны', live: 'Живой предпросмотр',
       area: 'Площадь', trees: 'Деревья', benches: 'Скамейки', paths: 'Пешеходные дорожки', fountains: 'Фонтаны', play: 'Детские площадки', sport: 'Спортивные объекты', lights: 'Фонари',
       flowers: 'Клумбы', bike: 'Велодорожка', sport0: 'нет', sport1: 'баскетбол', sport2: 'баскетбол + футбол', sport3: 'баскетбол + футбол + воркаут',
@@ -47,7 +47,7 @@
       lg_path: 'дорожка', lg_bike: 'велодорожка', lg_play: 'дети', lg_sport: 'спорт', lg_water: 'вода'
     },
     en: {
-      srcBld: 'estimate from OSM buildings (area × floors × 0.8 / 28 m²)', sub: 'Design a park and instantly see its cost, irrigation, shade and how many residents it serves',
+      waterAI: 'Water AI irrigation: conventional → drip (per day)', srcBld: 'estimate from OSM buildings (area × floors × 0.8 / 28 m²)', sub: 'Design a park and instantly see its cost, irrigation, shade and how many residents it serves',
       hero: 'Green space designer', live: 'Live preview',
       area: 'Area', trees: 'Trees', benches: 'Benches', paths: 'Walking paths', fountains: 'Fountains', play: 'Playgrounds', sport: 'Sports facilities', lights: 'Streetlights',
       flowers: 'Flower beds', bike: 'Bike path', sport0: 'none', sport1: 'basketball', sport2: 'basketball + football', sport3: 'basketball + football + workout',
@@ -343,6 +343,7 @@
         ${K.stat(tr('access'), R.acc ? Q.n(R.acc.n) : '—', R.acc ? esc(tr('residents', { r: R.acc.R })) + (R.acc.src === 'bld' ? '<br>' + esc(tr('srcBld')) : '') + (R.acc.nNew > 0 ? '<br>' + esc(tr('newRes', { n: Q.n(R.acc.nNew) })) : '') : esc(tr('noSpot')), R.acc && R.acc.n > 0 ? 'good' : '')}
         ${K.stat(tr('shade'), Q.pct(R.shade, 0), esc(tr('shadeN')), R.shade > 0.3 ? 'good' : '')}
       </div>
+      ${Q.waterIrr ? (() => { const w = Q.waterIrr(c); return w ? `<div class="xt-kv"><span>${esc(tr('waterAI'))}</span><b>${Q.n(w.spr, 1)} → ${Q.n(w.drip, 1)} м³</b></div>` : ''; })() : ''}
       <div class="xt-sub"><h5>${esc(tr('conflicts'))}</h5>${chkH}</div>
       <div class="xt-sub"><h5>${esc(tr('breakdown'))} ${K.tag('est', tr('est'))}</h5><div class="xt-hb">${R.items.filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<div><span>${esc(tr('i_' + k))}</span><i><b style="width:${(v / mx * 100).toFixed(1)}%"></b></i><em>${Q.kzt(v)}</em></div>`).join('')}</div></div>`;
   };

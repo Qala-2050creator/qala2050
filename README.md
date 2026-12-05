@@ -16,6 +16,11 @@ Every page load starts with the Digi Qala intro (≈6 s, full screen, no clicks)
 - **Саябақ жобалау:** design a 1–10 ha park with a live isometric preview; budget, maintenance, irrigation, green area, residents served and shade update as you drag; place it on the map (water / road / building check) and build it in 3D.
 - **Қолжетімді қала:** barrier-free walking routes for wheelchair, older person, stroller and pedestrian on the OSM walking network; select a barrier, simulate a ramp, lowered kerb, sidewalk or crossing and watch the route recalculate. «Демо сценарий» shows the home → hospital case. Stairs and crossings come from OSM; kerbs and sidewalk quality are modelled and labelled as such.
 
+## Су AI and Энергия AI (Dec 2026)
+
+- **Су шығыны (Water AI):** synthetic underground water network on the district (labelled demo) with pump, tower and animated flow; pipe failure simulator with leak animation, affected buildings and losses; city consumption calculator with a heatmap; drip vs sprinkler irrigation for parks from the Park designer.
+- **Энергия (Energy AI):** synthetic grid with transformers and lit buildings at night; blackout simulator with restoration; rooftop solar on real footprints; smart street lighting fed by Көлік AI traffic; water–energy link (pump on a transformer, backup generator).
+
 ## Көлік AI — «Тиімді бағыт» (congestion-aware routing)
 
 Open «Көлік AI», pick a start (A) and destination (B) on the map and press «Тиімді бағытты табу», or press «Демо маршрут». No sign-in.
@@ -74,7 +79,8 @@ node --test tests/engine.test.cjs tests/core.test.cjs tests/route.test.cjs   # 2
 node tests/browser/route.mjs                         # routing on the offline network, desktop + mobile
 node tests/browser/intro.mjs                         # intro overlay: first paint, timing, background loading, replay rules
 node tests/browser/housing-live.mjs <url> <out> <maplibre.js>   # modules, removed-module routing, Transport AI, housing, save/load, Pitch Mode on the live map (36 checks); serve the repo first, e.g. python3 -m http.server 8765
-node tests/browser/tools.mjs <url> <out> <maplibre.js>          # bridge, park and accessible-city tools: offline desktop + mobile and live map (45 checks)
+node tests/browser/tools.mjs <url> <out> <maplibre.js>          # bridge, park and accessible-city tools: offline desktop + mobile and live map (46 checks)
+node tests/browser/utility.mjs <url> <out> <maplibre.js>        # Water AI and Energy AI (42 checks)
 ```
 Browser smoke and interaction tests used during development are described in `docs/TEST_REPORT.md`.
 
@@ -108,6 +114,9 @@ js/tools-kit.js     shared map sets and controls for «Негізгі құрал
 js/tools-bridge.js  «Көпір салу» bridge simulator
 js/tools-park.js    «Саябақ жобалау» park designer
 js/tools-access.js  «Қолжетімді қала» barrier-free routing
+js/tools-utility.js shared district + synthetic water/power networks
+js/tools-water.js   «Су шығыны» Water AI
+js/tools-energy.js  «Энергия» Energy AI
 js/config.js        housing config: demo district, Overpass mirrors
 js/geo.js · osm.js · access.js · plots.js · listings.js   housing libraries (access.js: walking routes, benchmarks, score)
 js/pitch.js         Pitch Mode and business model page

@@ -3,7 +3,7 @@
  * Same adapter API as LiveMap so every module works in both modes. */
 (function (G) {
   'use strict';
-  const TOOLSETS = ['deco', 'tool', 'toolfx'], LIVE_ONLY = new Set(['vehicles', 'toolfx']);
+  const TOOLSETS = ['deco', 'tool', 'toolfx'], HEATSET = 'uheat', LIVE_ONLY = new Set(['vehicles', 'toolfx']);
   const E = G.QEngine, RAD = Math.PI / 180, MPP0 = 156543.03 * Math.cos(E.LAT0 * RAD);
   const THEMES = {
     night: { casing: '#1b2a44', bg: '#070f1d', grid: 'rgba(80,120,180,0.06)', water: '#0f3357', waterEdge: '#1d5a8c', park: '#0f3b2c', road: { trunk: '#3b5378', primary: '#33496b', secondary: '#2a3d5c', tertiary: '#233450' }, wallA: [36, 52, 80], roof: [92, 122, 170], text: '#c9d6ea', halo: '#070f1d' },
@@ -146,7 +146,7 @@
       this._drawToolFills(c);
       if (this.visible('buildings') && this.bld) for (const o of this.bld) if (onScreen(o.c)) items.push({ ring: o.ring, c: o.c, h: o.h, base: 0, col: this._bcol(o), dpt: depth(o.c), o });
       for (const id of ['future', 'proposals', 'sel']) if (this.visible(id)) for (const f of this.data[id] || []) if (f.t === 'pg') items.push({ ring: f.ring, c: f.c, h: (f.P.height || 3) - (f.P.base || 0), base: f.P.base || 0, col: f.P.color, alpha: f.P.opacity || (id === 'future' ? 0.72 : 0.96), glow: id !== 'future', outline: f.P.outline, dpt: depth(f.c) - (id === 'sel' ? 1 : 0), id });
-      for (const id of TOOLSETS) if (this.visible(id)) for (const f of this.data[id] || []) if (f.t === 'pg' && f.P.kind === 'ext' && onScreen(f.c)) items.push({ ring: f.ring, c: f.c, h: (f.P.height || 3) - (f.P.base || 0), base: f.P.base || 0, col: f.P.color, alpha: 0.97, dpt: depth(f.c) - 0.5, id });
+      for (const id of TOOLSETS) if (this.visible(id)) for (const f of this.data[id] || []) if (f.t === 'pg' && f.P.kind === 'ext' && onScreen(f.c)) items.push({ ring: f.ring, c: f.c, h: (f.P.height || 3) - (f.P.base || 0), base: f.P.base || 0, col: f.P.color, alpha: 0.97, dpt: depth(f.c) - 0.5 - (f.P.top ? 1e9 : 0), id });
       items.sort((a, b2) => b2.dpt - a.dpt);
       const flat = this.v.pitch < 3 || s < 0.05;
       for (const it of items) this._extrude(c, it, flat);
@@ -176,6 +176,11 @@
     _ccw(r) { if (r._ccw !== undefined) return r._ccw; let a = 0; for (let i = 0; i < r.length - 1; i++) a += (r[i + 1][0] - r[i][0]) * (r[i + 1][1] + r[i][1]); return (r._ccw = a < 0); }
     _toolW(w) { return (w || 3) * Math.max(0.45, Math.min(2.2, Math.pow(2, this.v.zoom - 15))); }
     _drawToolFills(c) {   // flat polygons of the construction tools, under 3D objects
+      if (this.visible('uheat')) for (const f of this.data.uheat || []) if (f.t === 'pt') {   // consumption heatmap: radial blue blobs
+        const p = this.proj(f.xy[0], f.xy[1], 0), r = Math.max(10, 90 * Math.pow(2, this.v.zoom - 15)) * (0.6 + 0.6 * (f.P.w || 0.5)), g = c.createRadialGradient(p[0], p[1], 0, p[0], p[1], r);
+        g.addColorStop(0, 'rgba(103,232,249,' + (0.25 + 0.45 * (f.P.w || 0.5)).toFixed(2) + ')'); g.addColorStop(0.5, 'rgba(14,165,233,0.22)'); g.addColorStop(1, 'rgba(8,47,73,0)');
+        c.fillStyle = g; c.beginPath(); c.arc(p[0], p[1], r, 0, 7); c.fill();
+      }
       for (const id of TOOLSETS) if (this.visible(id)) for (const f of this.data[id] || []) if (f.t === 'pg' && f.P.kind !== 'ext') {
         c.globalAlpha = f.P.opacity !== undefined ? f.P.opacity : 0.6; c.fillStyle = f.P.color || '#22c55e'; c.beginPath(); this._poly(c, f.ring, 0); c.fill();
         if (f.P.outline) { c.globalAlpha = 1; c.strokeStyle = f.P.outline; c.lineWidth = 1.5; c.stroke(); }
