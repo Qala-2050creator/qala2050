@@ -1,4 +1,4 @@
-/* Digi Qala — shared kit for the «Негізгі құралдар» tools (Көпір салу, Саябақ жобалау, Қолжетімді қала).
+/* Digi Qala — shared kit for the «Негізгі құралдар» tools (Қолжетімді қала, Су шығыны, Энергия, Интернет және байланыс).
  * Map overlay sets (both map engines): 'deco' = persistent 3D decorations of built objects (drawn in every module),
  * 'tool' = the active tool's overlay, 'toolfx' = animated objects (vehicles, walkers). */
 (function (G) {

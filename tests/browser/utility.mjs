@@ -60,7 +60,7 @@ async function centre(page, ll, zoom) { await page.evaluate(([ll, z]) => { if (Q
   await page.goto(base + '?intro=0'); await liteReady(page); await page.click('[data-o]').catch(() => {}); await sleep(400);
   await page.evaluate(() => { Q.S.proposals = []; Q.S.util = null; Q.changed(true); });
   const nav = await page.evaluate(() => [...document.querySelectorAll('#nav .nav-g')].find((x) => x.querySelector('.nav-gl').textContent === Q.t('ng_main')).querySelectorAll('.nav-i span').length);
-  ok('Su AI and Energy AI sit in «Негізгі құралдар» (no duplicate sections)', nav === 5 && await page.evaluate(() => Q.NAV.filter((k) => k === 'water' || k === 'energy').length === 2));
+  ok('Su AI and Energy AI sit in «Негізгі құралдар» (no duplicate sections)', nav === 4 && await page.evaluate(() => Q.NAV.filter((k) => k === 'water' || k === 'energy').length === 2));
 
   /* ---------- Water AI ---------- */
   await page.click('#nav [data-v="water"]'); await sleep(2500);
@@ -86,20 +86,19 @@ async function centre(page, ll, zoom) { await page.evaluate(([ll, z]) => { if (Q
   ok('Water: consumption = population × L/person × (1 − saving) × season ÷ 1000', Math.abs(c1.daily - 400000 * 200 * 0.8 * 1.3 / 1000) < 0.01 && Math.abs(c1.saved - 400000 * 200 * 0.2 * 1.3 / 1000) < 0.01, `${Math.round(c1.daily)} m³/day, saved ${Math.round(c1.saved)}`);
   ok('Water: blue consumption heatmap on the map and monthly chart', c1.heat > 10 && await page.evaluate(() => !!document.querySelector('#vres .xt-bars')));
   await page.click('[data-wt="irr"]'); await sleep(500);
-  ok('Water: irrigation tab asks for a park when none exists', await page.evaluate(() => /Саябақ жобалау/.test(document.getElementById('vres').innerText)));
-  // create a park in the park designer → irrigation updates
-  await page.click('#nav [data-v="park"]'); await sleep(600);
-  const free = await page.evaluate(() => { for (let r = 0; r < 5000; r += 150) for (let a = 0; a < 6.28; a += 0.4) { const ll = QEngine.toLL(r * Math.cos(a), 1500 + r * Math.sin(a)); const k = Q.PK.check(Q.S.parkT, ll); if (k && !k.block) return ll; } return null; });
-  await page.evaluate((ll) => { Q.S.parkT.at = ll; Q.PK.build(); }, free); await sleep(800);
+  ok('Water: irrigation tab asks for a park when none exists (link to the Build simulator)', await page.evaluate(() => /Құрылыс симуляторында/.test(document.getElementById('vres').innerText) && !!document.getElementById('wToPark')));
+  // place a park with the Build simulator (the «Саябақ орналастыру» button) → irrigation updates
+  await page.click('#wToPark'); await sleep(600);
+  ok('Water: «Саябақ орналастыру» opens the Build simulator with the park selected', await page.evaluate(() => Q.S.view === 'build' && Q.placeType === 'park'));
+  const free = await page.evaluate(() => { for (let r = 0; r < 5000; r += 150) for (let a = 0; a < 6.28; a += 0.4) { const ll = QEngine.toLL(r * Math.cos(a), 1500 + r * Math.sin(a)); const xy = QEngine.toXY(ll[0], ll[1]); if (!Q.D.riverXY.some((l) => QEngine.distPtLine(xy, l) < 400)) return ll; } return null; });
+  const pid = await page.evaluate((ll) => Q.addProposal('park', ll).id, free); await sleep(500);
   await page.click('#nav [data-v="water"]'); await sleep(1200); await page.click('[data-wt="irr"]'); await sleep(600);
   const i1 = await page.evaluate(() => Q.WT.irr());
   await page.click('#wMeth [data-m="spr"]'); await sleep(500); const i2 = await page.evaluate(() => Q.WT.irr());
   ok('Water: a new park appears in irrigation demand; drip uses less than conventional', i1.rows.length === 1 && i1.tot.drip < i1.tot.spr && Math.abs(i1.tot.spr / i1.tot.drip - 0.9 / 0.65) < 0.001 && i2.use === i2.tot.spr, `${i1.tot.spr.toFixed(1)} → ${i1.tot.drip.toFixed(1)} m³/day`);
-  await page.click('#nav [data-v="park"]'); await sleep(600);
-  const pid = await page.evaluate(() => Q.S.proposals.find((p) => p.park).id);
-  await page.click(`#pkList [data-ed="${pid}"]`); await sleep(500); await setRange(page, '#pkTrees', 400); await page.click('#pkSave'); await sleep(500);
-  await page.click('#nav [data-v="water"]'); await sleep(900);
-  ok('Water: editing the park updates the irrigation demand automatically', await page.evaluate((x) => Q.WT.irr().tot.spr > x, i1.tot.spr));
+  await page.evaluate((id) => Q.commit((S) => { const p = S.proposals.find((x) => x.id === id); p.w = (p.w || 220) * 1.6; }), pid); await sleep(500);
+  await page.evaluate(() => Q.refreshView(true)); await sleep(600);
+  ok('Water: enlarging the park updates the irrigation demand automatically', await page.evaluate((x) => Q.WT.irr().tot.spr > x * 1.4, i1.tot.spr));
   await page.screenshot({ path: out + '/water_desktop.png' });
 
   /* ---------- Energy AI ---------- */

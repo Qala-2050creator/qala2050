@@ -15,7 +15,7 @@ await page.click('[data-ty="residential"]'); await page.mouse.click(box.x + box.
 await page.evaluate(() => { Q.S.selId = Q.S.proposals[0] && Q.S.proposals[0].id; Q.changed(true); }); await page.waitForTimeout(400);
 await page.screenshot({ path: O + 'build.png' });
 await page.evaluate(() => Q.open('build')); await page.waitForTimeout(200); await page.evaluate(() => { Q.S.selId = null; Q.changed(true); }); await page.waitForTimeout(300); await page.screenshot({ path: O + 'shelf.png' });
-for (const v of ['traffic', 'disaster', 'budget', 'citizen', 'future', 'infra', 'model', 'settings', 'city']) { await page.evaluate(v => Q.open(v), v); await page.waitForTimeout(450); await page.screenshot({ path: O + v + '.png' }); }
+for (const v of ['traffic', 'disaster', 'budget', 'citizen', 'future', 'network', 'settings', 'city']) { await page.evaluate(v => Q.open(v), v); await page.waitForTimeout(450); await page.screenshot({ path: O + v + '.png' }); }
 await page.evaluate(() => Q.open('biz')); await page.mouse.click(box.x + box.width * 0.62, box.y + box.height * 0.4); await page.mouse.click(box.x + box.width * 0.8, box.y + box.height * 0.6); await page.waitForTimeout(300); await page.screenshot({ path: O + 'biz.png' });
 await page.evaluate(() => Q.open('mayor')); await page.click('[data-q="1"]'); await page.waitForTimeout(300); await page.screenshot({ path: O + 'mayor.png' });
 await page.evaluate(() => Q.open('citizen')); await page.click('#cPick'); await page.mouse.click(box.x + box.width * 0.6, box.y + box.height * 0.5); await page.fill('#cText', 'Көше шамы жанбайды'); await page.click('#cForm button[type=submit]'); await page.waitForTimeout(300); await page.screenshot({ path: O + 'citizen2.png' });

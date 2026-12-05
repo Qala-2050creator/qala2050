@@ -1,5 +1,5 @@
 /* Digi Qala — «Су AI · Су шығыны»: synthetic water network on the district streets, pipe failure simulator,
- * city consumption calculator with heatmap, and smart irrigation for parks from «Саябақ жобалау».
+ * city consumption calculator with heatmap, and smart irrigation for parks placed with «Құрылыс симуляторы».
  * Network and failures are a DEMONSTRATION (js/tools-utility.js); building footprints come from OSM on the live map. */
 (function (G) {
   'use strict';
@@ -21,7 +21,7 @@
       daily: 'Тәуліктік тұтыну', monthly: 'Айлық', annual: 'Жылдық', saved: 'Үнемделген су', savedMoney: 'Қаржылық үнем', future: '{y} жылдан кейінгі сұраныс',
       formula: 'Тәуліктік тұтыну (м³) = тұрғындар × бір адамның тұтынуы × (1 − үнем) × маусым коэффициенті ÷ 1000',
       chartM: 'Айлар бойынша тұтыну (мың м³)', base: 'үнемсіз', withS: 'үнеммен', heat: 'Тұтыну жылу картасы', capNow: 'Қазіргі су беру қуаты (модель): {x} м³/тәу',
-      irrSub: 'Саябақтарды суару «Саябақ жобалау» құралымен байланысты: саябақ жасалса немесе өзгертілсе — сұраныс өздігінен жаңарады', parks: 'Саябақтар', draft: 'жоба (салынбаған)', noParks: 'Әзірге саябақ жоқ — «Саябақ жобалау» құралында жасаңыз', toPark: 'Саябақ жобалауға өту',
+      irrSub: 'Саябақтарды суару «Құрылыс симуляторымен» байланысты: картаға саябақ немесе ойын алаңы қосылса не өзгертілсе — сұраныс өздігінен жаңарады', parks: 'Саябақтар', draft: 'жоба (салынбаған)', noParks: 'Әзірге жаңа саябақ жоқ — «Құрылыс симуляторында» саябақ орналастырыңыз', toPark: 'Саябақ орналастыру',
       method: 'Суару әдісі', m_spr: 'Дәстүрлі (жаңбырлатқыш)', m_drip: 'Тамшылатып суару', perTree: 'Бір ағаштың қажеттілігі', ha: 'га', trees: 'ағаш',
       conv: 'Дәстүрлі', drip: 'Тамшылатып', irrD: 'Тәуліктік су', irrM: 'Айлық су', irrSave: 'Тамшылатудың үнемі', irrNote: 'Қажеттілік (100% тиімділікте): көгал 2,6 л/м²/тәу, ағаш — таңдалған мән; маусым коэффициенті: көктем 0,7, жаз 1,0, күз 0,5, қыс 0. Тиімділік: жаңбырлатқыш 65%, тамшылату 90%. Берілетін су = қажеттілік ÷ тиімділік.',
       diag: 'Су желісінің сызбасы', river: 'Сырдария', zone: '{n}-аймақ', bld: 'ғимарат',
@@ -43,7 +43,7 @@
       daily: 'Суточное потребление', monthly: 'В месяц', annual: 'В год', saved: 'Сэкономлено воды', savedMoney: 'Финансовая экономия', future: 'Спрос через {y} лет',
       formula: 'Суточное потребление (м³) = население × потребление на человека × (1 − экономия) × сезонный коэффициент ÷ 1000',
       chartM: 'Потребление по месяцам (тыс. м³)', base: 'без экономии', withS: 'с экономией', heat: 'Тепловая карта потребления', capNow: 'Текущая мощность водоснабжения (модель): {x} м³/сут',
-      irrSub: 'Полив парков связан с инструментом «Проект парка»: при создании или изменении парка спрос обновляется автоматически', parks: 'Парки', draft: 'проект (не построен)', noParks: 'Парков пока нет — создайте в «Проект парка»', toPark: 'Перейти к проекту парка',
+      irrSub: 'Полив парков связан с «Симулятором стройки»: при добавлении или изменении парка или детской площадки спрос обновляется автоматически', parks: 'Парки', draft: 'проект (не построен)', noParks: 'Новых парков пока нет — разместите парк в «Симуляторе стройки»', toPark: 'Разместить парк',
       method: 'Способ полива', m_spr: 'Обычный (дождевание)', m_drip: 'Капельный полив', perTree: 'Потребность одного дерева', ha: 'га', trees: 'деревьев',
       conv: 'Обычный', drip: 'Капельный', irrD: 'Вода в сутки', irrM: 'Вода в месяц', irrSave: 'Экономия капельного', irrNote: 'Потребность (при 100% эффективности): газон 2,6 л/м²/сут, дерево — выбранное значение; сезонный коэффициент: весна 0,7, лето 1,0, осень 0,5, зима 0. Эффективность: дождевание 65%, капельный 90%. Подаваемая вода = потребность ÷ эффективность.',
       diag: 'Схема водопроводной сети', river: 'Сырдарья', zone: 'зона {n}', bld: 'зд.',
@@ -65,7 +65,7 @@
       daily: 'Daily consumption', monthly: 'Monthly', annual: 'Annual', saved: 'Water saved', savedMoney: 'Financial savings', future: 'Demand in {y} years',
       formula: 'Daily consumption (m³) = population × use per person × (1 − saving) × seasonal factor ÷ 1000',
       chartM: 'Consumption by month (thousand m³)', base: 'no saving', withS: 'with saving', heat: 'Consumption heatmap', capNow: 'Current supply capacity (model): {x} m³/day',
-      irrSub: 'Park irrigation is linked to the «Park designer»: creating or editing a park updates the demand automatically', parks: 'Parks', draft: 'draft (not built)', noParks: 'No parks yet — create one in the Park designer', toPark: 'Open the Park designer',
+      irrSub: 'Park irrigation is linked to the Build simulator: adding or changing a park or playground updates the demand automatically', parks: 'Parks', draft: 'draft (not built)', noParks: 'No new parks yet — place one in the Build simulator', toPark: 'Place a park',
       method: 'Irrigation method', m_spr: 'Conventional (sprinkler)', m_drip: 'Drip irrigation', perTree: 'Need per tree', ha: 'ha', trees: 'trees',
       conv: 'Conventional', drip: 'Drip', irrD: 'Water per day', irrM: 'Water per month', irrSave: 'Drip saving', irrNote: 'Need (at 100% efficiency): lawn 2.6 L/m²/day, tree — selected value; seasonal factor: spring 0.7, summer 1.0, autumn 0.5, winter 0. Efficiency: sprinkler 65%, drip 90%. Water applied = need ÷ efficiency.',
       diag: 'Water network diagram', river: 'Syr Darya', zone: 'zone {n}', bld: 'bldg',
@@ -197,24 +197,22 @@
     const months = MONTH.map((m) => ({ a: s.pop * s.lpcdCity * (1 - s.save / 100) * m / 1000 * 30.4 / 1000, b: s.pop * s.lpcdCity * m / 1000 * 30.4 / 1000 }));
     return { daily, monthly: daily * 30.4, annual: daily * 365, saved, savedMoney: saved * 30.4 * s.tariff, popF, dailyF, months, base };
   };
-  /* ---------- irrigation (linked to the park designer) ---------- */
-  W.parks = () => {
-    const out = (Q.S.proposals || []).filter((p) => p.type === 'park' && p.park).map((p) => ({ name: p.name, cfg: p.park, built: true, ll: [p.lng, p.lat] }));
-    const dr = Q.S.parkT; if (dr && dr.at && !dr.edit) out.push({ name: tr('draft'), cfg: dr, built: false, ll: dr.at });
-    return out;
-  };
+  /* ---------- irrigation (parks and playgrounds placed with the Build simulator) ---------- */
+  // lawn ≈ 65 % of a park (30 % of a playground), one tree per 120 m² (250 m²); parks saved by the former park designer keep their tree count
+  const parkArea = (ring) => { let a = 0; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const p = K.xy(ring[i]), q = K.xy(ring[j]); a += q[0] * p[1] - p[0] * q[1]; } return Math.abs(a / 2); };
+  W.parks = () => ((Q.M && Q.M.props) || []).filter((p) => !p.future && (p.type === 'park' || p.type === 'playground') && p.d && p.d.ring).map((p) => {
+    const area = parkArea(p.d.ring), pg = p.type === 'playground', cfg = p.park || {};
+    return { name: p.name || Q.typeName(p.type), ha: area / 1e4, trees: cfg.trees != null ? cfg.trees : Math.round(area / (pg ? 250 : 120)), lawn: area * (pg ? 0.3 : 0.65), built: true, ll: [p.lng, p.lat] };
+  });
   W.irr = () => {
     const s = st(), k = IRR_SEASON[s.irrSeason], rows = W.parks().map((p) => {
-      const L = Q.PK ? Q.PK.layout(p.cfg) : null, trees = L ? L.trees.length : p.cfg.trees, lawn = L ? L.green : p.cfg.ha * 6500;
-      const need = (lawn * 2.6 + trees * s.perTree) * k;   // L/day at 100 % efficiency
+      const need = (p.lawn * 2.6 + p.trees * s.perTree) * k;   // L/day at 100 % efficiency
       const xy = p.ll ? K.xy(p.ll) : null, x = xy && U.d ? U.districtAt(xy) : null;
-      return { name: p.name, ha: p.cfg.ha, trees, lawn, need, spr: need / EFF.spr / 1000, drip: need / EFF.drip / 1000, built: p.built, dist: x && x.id };
+      return { name: p.name, ha: p.ha, trees: p.trees, lawn: p.lawn, need, spr: need / EFF.spr / 1000, drip: need / EFF.drip / 1000, built: p.built, dist: x && x.id };
     });
     const tot = rows.reduce((t, r) => ({ spr: t.spr + r.spr, drip: t.drip + r.drip }), { spr: 0, drip: 0 });
     return { rows, tot, use: s.method === 'drip' ? tot.drip : tot.spr, save: tot.spr - tot.drip };
   };
-  // used by the park designer: water per day for a park config with the Water AI method/season
-  Q.waterIrr = (cfg) => { const s = st(), L = Q.PK ? Q.PK.layout(cfg) : null; if (!L) return null; const need = (L.green * 2.6 + L.trees.length * s.perTree) * IRR_SEASON[s.irrSeason]; return { spr: need / EFF.spr / 1000, drip: need / EFF.drip / 1000, method: s.method }; };
 
   Q.views.water = {
     sub: null,
@@ -272,7 +270,7 @@
       $$('#wSeason [data-s]', el).forEach((b) => b.onclick = () => { s.season = b.dataset.s; Q.save(); Q.refreshView(true); });
       $$('#wIrrS [data-s]', el).forEach((b) => b.onclick = () => { s.irrSeason = b.dataset.s; Q.save(); Q.refreshView(true); });
       $$('#wMeth [data-m]', el).forEach((b) => b.onclick = () => { s.method = b.dataset.m; Q.save(); Q.refreshView(true); });
-      const tp = $('#wToPark', el); if (tp) tp.onclick = () => Q.open('park');
+      const tp = $('#wToPark', el); if (tp) tp.onclick = () => { Q.placeType = 'park'; Q.open('build'); if (Q.map.cursor) Q.map.cursor('crosshair'); };
       const c = $('#wCity', el), u = $('#wUnder', el);
       if (c) c.onclick = () => W.view(false); if (u) u.onclick = () => W.view(true);
       const pk = $('#wPick', el); if (pk) pk.onclick = () => { W.picking = !W.picking; if (W.picking) Q.notify(tr('nPick'), 'info'); Q.refreshView(true); };

@@ -27,7 +27,7 @@
     form: () => `<section class="hero"><p class="eyebrow">Digi Qala · ${esc(t('labName'))}</p><h1>${esc(t('ovHead'))}</h1><p class="lead">${esc(t('ovText'))}</p>
       <div class="acts">
         <button class="act" data-go="build"><span class="act-ic">${G.QIcons.build}</span><b>${esc(t('act1'))}</b><span>${esc(t('act1d'))}</span></button>
-        <button class="act" data-go="infra"><span class="act-ic">${G.QIcons.analyse}</span><b>${esc(t('act2'))}</b><span>${esc(t('act2d'))}</span></button>
+        <button class="act" data-go="network"><span class="act-ic">${G.QIcons.network}</span><b>${esc(t('act2'))}</b><span>${esc(t('act2d'))}</span></button>
         <button class="act act-pitch" data-pitchm="1"><span class="act-ic">${G.QIcons.present}</span><b>${esc(t('act3'))}</b><span>${esc(t('act3d'))}</span></button>
       </div></section>`,
     bind: el => { $$('[data-go]', el).forEach(b => b.onclick = () => Q.open(b.dataset.go)); $$('[data-pitchm]', el).forEach(b => b.onclick = () => document.getElementById('pitchBtn').click()); },
@@ -333,29 +333,6 @@
         <p class="muted sm">${esc(t('futBudgetNote'))} · ${esc(t('growthNote', { g: Q.n((E.mergeA(Q.S.assumptions).growth[Q.S.strategy]) * 100, 1) }))}</p></section>
         <section class="card">${chart('chi', M => M.chi, t('chi'))}${chart('tr', M => M.traffic.index, t('kTraffic'))}</section>`;
     }
-  };
-
-  /* ============ INFRASTRUCTURE ============ */
-  const SVC = [['school', 'school', 'school'], ['kinder', 'kinder', 'kindergarten'], ['health', 'clinic', 'clinic'], ['park', 'park', 'park'], ['transit', 'transit', 'bus_stop'], ['sport', 'sport', 'sports'], ['fire', 'fire', null]];
-  V.infra = {
-    sub: 'infSub',
-    form: () => `${sel('iSvc', SVC.map(s => [s[0], t('fc_' + s[1])]), Q.gapSvc || 'school', t('service'))}<p class="hint">${esc(t('infHint'))}</p>`,
-    bind: el => { $('#iSvc', el).onchange = e => { Q.gapSvc = e.target.value; Q.changed(); }; },
-    results: () => {
-      const M = Q.M, svc = Q.gapSvc || 'school', s = SVC.find(x => x[0] === svc), cv = M.cov[svc], A = M.A;
-      const rad = A.radius[svc === 'health' ? 'clinic' : svc];
-      const site = s[2] ? E.bestSite(M, svc, rad) : null; Q._site = site && { ll: site.ll, type: s[2] };
-      const rows = [['school', 'iSchoolDem', M.school], ['kinder', 'iKinder', M.kinder], ['beds', 'iBeds', M.beds], ['clinic', 'iClinic', M.clinic]];
-      return `<section class="card"><h4>${esc(t('fc_' + s[1]))} — ${esc(t('accessShare'))} ${Q.badge('EST')}</h4><div class="big">${Q.pct(cv.share, 1)}</div><div class="muted sm">${esc(t('vsBase'))}: ${Q.delta(cv.share * 100, Q.M0.cov[svc].share * 100, 1, false, ' pp')}</div>
-        ${kv(t('threshold'), Q.m(rad))}${kv(t('method'), esc(svc === 'fire' ? t('methStraight') : t('methWalk', { k: A.detour })))}${kv(t('uncovPop'), Q.n(cv.uncovered.reduce((a, h) => a + h.w, 0)))}
-        ${site ? `<div class="rec rec-info"><b>${esc(t('candSite'))}</b><span>${esc(t('candTxt', { n: Q.n(site.gain), ty: Q.typeName(s[2]) }))}</span><div class="row"><button class="lnk" id="iFly">${esc(t('flyTo'))}</button><button class="btn sm pri" id="iPlace">${esc(t('placeHere'))}</button></div></div>` : `<p class="muted sm">${esc(t('noGap'))}</p>`}</section>
-        <section class="card"><h4>${esc(t('capTable'))} ${Q.badge('EST')}</h4><table class="tbl"><thead><tr><th></th><th>${esc(t('demand'))}</th><th>${esc(t('capacity'))}</th><th>%</th></tr></thead><tbody>
-        ${rows.map(([k, lbl, o]) => `<tr><td>${esc(t(lbl))}</td><td>${Q.n(o.demand)}</td><td>${Q.n(o.cap)}</td><td class="${o.pressure > 1 ? 'crit' : o.pressure > 0.9 ? 'warn' : 'ok'}">${Q.pct(o.pressure)}</td></tr>`).join('')}
-        <tr><td>${esc(t('water'))}</td><td>${Q.n(M.waterDemand)}</td><td>${Q.n(M.waterSupply)}</td><td>${Q.pct(M.waterDemand / M.waterSupply)}</td></tr>
-        <tr><td>${esc(t('energy'))}</td><td colspan="3">${Q.n(M.energy, 1)} ${esc(t('gwh'))}</td></tr></tbody></table><p class="muted sm">${esc(t('capNote'))}</p></section>
-        <section class="card"><h4>${esc(t('allServices'))}</h4>${hb(SVC.map(x => ({ l: t('fc_' + x[1]), v: M.cov[x[0]].share * 100, txt: Q.pct(M.cov[x[0]].share), c: M.cov[x[0]].share > 0.7 ? 'var(--em)' : M.cov[x[0]].share > 0.4 ? 'var(--am)' : 'var(--rd)' })), 100)}</section>`;
-    },
-    bindResults: r => { const f = $('#iFly', r), p = $('#iPlace', r); if (f) f.onclick = () => Q.map.flyTo({ center: Q._site.ll, zoom: 15.5, duration: 1200 }); if (p) p.onclick = () => { Q.addProposal(Q._site.type, Q._site.ll); Q.open('build'); }; }
   };
 
   /* ============ BUSINESS INTELLIGENCE ============ */

@@ -12,7 +12,7 @@ await page.waitForTimeout(3200);
 const fs = await import('fs'); fs.mkdirSync(out, { recursive: true });
 await page.click('[data-o]').catch(()=>{});
 await page.screenshot({ path: out + '/01_overview.png' });
-const views = ['city','build','traffic','disaster','budget','citizen','future','infra','biz','mayor','model','settings'];
+const views = ['city','build','traffic','disaster','access','water','energy','network','budget','citizen','future','biz','mayor','settings'];
 for (const v of views) {
   await page.evaluate(v => Q.open(v), v); await page.waitForTimeout(500);
   await page.screenshot({ path: out + '/v_' + v + '.png' });

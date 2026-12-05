@@ -88,7 +88,7 @@
       m.addLayer({ id: 'q-route-acc', type: 'line', source: 'route', filter: kind('access'), paint: { 'line-color': '#1d4ed8', 'line-width': 2, 'line-dasharray': [1, 1.5] } });
       m.addLayer({ id: 'q-route-pt', type: 'circle', source: 'route', filter: ['==', ['geometry-type'], 'Point'], paint: { 'circle-color': ['get', 'color'], 'circle-radius': 11, 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 2.5 } });
       m.addLayer({ id: 'q-route-lbl', type: 'symbol', source: 'route', filter: ['==', ['geometry-type'], 'Point'], layout: { 'text-field': ['get', 'label'], 'text-font': font, 'text-size': 12, 'text-allow-overlap': true, 'text-ignore-placement': true }, paint: { 'text-color': '#ffffff' } });
-      // construction tools (Көпір салу / Саябақ жобалау / Қолжетімді қала): persistent decorations, the active tool overlay, animated objects
+      // «Негізгі құралдар» tools: persistent decorations, the active tool overlay, animated objects
       const zw = (k) => ['interpolate', ['linear'], ['zoom'], 11, ['*', ['coalesce', ['get', 'w'], 3], k * 0.45], 15, ['*', ['coalesce', ['get', 'w'], 3], k], 18, ['*', ['coalesce', ['get', 'w'], 3], k * 2.2]];
       const isPg = ['==', ['geometry-type'], 'Polygon'], isLn = ['==', ['geometry-type'], 'LineString'], isPt = ['==', ['geometry-type'], 'Point'];
       const toolSet = (id) => {
@@ -101,14 +101,16 @@
         m.addLayer({ id: 'q-' + id + '-lbl', type: 'symbol', source: id, filter: ['all', isPt, ['has', 'label']], layout: { 'text-field': ['get', 'label'], 'text-font': font, 'text-size': ['coalesce', ['get', 'ts'], 12], 'text-offset': ['case', ['has', 'dy'], ['literal', [0, -1.6]], ['literal', [0, 0]]], 'text-allow-overlap': true, 'text-ignore-placement': true }, paint: { 'text-color': ['coalesce', ['get', 'lc'], '#ffffff'], 'text-halo-color': ['coalesce', ['get', 'halo'], 'rgba(8,19,34,0.85)'], 'text-halo-width': 1.4 } });
         return ['fill', 'ext', 'case', 'line', 'dash', 'pt', 'lbl'].map((k) => 'q-' + id + '-' + k);
       };
-      ['deco', 'tool', 'toolfx', 'uheat', 'uheatE'].forEach(src);
+      ['deco', 'tool', 'toolfx', 'uheat', 'uheatE', 'ncov'].forEach(src);
       // utility heatmap (Су AI consumption): weight per point in property w (0…1)
       m.addLayer({ id: 'q-uheat', type: 'heatmap', source: 'uheat', paint: { 'heatmap-weight': ['coalesce', ['get', 'w'], 0.5], 'heatmap-intensity': ['interpolate', ['linear'], ['zoom'], 11, 0.8, 16, 1.6], 'heatmap-radius': ['interpolate', ['linear'], ['zoom'], 11, 14, 14, 34, 17, 90], 'heatmap-opacity': 0.72,
         'heatmap-color': ['interpolate', ['linear'], ['heatmap-density'], 0, 'rgba(8,47,73,0)', 0.15, 'rgba(14,116,144,0.45)', 0.35, '#0ea5e9', 0.6, '#38bdf8', 0.8, '#67e8f9', 1, '#ecfeff'] } }, 'q-3d');
       m.addLayer({ id: 'q-uheatE', type: 'heatmap', source: 'uheatE', paint: { 'heatmap-weight': ['coalesce', ['get', 'w'], 0.5], 'heatmap-intensity': ['interpolate', ['linear'], ['zoom'], 11, 0.8, 16, 1.6], 'heatmap-radius': ['interpolate', ['linear'], ['zoom'], 11, 14, 14, 34, 17, 90], 'heatmap-opacity': 0.7,
         'heatmap-color': ['interpolate', ['linear'], ['heatmap-density'], 0, 'rgba(66,32,6,0)', 0.15, 'rgba(146,64,14,0.45)', 0.35, '#f59e0b', 0.6, '#facc15', 0.8, '#fde68a', 1, '#fefce8'] } }, 'q-3d');
+      // Network AI coverage grid (signal class per 150 m cell), under the 3D buildings
+      m.addLayer({ id: 'q-ncov', type: 'fill', source: 'ncov', paint: { 'fill-color': ['get', 'color'], 'fill-opacity': ['coalesce', ['get', 'opacity'], 0.4], 'fill-antialias': false } }, 'q-3d');
       const toolIds = { deco: toolSet('deco'), tool: toolSet('tool'), toolfx: toolSet('toolfx') };
-      this.ids = Object.assign(toolIds, { uheat: ['q-uheat'], uheatE: ['q-uheatE'], route: ['q-route-short', 'q-route-case', 'q-route', 'q-route-acc', 'q-route-pt', 'q-route-lbl'], heat: ['q-heat'], flood: ['q-flood'], traffic: ['q-traffic'], gaps: ['q-gaps'], buildings: ['q-3d'], future: ['q-future'], proposals: ['q-proposals', 'q-proposals-lbl'], sel: ['q-sel'], trees: ['q-trees'], fac: ['q-fac', 'q-fac-lbl'], citizen: ['q-citizen'], landmarks: ['q-landmarks', 'q-landmarks-lbl'], measure: ['q-measure-l', 'q-measure-p'], vehicles: ['q-vehicles'] });
+      this.ids = Object.assign(toolIds, { uheat: ['q-uheat'], uheatE: ['q-uheatE'], ncov: ['q-ncov'], route: ['q-route-short', 'q-route-case', 'q-route', 'q-route-acc', 'q-route-pt', 'q-route-lbl'], heat: ['q-heat'], flood: ['q-flood'], traffic: ['q-traffic'], gaps: ['q-gaps'], buildings: ['q-3d'], future: ['q-future'], proposals: ['q-proposals', 'q-proposals-lbl'], sel: ['q-sel'], trees: ['q-trees'], fac: ['q-fac', 'q-fac-lbl'], citizen: ['q-citizen'], landmarks: ['q-landmarks', 'q-landmarks-lbl'], measure: ['q-measure-l', 'q-measure-p'], vehicles: ['q-vehicles'] });
       // remember original paint for day/night switching
       for (const l of st.layers) {
         if (l.id.startsWith('q-')) continue; const p = l.paint || {};

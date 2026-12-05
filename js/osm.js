@@ -71,7 +71,17 @@ way["highway"](${N});out body geom qt;
     }
   }
   async function loadArea(b, onStatus) { return overpass(areaQuery(b), onStatus, 90000); }
-  const clearCache = () => idb.del(CACHE_KEY);
+  const clearCache = () => { idb.del(MAST_KEY); return idb.del(CACHE_KEY); };
+  // mobile communication masts mapped in OpenStreetMap (Network AI shows their positions; radio data is not in OSM)
+  const MAST_KEY = 'osm-masts-' + C.version;
+  async function loadMasts(bbox) {
+    const c = await idb.get(MAST_KEY); if (c && c.list && Date.now() - c.t < C.cacheDays * 864e5) return c.list;
+    const [S, W, N, E] = bbox, b = `${S},${W},${N},${E}`;
+    const json = await overpass(`[out:json][timeout:25];(node["man_made"~"^(mast|tower|communications_tower)$"](${b});way["man_made"~"^(mast|tower|communications_tower)$"](${b}););out center tags;`, null, 30000);
+    const list = (json.elements || []).filter((e) => e.tags && (e.tags['tower:type'] === 'communication' || e.tags['communication:mobile_phone'] === 'yes' || e.tags.man_made === 'communications_tower'))
+      .map((e) => ({ osm: e.type + '/' + e.id, ll: [e.lon != null ? e.lon : e.center.lon, e.lat != null ? e.lat : e.center.lat], name: e.tags.name || e.tags.ref || '', height: num(e.tags.height), operator: e.tags.operator || '' }));
+    await idb.set(MAST_KEY, { t: Date.now(), list }); return list;
+  }
 
   /* ---------- normalisation ---------- */
   const RES_TAGS = new Set(['apartments', 'residential', 'house', 'detached', 'semidetached_house', 'terrace', 'dormitory', 'bungalow', 'cabin', 'farm', 'houseboat']);
@@ -229,7 +239,7 @@ way["highway"](${N});out body geom qt;
     pharmacy: { label: 'Дәріхана', long: 'Ең жақын дәріхана', color: '#7e22ce', unnamed: 'Дәріхана (атауы жоқ)' }
   };
 
-  const QOSM = { districtQuery, areaQuery, loadDistrict, loadArea, clearCache, emptyDataset, ingest, heightOf, classifyPOI, CAT, RES_TAGS, num };
+  const QOSM = { districtQuery, areaQuery, loadDistrict, loadArea, loadMasts, clearCache, emptyDataset, ingest, heightOf, classifyPOI, CAT, RES_TAGS, num };
   G.QOSM = QOSM;
   if (typeof module !== 'undefined' && module.exports) module.exports = QOSM;
 })(typeof window !== 'undefined' ? window : globalThis);

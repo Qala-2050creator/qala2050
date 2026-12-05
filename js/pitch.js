@@ -85,25 +85,5 @@
   Q.pricing = () => Object.assign({ ent: 14990, con: 149990, mun: 12e6, uni: 1.5e6, custom: 4e6 }, Q.S.pricing || {});
   Q.customers = () => Object.assign({ ent: [20, 120, 400, 900, 1600], con: [2, 10, 30, 60, 100], mun: [0, 1, 3, 7, 12], uni: [1, 3, 6, 10, 14], custom: [0, 2, 5, 9, 14] }, Q.S.customers || {});
   Q.revenue = () => { const p = Q.pricing(), c = Q.customers(); return [0, 1, 2, 3, 4].map(i => c.ent[i] * p.ent * 12 + c.con[i] * p.con * 12 + c.mun[i] * p.mun + c.uni[i] * p.uni + c.custom[i] * p.custom); };
-  Q.views.model = {
-    sub: 'bmSub',
-    form: () => { const p = Q.pricing(), c = Q.customers(); return `<div class="warn w-info">${esc(t('bmNote'))}</div><h4>${esc(t('segments'))}</h4><div class="chips">${['mun', 'con', 'dev', 'inv', 'ent', 'uni', 'plan', 'res'].map(k => `<span class="chip on">${esc(t('seg_' + k))}</span>`).join('')}</div>
-      <h4>${esc(t('pricing'))} ${Q.badge('EST')}</h4><div class="ucost">${[['ent', 'tierEnt', t('mo')], ['con', 'tierCon', t('mo')], ['mun', 'tierMun', t('yr')], ['uni', 'tierUni', t('yr')], ['custom', 'tierCustom', t('project')]].map(([k, l, u]) => `<label><span>${esc(t(l))}</span><input type="number" min="0" step="1000" data-pr="${k}" value="${p[k]}"><em>₸/${esc(u)}</em></label>`).join('')}</div><p class="muted sm">${esc(t('tierFree'))}: ${esc(t('free'))} · ${esc(t('munRange'))}</p>
-      <h4>${esc(t('custCounts'))}</h4><div class="scroll"><table class="tbl inp"><thead><tr><th></th>${[1, 2, 3, 4, 5].map(y => `<th>${esc(t('yrN', { n: y }))}</th>`).join('')}</tr></thead><tbody>${['ent', 'con', 'mun', 'uni', 'custom'].map(k => `<tr><td>${esc(t('tier' + { ent: 'Ent', con: 'Con', mun: 'Mun', uni: 'Uni', custom: 'Custom' }[k]))}</td>${c[k].map((v, i) => `<td><input type="number" min="0" step="1" data-cu="${k}:${i}" value="${v}"></td>`).join('')}</tr>`).join('')}</tbody></table></div>`; },
-    bind: el => {
-      el.querySelectorAll('[data-pr]').forEach(i => i.onchange = () => { Q.S.pricing = Object.assign(Q.pricing(), { [i.dataset.pr]: Math.max(0, +i.value || 0) }); Q.save(); Q.refreshView(); });
-      el.querySelectorAll('[data-cu]').forEach(i => i.onchange = () => { const [k, n] = i.dataset.cu.split(':'); const c = Q.customers(); c[k][+n] = Math.max(0, Math.round(+i.value || 0)); Q.S.customers = c; Q.save(); Q.refreshView(); });
-    },
-    results: () => { const r = Q.revenue(), mx = Math.max(...r, 1); return `<section class="card"><h4>${esc(t('revScenario'))} ${Q.badge('DEMO')}</h4>${Q.hb(r.map((v, i) => ({ l: t('yrN', { n: i + 1 }), v, txt: Q.kzt(v) })), mx)}<p class="muted sm">${esc(t('revNote'))}</p></section>
-      <section class="card"><h4>${esc(t('gtm'))}</h4><ol class="road">${[1, 2, 3, 4, 5, 6].map(i => `<li>${esc(t('ph' + i))}</li>`).join('')}</ol></section>
-      <section class="card"><h4>${esc(t('competitors'))}</h4><div class="scroll"><table class="tbl stack"><thead><tr><th></th><th>Digi Qala</th><th>Esri ArcGIS Urban</th><th>Helsinki 3D</th></tr></thead><tbody>
-        <tr><td>${esc(t('cmpType'))}</td><td>${esc(t('cq_type'))}</td><td>${esc(t('ca_type'))}</td><td>${esc(t('ch_type'))}</td></tr>
-        <tr><td>${esc(t('cmpScen'))}</td><td>✓ ${esc(t('cq_scen'))}</td><td>✓ ${esc(t('ca_scen'))}</td><td>${esc(t('ch_scen'))}</td></tr>
-        <tr><td>${esc(t('cmpLang'))}</td><td>KK / RU / EN</td><td>${esc(t('ca_lang'))}</td><td>${esc(t('ch_lang'))}</td></tr>
-        <tr><td>${esc(t('cmpCit'))}</td><td>✓ ${esc(t('cq_cit'))}</td><td>${esc(t('ca_cit'))}</td><td>${esc(t('ch_cit'))}</td></tr>
-        <tr><td>${esc(t('cmpData'))}</td><td>${esc(t('cq_data'))}</td><td>${esc(t('ca_data'))}</td><td>${esc(t('ch_data'))}</td></tr></tbody></table></div>
-        <p class="muted sm">${esc(t('compSrc'))}: <a href="https://www.esri.com/en-us/arcgis/products/arcgis-urban/overview" target="_blank" rel="noopener">esri.com</a> · <a href="https://www.hel.fi/en/decision-making/information-on-helsinki/maps-and-geospatial-data/helsinki-3d" target="_blank" rel="noopener">hel.fi</a></p><p class="sm">${esc(t('positioning'))}</p></section>`; }
-  };
-
   G.QPitch = { start, stop, isOn: () => !!P };
 })(window);

@@ -10,17 +10,27 @@ A working web digital twin of **Kyzylorda, Kazakhstan** (public name **Digi Qala
 
 Every page load starts with the Digi Qala intro (≈6 s, full screen, no clicks) while the app loads underneath; it then fades into the site. Add `?intro=0` to the URL to skip it (used by the tests).
 
-## Негізгі құралдар — bridge, park, accessible city (Dec 2026)
+## Network AI — «Интернет және байланыс» (Dec 2026)
 
-- **Көпір салу:** pick two banks of the Syr Darya (or «Ұсынылған орын»), set length, width, lanes, capacity and structure type; see route time without / with the bridge, time saved, congestion change, cost and capacity, then build it — it appears in 3D with vehicles and joins the traffic model and Көлік AI routing.
-- **Саябақ жобалау:** design a 1–10 ha park with a live isometric preview; budget, maintenance, irrigation, green area, residents served and shade update as you drag; place it on the map (water / road / building check) and build it in 3D.
-- **Қолжетімді қала:** barrier-free walking routes for wheelchair, older person, stroller and pedestrian on the OSM walking network; select a barrier, simulate a ramp, lowered kerb, sidewalk or crossing and watch the route recalculate. «Демо сценарий» shows the home → hospital case. Stairs and crossings come from OSM; kerbs and sidewalk quality are modelled and labelled as such.
+Citywide mobile-internet coverage on the 3D map of Kyzylorda, both banks, inside «Негізгі құралдар».
+
+- **Towers:** 3D lattice towers (legs, bracing, mast, three antenna panels, beacon) with continuously expanding cyan / purple signal waves and transparent coverage circles; click a tower for its network, height, generations, residents served, capacity and speed per user. **Tower sites are DEMONSTRATION locations** (OpenStreetMap maps almost no mobile masts in Kyzylorda; any it has are shown separately, position only, and are not simulated).
+- **Coverage map:** signal class per 150 m cell over every building (green strong, yellow moderate, orange weak, red very weak, grey none / unknown), outdoor or indoor, computed with Okumura-Hata / COST-231 Hata, building obstruction and interference — no random colours. Switch **3G / 4G LTE / 5G** (frequency, power and radius are configurable) and the operator filter (Beeline · Kcell · activ · Tele2 · Altel · all networks — a labelled demo scenario, not official coverage maps).
+- **Buildings:** click any building on either bank for indoor / outdoor signal, available generations, download / upload speed, latency and quality — modelled estimates, not speed tests.
+- **New tower:** pick a site, set height, generation, frequency, power, radius, budget limit and network; the tower appears in 3D at once and the coverage is recalculated with before / after figures (residents covered, weak-signal area, speed, latency, cost). Buttons «Байланыс мұнарасын орнату», «Өңдеу», «Сақтау», «Өшіру», «Бастапқы күйге қайтару». Virtual towers are saved with the scenario.
+- **AI recommendations** from the simulation (residents with weak signal, free space, distance from existing towers) with preview and install, and an **analytics** tab (towers, area and population coverage, strong / weak areas, average speed and latency, recommended towers, investment, generation chart, before / after, districts).
+
+Removed on 5 Dec 2026: «Инфрақұрылым», «Көпір салу», «Саябақ жобалау» and «Бизнес-модель». Bridges and parks saved earlier stay in the scenario (traffic model, Көлік AI and the map); new parks are placed with «Құрылыс симуляторы»; the Pitch Mode business slide keeps its pricing.
+
+## Қолжетімді қала
+
+- Barrier-free walking routes for wheelchair, older person, stroller and pedestrian on the OSM walking network; select a barrier, simulate a ramp, lowered kerb, sidewalk or crossing and watch the route recalculate. «Демо сценарий» shows the home → hospital case. Stairs and crossings come from OSM; kerbs and sidewalk quality are modelled and labelled as such.
 
 ## Су AI and Энергия AI (Dec 2026)
 
 Both modules cover **the whole city on both banks**: every building in the map's vector tiles (or all demo buildings offline) is placed on a bank and in a district, with analysis per building, per district and for the city. The water and power networks are synthetic and labelled as such.
 
-- **Су шығыны (Water AI):** synthetic underground water network on the district (labelled demo) with pump, tower and animated flow; pipe failure simulator with leak animation, affected buildings and losses; city consumption calculator with a heatmap; drip vs sprinkler irrigation for parks from the Park designer.
+- **Су шығыны (Water AI):** synthetic underground water network for the whole city (labelled demo) with pump, tower and animated flow; pipe failure simulator with leak animation, affected buildings and losses; city consumption calculator with a heatmap; drip vs sprinkler irrigation for parks and playgrounds placed with «Құрылыс симуляторы».
 - **Энергия (Energy AI):** synthetic grid with transformers and lit buildings at night; blackout simulator with restoration; rooftop solar on real footprints; smart street lighting fed by Көлік AI traffic; water–energy link (pump on a transformer, backup generator).
 
 ## Көлік AI — «Тиімді бағыт» (congestion-aware routing)
@@ -81,7 +91,8 @@ node --test tests/engine.test.cjs tests/core.test.cjs tests/route.test.cjs   # 2
 node tests/browser/route.mjs                         # routing on the offline network, desktop + mobile
 node tests/browser/intro.mjs                         # intro overlay: first paint, timing, background loading, replay rules
 node tests/browser/housing-live.mjs <url> <out> <maplibre.js>   # modules, removed-module routing, Transport AI, housing, save/load, Pitch Mode on the live map (36 checks); serve the repo first, e.g. python3 -m http.server 8765
-node tests/browser/tools.mjs <url> <out> <maplibre.js>          # bridge, park and accessible-city tools: offline desktop + mobile and live map (46 checks)
+node tests/browser/tools.mjs <url> <out> <maplibre.js>          # accessible city + saved bridges/parks: offline desktop + mobile and live map (22 checks)
+node tests/browser/network.mjs <url> <out> <maplibre.js>        # Network AI and the module removal: offline, mobile and live map (41 checks)
 node tests/browser/utility.mjs <url> <out> <maplibre.js>        # Water AI and Energy AI, citywide (72 checks)
 DENS=8 node tests/browser/utility-scale.mjs <url>              # citywide model at ~59 000 buildings (timing)
 ```
@@ -114,13 +125,12 @@ js/housing.js       «Үй салу» / «Үйлерді қарау» map modes 
 js/route.js         Көлік AI routing: street graph, BPR travel times, fastest vs shortest, demo trip
 js/route-ui.js      «Тиімді бағыт» card, map picking, route drawing
 js/tools-kit.js     shared map sets and controls for «Негізгі құралдар»
-js/tools-bridge.js  «Көпір салу» bridge simulator
-js/tools-park.js    «Саябақ жобалау» park designer
 js/tools-access.js  «Қолжетімді қала» barrier-free routing
 js/tools-utility.js shared district + synthetic water/power networks
 js/city-data.js    citywide buildings/streets/places from the map's vector tiles (MVT decoder)
 js/tools-water.js   «Су шығыны» Water AI
 js/tools-energy.js  «Энергия» Energy AI
+js/tools-network.js «Интернет және байланыс» Network AI (coverage simulation, towers, recommendations)
 js/config.js        housing config: demo district, Overpass mirrors
 js/geo.js · osm.js · access.js · plots.js · listings.js   housing libraries (access.js: walking routes, benchmarks, score)
 js/pitch.js         Pitch Mode and business model page

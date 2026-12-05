@@ -436,16 +436,16 @@ body.h-on #info { width: 350px }
 @media (max-width: 760px) { .ctx { display: none } .brand .logo-img { width: 32px; height: 32px } .lab { display: none } }
 @media (max-width: 350px) { .bt { display: none } }
 
-/* ===== «Негізгі құралдар»: Көпір салу · Саябақ жобалау · Қолжетімді қала (dark navy, cyan / emerald) ===== */
-#panel[data-v^="bridge"], #panel[data-v^="park"], #panel[data-v^="access"], #panel[data-v^="water"], #panel[data-v^="energy"] {
+/* ===== «Негізгі құралдар»: Қолжетімді қала · Су · Энергия · Интернет және байланыс (dark navy, cyan / emerald) ===== */
+#panel[data-v^="network"], #panel[data-v^="access"], #panel[data-v^="water"], #panel[data-v^="energy"] {
   --xb: #07111f; --xb2: #0b1a2e; --xc: #0f2138; --xl: rgba(56, 189, 248, .16); --xl2: rgba(148, 163, 184, .18); --xi: #e6f1ff; --xm: #8ea4c2;
   --xcy: #22d3ee; --xem: #10b981; --xam: #f59e0b; --xro: #f43f5e;
   background: radial-gradient(120% 60% at 100% 0, rgba(34, 211, 238, .10), transparent 60%), radial-gradient(90% 50% at 0 100%, rgba(16, 185, 129, .09), transparent 60%), var(--xb);
   border-color: rgba(56, 189, 248, .25); color: var(--xi); box-shadow: 0 10px 40px rgba(2, 8, 20, .55), inset 0 1px 0 rgba(255, 255, 255, .04); color-scheme: dark
 }
-#panel[data-v^="bridge"] .ph, #panel[data-v^="park"] .ph, #panel[data-v^="access"] .ph, #panel[data-v^="water"] .ph, #panel[data-v^="energy"] .ph { border-bottom-color: var(--xl) }
-#panel[data-v^="bridge"] .ph h2, #panel[data-v^="park"] .ph h2, #panel[data-v^="access"] .ph h2, #panel[data-v^="water"] .ph h2, #panel[data-v^="energy"] .ph h2 { color: #fff; letter-spacing: .2px }
-#panel[data-v^="bridge"] .ph .x, #panel[data-v^="park"] .ph .x, #panel[data-v^="access"] .ph .x, #panel[data-v^="water"] .ph .x, #panel[data-v^="energy"] .ph .x { background: var(--xc); color: var(--xi); border-color: var(--xl) }
+#panel[data-v^="network"] .ph, #panel[data-v^="access"] .ph, #panel[data-v^="water"] .ph, #panel[data-v^="energy"] .ph { border-bottom-color: var(--xl) }
+#panel[data-v^="network"] .ph h2, #panel[data-v^="access"] .ph h2, #panel[data-v^="water"] .ph h2, #panel[data-v^="energy"] .ph h2 { color: #fff; letter-spacing: .2px }
+#panel[data-v^="network"] .ph .x, #panel[data-v^="access"] .ph .x, #panel[data-v^="water"] .ph .x, #panel[data-v^="energy"] .ph .x { background: var(--xc); color: var(--xi); border-color: var(--xl) }
 .xt { display: flex; flex-direction: column; gap: 10px; padding-top: 8px; color: var(--xi); font-variant-numeric: tabular-nums }
 .xt h4 { margin: 0 0 8px; font-size: 13px; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; letter-spacing: .2px }
 .xt-sm { font-size: 12px; color: var(--xm); margin: 4px 0 6px; line-height: 1.45 }
@@ -478,7 +478,7 @@ details.xt-card > summary { font-size: 12.5px; color: var(--xi) }
 .xt-btn.ghost { background: transparent } .xt-btn.sm { min-height: 30px; padding: 3px 9px; font-size: 12px }
 .xt-btn.dng { color: #fda4af; border-color: rgba(244, 63, 94, .45) } .xt-btn.dng:hover { background: rgba(244, 63, 94, .12); color: #fecdd3 }
 .xt-btn:disabled { opacity: .45; cursor: default }
-.xt-btn:focus-visible, .xt-pt:focus-visible, .xt-seg button:focus-visible, .xt-types button:focus-visible, .xt-sl input:focus-visible { outline: 2px solid var(--xcy); outline-offset: 2px }
+.xt-btn:focus-visible, .xt-pt:focus-visible, .xt-seg button:focus-visible, .xt-sl input:focus-visible { outline: 2px solid var(--xcy); outline-offset: 2px }
 .xt-sl { display: block; margin: 10px 0 }
 .xt-sl-h { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; color: var(--xm); margin-bottom: 4px }
 .xt-sl-h output { color: #fff; font-weight: 700 }
@@ -491,12 +491,6 @@ details.xt-card > summary { font-size: 12.5px; color: var(--xi) }
 .xt-seg button { background: none; border: 0; color: var(--xm); font: 700 13px var(--font); padding: 6px 14px; min-height: 34px; cursor: pointer }
 .xt-seg button + button { border-left: 1px solid var(--xl2) }
 .xt-seg button.on { background: linear-gradient(135deg, rgba(34, 211, 238, .25), rgba(16, 185, 129, .25)); color: #fff }
-.xt-types { display: grid; grid-template-columns: 1fr 1fr; gap: 8px }
-.xt-types button { text-align: left; background: var(--xb2); border: 1px solid var(--xl2); border-radius: 12px; padding: 8px 9px; color: var(--xi); cursor: pointer; display: grid; grid-template-columns: 34px 1fr; grid-template-rows: auto auto; column-gap: 8px; position: relative }
-.xt-types svg { grid-row: 1/3; width: 34px; height: 24px; color: var(--xcy); align-self: center }
-.xt-types b { font-size: 12.5px } .xt-types small { font-size: 10.5px; color: var(--xm); line-height: 1.3 }
-.xt-types em { position: absolute; top: 6px; right: 8px; font-style: normal; font-size: 10px; color: var(--xm) }
-.xt-types button.on { border-color: var(--xem); background: linear-gradient(135deg, rgba(34, 211, 238, .12), rgba(16, 185, 129, .16)); box-shadow: 0 0 0 3px rgba(16, 185, 129, .14) }
 .xt-tg { display: flex; align-items: center; gap: 10px; margin: 8px 0; cursor: pointer; font-size: 12.5px; color: var(--xi); min-height: 30px }
 .xt-tg input { position: absolute; opacity: 0; width: 1px; height: 1px }
 .xt-tg i { width: 36px; height: 20px; border-radius: 99px; background: rgba(148, 163, 184, .3); position: relative; flex: none; transition: background .2s }
@@ -523,7 +517,7 @@ details.xt-card > summary { font-size: 12.5px; color: var(--xi) }
 .xt-legend { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 11.5px; color: var(--xm) } .xt-legend i { display: inline-block; width: 14px; height: 4px; border-radius: 2px; margin-right: 5px; vertical-align: middle }
 @keyframes xtIn { from { opacity: 0; transform: translateY(4px) } to { opacity: 1; transform: none } }
 @media (prefers-reduced-motion: reduce) { .xt-stat { animation: none } .xt-btn, .xt-pt, .xt-tg i, .xt-tg i::after { transition: none } }
-@media (max-width: 760px) { .xt-types { grid-template-columns: 1fr } .xt-stat > b { font-size: 17px } }
+@media (max-width: 760px) { .xt-stat > b { font-size: 17px } }
 .xt-psvg-l { font: 700 9px var(--font); fill: #a7f3d0; letter-spacing: .3px }
 .xt-sub { margin-top: 10px } .xt-sub h5 { margin: 0 0 4px; font-size: 12px; color: #fff; display: flex; gap: 8px; align-items: center }
 .xt-hb > div { display: grid; grid-template-columns: 96px 1fr auto; gap: 8px; align-items: center; font-size: 11.5px; padding: 3px 0 } .xt-hb span { color: var(--xm) } .xt-hb em { font-style: normal; color: #fff; font-weight: 600; white-space: nowrap }
@@ -568,3 +562,50 @@ details.xt-card > summary { font-size: 12.5px; color: var(--xi) }
 .xt-sel:focus-visible { outline: 2px solid var(--xcy); outline-offset: 2px }
 .xt-hb-a { cursor: pointer; border-radius: 6px } .xt-hb-a:hover span { color: #fff }
 .xt-scope { padding: 10px 12px } .xt-scope .xt-fld { margin: 0 0 6px }
+
+/* ===== Network AI · Интернет және байланыс (dark navy, neon cyan / purple, glass panels) ===== */
+#panel[data-v^="network"] { background: radial-gradient(110% 55% at 100% 0, rgba(168, 85, 247, .16), transparent 60%), radial-gradient(90% 50% at 0 100%, rgba(34, 211, 238, .12), transparent 60%), rgba(7, 17, 31, .94); -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2); border-color: rgba(168, 85, 247, .32) }
+.xt-n .xt-card { background: linear-gradient(180deg, rgba(17, 30, 56, .78), rgba(10, 20, 40, .78)); border-color: rgba(129, 140, 248, .22); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px) }
+.xt-n .xt-tabs button.on { background: linear-gradient(135deg, #22d3ee, #a855f7); color: #fff }
+.xt-n .xt-btn.pri { background: linear-gradient(135deg, #22d3ee, #a855f7); color: #fff; box-shadow: 0 6px 20px rgba(168, 85, 247, .35) } .xt-n .xt-btn.pri:hover { color: #fff }
+.xt-n .xt-seg button.on { background: linear-gradient(135deg, rgba(34, 211, 238, .3), rgba(168, 85, 247, .35)) }
+.xt-eye-n { background-image: linear-gradient(90deg, #22d3ee, #a855f7) }
+.nt-diag { background: #061224 } .nt-hero { display: block; width: 100% }
+.nt-ht { font: 800 16px var(--font); fill: #fff } .nt-hs { font: 600 10.5px var(--font); fill: #94a3b8 }
+.nt-wv { transform-box: fill-box; transform-origin: center; animation: ntWave 2.4s linear infinite }
+.nt-arc { animation: ntArc 1.6s ease-in-out infinite } .nt-bk { animation: ntArc 1s steps(2) infinite }
+@keyframes ntWave { 0% { transform: scale(.4); opacity: .9 } 100% { transform: scale(4.2); opacity: 0 } }
+@keyframes ntArc { 0%, 100% { opacity: .25 } 50% { opacity: 1 } }
+.nt-ops { display: flex; flex-wrap: wrap; gap: 6px }
+.nt-ops button { --c: #22d3ee; background: var(--xb2); color: var(--xm); border: 1px solid var(--xl2); border-radius: 999px; padding: 5px 11px; min-height: 32px; font: 700 12px var(--font); cursor: pointer; display: inline-flex; align-items: center; gap: 6px }
+.nt-ops button::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c); box-shadow: 0 0 8px var(--c) }
+.nt-ops button.on { color: #fff; border-color: var(--c); background: color-mix(in srgb, var(--c) 18%, transparent) }
+.nt-leg { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 5px }
+.nt-leg button { background: var(--xb2); border: 1px solid var(--xl2); color: var(--xi); border-radius: 9px; padding: 5px 8px; font: 600 11.5px var(--font); text-align: left; display: flex; gap: 7px; align-items: center; cursor: pointer; min-height: 30px }
+.nt-leg i { width: 14px; height: 10px; border-radius: 3px; background: var(--c); flex: none; box-shadow: 0 0 8px var(--c) } .nt-leg button.on { border-color: var(--c); background: color-mix(in srgb, var(--c) 16%, transparent) }
+.nt-pill { --c: #22c55e; font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; color: #04121f; background: var(--c); white-space: nowrap }
+.nt-sig { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; margin: 10px 0; padding: 10px; border-radius: 12px; background: rgba(2, 8, 23, .45); border: 1px solid var(--xl2) }
+.nt-sig b { font-size: 20px; color: #fff; display: block } .nt-sig small { font-size: 11px; color: var(--xm) }
+.nt-bars { display: inline-flex; align-items: flex-end; gap: 3px; height: 26px } .nt-bars i { width: 6px; border-radius: 2px; background: rgba(148, 163, 184, .25) }
+.nt-bars i:nth-child(1) { height: 25% } .nt-bars i:nth-child(2) { height: 50% } .nt-bars i:nth-child(3) { height: 75% } .nt-bars i:nth-child(4) { height: 100% } .nt-bars i.on { background: var(--c); box-shadow: 0 0 8px var(--c) }
+.nt-gens { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px } .nt-gens span { border: 1px solid var(--c); border-radius: 10px; padding: 6px 8px; background: color-mix(in srgb, var(--c) 12%, transparent) }
+.nt-gens b { display: block; font-size: 12.5px; color: #fff } .nt-gens small { font-size: 10.5px; color: var(--xm) }
+.nt-stack { display: flex; height: 16px; border-radius: 9px; overflow: hidden; gap: 2px; margin: 4px 0 6px } .nt-stack button { border: 0; padding: 0; background: var(--c); cursor: pointer; min-width: 4px } .nt-stack button.on { outline: 2px solid #fff; outline-offset: -2px }
+.nt-stk-l { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 11px; color: var(--xm) } .nt-stk-l i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; background: var(--c); margin-right: 4px } .nt-stk-l b { color: #fff }
+.nt-ba, .nt-ba-h { display: grid; grid-template-columns: 1fr auto 14px auto; gap: 8px; align-items: center; font-size: 12px; padding: 4px 0; border-bottom: 1px solid var(--xl2) } .nt-ba-h { border: 0; padding: 6px 0 0; color: var(--xm); font-size: 10.5px }
+.nt-ba span { color: var(--xm) } .nt-ba b { font-variant-numeric: tabular-nums; color: #cbd5e1 } .nt-ba b.up { color: #4ade80 } .nt-ba b.dn { color: #f87171 } .nt-ba i { color: #a855f7; font-style: normal }
+.nt-twin { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; height: 110px; align-items: end; margin-top: 12px }
+.nt-twin div { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr auto; gap: 2px 3px; align-items: end; height: 100% }
+.nt-twin i { background: color-mix(in srgb, var(--c) 45%, transparent); border-radius: 4px 4px 0 0; min-height: 2px } .nt-twin i.b { background: var(--c); box-shadow: 0 0 10px color-mix(in srgb, var(--c) 60%, transparent) }
+.nt-twin span { grid-column: 1/3; font-size: 9.5px; color: var(--xm); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.nt-rec { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--xl2) } .nt-rec:last-of-type { border-bottom: 0 }
+.nt-rec b { display: block; font-size: 12.5px } .nt-rec small { display: block; font-size: 11px; color: var(--xm) } .nt-rec-b { grid-column: 2; display: flex; gap: 6px }
+.nt-num { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; color: #fff; background: linear-gradient(135deg, #a855f7, #22d3ee); box-shadow: 0 0 12px rgba(168, 85, 247, .6) }
+.nt-gbars { display: flex; flex-direction: column; gap: 6px } .nt-gbars button { display: grid; grid-template-columns: 56px 1fr 52px; grid-template-rows: auto auto; gap: 3px 8px; align-items: center; background: var(--xb2); border: 1px solid var(--xl2); border-radius: 10px; padding: 7px 9px; color: var(--xi); cursor: pointer; text-align: left; font: 600 11.5px var(--font) }
+.nt-gbars button b { grid-row: 1/3 } .nt-gbars button em { font-style: normal; color: var(--xm); text-align: right } .nt-gbars button.on { border-color: #a855f7; background: rgba(168, 85, 247, .14) }
+.nt-gb { height: 7px; border-radius: 9px; background: rgba(148, 163, 184, .18); overflow: hidden } .nt-gb i { display: block; height: 100%; background: linear-gradient(90deg, #22c55e, #22d3ee) } .nt-gb.s i { background: linear-gradient(90deg, #22d3ee, #a855f7) }
+.nt-dotc { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--c); box-shadow: 0 0 8px var(--c); margin-right: 6px; vertical-align: 1px }
+.nt-bad { color: #fda4af !important } .nt-acts .xt-btn { flex: 1 1 auto }
+.xt-n .xt-sel { width: 100% }
+@media (prefers-reduced-motion: reduce) { .nt-wv, .nt-arc, .nt-bk { animation: none } }
+.nt-hk { font: 800 15px var(--font); fill: #fff }

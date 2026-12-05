@@ -54,9 +54,9 @@ await page.screenshot({ path: out + '/citizen.png' });
 // future
 await page.evaluate(() => Q.open('future')); await page.click('[data-fy="2050"]'); await page.waitForTimeout(400); await page.screenshot({ path: out + '/future.png' }); await log('fut', () => [Q.M.props.filter(p=>p.future).length, Q.M.pop|0]);
 await page.click('[data-fy="2025"]');
-// infra
-await page.evaluate(() => Q.open('infra')); await page.waitForTimeout(200); await page.click('#iPlace').catch(()=>console.log('no iPlace')); await log('infra placed', () => Q.S.proposals.length);
-await page.evaluate(() => Q.open('infra')); await page.screenshot({ path: out + '/infra.png' });
+// network (replaces the removed infrastructure module)
+await page.evaluate(() => Q.open('network')); await page.waitForTimeout(2500); await log('network', () => [Q.NW.demoSites().length, Math.round(Q.NW.stats(Q.NW.current()).popCov * 1000) / 10]);
+await page.screenshot({ path: out + '/network.png' });
 // biz
 await page.evaluate(() => Q.open('biz')); await page.mouse.click(box.x + box.width*0.55, box.y + box.height*0.45); await page.mouse.click(box.x + box.width*0.75, box.y + box.height*0.6); await page.waitForTimeout(200); await page.screenshot({ path: out + '/biz.png' });
 // mayor

@@ -181,6 +181,8 @@
         g.addColorStop(0, 'rgba(' + rgb + ',' + (0.25 + 0.45 * (f.P.w || 0.5)).toFixed(2) + ')'); g.addColorStop(0.5, 'rgba(' + mid + ',0.22)'); g.addColorStop(1, 'rgba(8,20,40,0)');
         c.fillStyle = g; c.beginPath(); c.arc(p[0], p[1], r, 0, 7); c.fill();
       }
+      if (this.visible('ncov')) for (const f of this.data.ncov || []) if (f.t === 'pg') { c.globalAlpha = f.P.opacity !== undefined ? f.P.opacity : 0.4; c.fillStyle = f.P.color || '#64748b'; c.beginPath(); this._poly(c, f.ring, 0); c.fill(); }   // Network AI coverage grid
+      c.globalAlpha = 1;
       for (const id of TOOLSETS) if (this.visible(id)) for (const f of this.data[id] || []) if (f.t === 'pg' && f.P.kind !== 'ext') {
         c.globalAlpha = f.P.opacity !== undefined ? f.P.opacity : 0.6; c.fillStyle = f.P.color || '#22c55e'; c.beginPath(); this._poly(c, f.ring, 0); c.fill();
         if (f.P.outline) { c.globalAlpha = 1; c.strokeStyle = f.P.outline; c.lineWidth = 1.5; c.stroke(); }

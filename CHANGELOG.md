@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-05 (evening) — Network AI; four modules removed
+
+- **Removed:** «Инфрақұрылым», «Көпір салу», «Саябақ жобалау», «Бизнес-модель» — navigation, panels and module code (`js/tools-bridge.js`, `js/tools-park.js`, the infrastructure and business-model views). Shared parts stay: bridges and parks saved earlier remain in the scenario (traffic model, Көлік AI street graph, map, green-space model); the service-gap layer and the Pitch Mode business slide keep working; an old saved view of a removed module opens «Шолу». Water AI irrigation now uses parks and playgrounds placed with «Құрылыс симуляторы» («Саябақ орналастыру» opens it).
+- **New: Network AI — «Интернет және байланыс»** in «Негізгі құралдар» (`js/tools-network.js`): citywide 3G / 4G LTE / 5G coverage on both banks from a propagation model (Okumura-Hata / COST-231 Hata, building obstruction, interference) over 150 m cells around every building; 3D lattice towers with expanding cyan / purple waves and coverage circles; green–yellow–orange–red–grey signal map (outdoor / indoor) with clickable classes; operator filter (demo scenario); building info (signal, generations, download / upload, latency, quality); tower info; new-tower simulator (height, generation, frequency, power, radius, budget, network) with before / after and «Байланыс мұнарасын орнату» / «Өңдеу» / «Сақтау» / «Өшіру» / «Бастапқы күйге қайтару»; AI recommendations from the simulation with preview / install; analytics dashboard (KPIs, generation chart, before / after, districts). Demo tower sites and all speeds are labelled as such; OSM-mapped masts are shown by position only. Saved in `Q.S.netw`.
+- New map layer `ncov` (coverage grid under the 3D buildings) on both map engines. Map-move redraw handlers no longer stack when a module is reopened.
+- Tests: `tests/browser/network.mjs` (41), `tools.mjs` reworked (22), `utility.mjs` 73, smoke / interact / design-review view lists updated.
+
 ## 2026-12-05 (later) — Су AI and Энергия AI cover the whole city
 
 Water AI and Energy AI were limited to the OSM demo district on the left bank (the housing extract). They now model every building on the city map, on both banks. Nothing else changed: Transport AI, Smart Parking, the bridge, park and accessibility tools, construction tools and the intro are untouched, and all existing water/energy features, visuals, diagrams, animations and sliders remain.
